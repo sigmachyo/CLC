@@ -1,7 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_safe
 from apps.events.services import next_service
-from apps.church.models import ContactPoint
 from .models import Page
 from .services import homepage_data, active_announcements
 @require_safe
@@ -17,11 +16,9 @@ def simple_page(request,code):
 
 
 def info_context(code, revision):
-    contacts = ContactPoint.objects.filter(approved=True,withdrawn_at__isnull=True,
-        verified_at__isnull=False).order_by("position","pk")[:12] if code=="visit" else []
     return {"code": code, "title": revision.title if revision else Page.Code(code).label, "revision": revision,
         "blocks": revision.blocks.filter(hidden=False) if revision else [],
-        "service":next_service() if code in ["about","visit"] else None,"contacts":contacts}
+        "service":next_service() if code in ["about","visit"] else None}
 @require_safe
 def announcement_detail(request,slug):
     item = get_object_or_404(active_announcements(),slug=slug)

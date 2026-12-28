@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Запись справочника — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_directory' %}">Контакты и места</a>
+  <h1>{% if kind == "contact" %}Официальный контакт{% else %}Публичное место{% endif %}</h1>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  {% if item.withdrawn_at %}<p>Разрешение отозвано.</p>{% else %}
+    {% if item.approved and item.verified_at %}<h2>На сайте</h2>
+      <p>{{ item.label }} {{ item.value }} {{ item.name }} {{ item.public_address }}</p>
+    {% endif %}
+    {% if edit %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="generation" value="{{ entry.generation|default:0 }}">
+        {{ form.as_div }}
+        <button class="button" name="action" value="save">Сохранить черновик</button>
+      </form>
+    {% endif %}
+    {% if entry %}
+      {% if kind == "contact" %}<p>Страница для гостей показывает до 12 контактов. Первый также виден в подвале сайта.</p>
+      {% else %}<p>Мероприятий с этим адресом — {{ events }}. Отдельных привязок встреч — {{ overrides }}.</p>{% endif %}
+      {% if entry.draft %}
+        <h2>Сохранённый черновик</h2>
+        {% if kind == "contact" %}<p>{{ entry.draft.label }} · {{ entry.draft.value }} · Порядок {{ entry.draft.position }}</p>
+        {% else %}<p>{{ entry.draft.name }} · {{ entry.draft.public_address }} · В каталоге — {{ entry.draft.catalog_visible|yesno:"да,нет" }}</p>{% endif %}
+      {% endif %}
+      {% if publish %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="generation" value="{{ entry.generation }}">
+          <label><input type="checkbox" name="confirm" required> Подтверждаю действие. Для публикации проверены сведения и разрешение на показ.</label>
+          {% if entry.draft %}<button class="button" name="action" value="publish">Опубликовать черновик</button>{% endif %}
+          {% if item.approved %}<button name="action" value="hide">Скрыть</button>{% endif %}
+          <details><summary>Отзыв разрешения</summary>
+            <p>Поля и черновик будут очищены без возможности восстановления.</p>
+            <button name="action" value="withdraw">Отозвать разрешение и очистить</button>
+          </details>
+        </form>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -53,7 +53,7 @@ class EditorTests(TransactionTestCase):
         self.assertEqual(preview["Cache-Control"], "no-store")
         self.assertEqual(self.client.post(self.url, {"generation": 1, "version": 1,
             "action": "publish", "confirm": "on"}, secure=True).status_code, 302)
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(5):
             public = Client().get("/about/")
         self.assertContains(public, "Вопрос")
         self.assertNotContains(public, "Секрет")

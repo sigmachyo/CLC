@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.db.models import Q
 from django.core.validators import RegexValidator
@@ -32,3 +33,32 @@ class ContactPoint(models.Model):
             validate_email(self.value)
         elif self.kind == self.Kind.PHONE:
             RegexValidator(r"^\+[1-9][0-9]{7,14}$", "Используйте международный формат.")(self.value)
+
+
+class DirectoryEntry(models.Model):
+    """Stable editorial record. Only the linked public projection is used outside CMS."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    contact = models.OneToOneField(ContactPoint, null=True, on_delete=models.PROTECT)
+    location = models.OneToOneField(Location, null=True, on_delete=models.PROTECT)
+    draft = models.JSONField(default=dict, blank=True)
+    generation = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=(
+            Q(contact=None, location__isnull=False) | Q(location=None, contact__isnull=False)
+        ), name="directory_one_projection")]
+
+
+class DirectoryAudit(models.Model):
+    entry = models.ForeignKey(DirectoryEntry, on_delete=models.PROTECT)
+    actor = models.UUIDField()
+    generation = models.PositiveIntegerField()
+    action = models.CharField(max_length=12)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["entry", "generation"], name="directory_version"),
+            models.CheckConstraint(condition=Q(action__in=["save","publish","hide","withdraw"]),
+                                   name="directory_action"),
+        ]

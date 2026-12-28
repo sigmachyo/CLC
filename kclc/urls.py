@@ -1,3 +1,4 @@
+from apps.church import views as church
 from apps.events import cms as event_cms
 from apps.content import notice_views
 from apps.content import cms
@@ -12,6 +13,9 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("places/", church.places, name="places"),
+    path("staff/directory/", church.directory, name="cms_directory"),
+    path("staff/directory/<slug:kind>/<uuid:pk>/", church.edit, name="cms_directory_item"),
     path("staff/events/item/<slug:slug>/series/", event_cms.series_edit, name="cms_series"),
     path("staff/events/item/<slug:slug>/meeting/<str:ref>/", event_cms.exception, name="cms_exception"),
     path("staff/events/", event_cms.listing, name="cms_events"),

@@ -1,0 +1,1 @@
+<p><strong>{{ point.label }}</strong> <a href="{% if point.kind == 'email' %}mailto:{% else %}tel:{% endif %}{{ point.value|urlencode:'@+' }}">{{ point.value }}</a></p>

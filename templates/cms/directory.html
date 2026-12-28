@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Справочник — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Контакты и места</h1>
+  {% if edit %}
+    <p><a href="{% url 'cms_directory_item' 'contact' contact_id %}">Добавить контакт</a></p>
+    <p><a href="{% url 'cms_directory_item' 'location' location_id %}">Добавить место</a></p>
+  {% endif %}
+  {% for entry in page %}
+    {% with item=entry.contact|default:entry.location %}
+      <p>{% if item.withdrawn_at %}Разрешение отозвано{% else %}
+        {% if entry.contact_id %}<a href="{% url 'cms_directory_item' 'contact' entry.pk %}">{{ item.label }}</a>
+        {% else %}<a href="{% url 'cms_directory_item' 'location' entry.pk %}">{{ item.name }}</a>{% endif %}
+        · {% if item.approved and item.verified_at %}Опубликовано{% else %}Скрыто{% endif %}
+        {% if entry.draft %} · Есть черновик{% endif %}
+      {% endif %}</p>
+    {% endwith %}
+  {% empty %}<p>Записей пока нет.</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}
