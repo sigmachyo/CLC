@@ -1,0 +1,37 @@
+{% load static %}
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="{% url 'home' %}" aria-label="kclc — главная">kclc<span>Красноярск</span></a>
+    {% if public_nav %}
+      <nav aria-label="Основная навигация" class="site-nav">
+        <a href="{% url 'home' %}" class="mobile-home"{% if nav_item == 'home' %} aria-current="page"{% endif %}>Главная</a>
+        <a href="{% url 'events' %}"{% if nav_item == 'events' %} aria-current="page"{% endif %}><span class="short-label">События</span><span class="long-label">Мероприятия</span></a>
+        <a href="{% url 'live' %}"{% if nav_item == 'live' %} aria-current="page"{% endif %}>Эфир</a>
+        <a href="{% url 'library' %}"{% if nav_item == 'library' %} aria-current="page"{% endif %}><span class="short-label">Медиа</span><span class="long-label">Медиатека</span></a>
+        <a href="#site-menu" id="menu-trigger" aria-controls="site-menu"{% if nav_item == 'more' %} aria-current="location"{% endif %}>Меню</a>
+      </nav>
+      <div class="quick-nav">
+        <a href="{% url 'search' %}" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></a>
+        {% if account_nav %}{% if request.user.is_authenticated %}<a href="{% url 'account_profile' %}">Профиль</a>{% else %}<a href="{% url 'account_login' %}">Войти</a>{% endif %}{% endif %}
+      </div>
+    {% else %}
+      <a href="{% url 'home' %}">На главную</a>
+    {% endif %}
+  </div>
+  {% if public_nav %}
+    <nav id="site-menu" tabindex="-1" aria-label="Все разделы">
+      <div class="shell menu-panel">
+        <a href="#menu-trigger" class="menu-close">Закрыть меню ×</a>
+        <div><h2>Быстрый доступ</h2>
+          <a href="{% url 'visit' %}">Впервые у нас?</a>
+          {% if guest_navigation %}<a href="{% url 'guest_tickets' %}">Найти билет</a>
+          {% if request.user.is_authenticated %}<a href="{% url 'my_bookings' %}">Мои билеты и заказы</a>{% endif %}{% endif %}
+        </div>
+        <div><h2>О церкви</h2><a href="{% url 'about' %}">О церкви</a><a href="{% url 'alpha' %}">Альфа-курс</a></div>
+        <div><h2>Жизнь церкви</h2><a href="{% url 'groups' %}">Домашние группы</a><a href="{% url 'ministries' %}">Служения</a></div>
+        <div><h2>Полезное</h2><a href="{% url 'verse' %}">Стих дня</a><a href="{% url 'places' %}">Места и церкви</a></div>
+      </div>
+    </nav>
+    <script defer src="{% static 'kclc/js/navigation.js' %}"></script>
+  {% endif %}
+</header>

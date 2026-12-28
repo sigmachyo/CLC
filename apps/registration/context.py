@@ -2,4 +2,13 @@ from django.conf import settings
 
 
 def guest_navigation(request):
-    return {"guest_navigation": settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure()}
+    name=request.resolver_match.url_name if request.resolver_match else None
+    private=request.path.startswith(("/staff/","/accounts/","/profile/","/join/","/tickets/","/orders/"))
+    selected={"home":"home","events":"events","event_detail":"events","live":"live",
+              "library":"library","material":"library"}.get(name,"more")
+    return {
+        "guest_navigation": settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure(),
+        "account_nav": settings.ENABLE_LOCAL_AUTH_SANDBOX and request.is_secure(),
+        "public_nav": bool(name) and not private,
+        "nav_item": selected,
+    }

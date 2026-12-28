@@ -35,7 +35,7 @@ class HomeTests(TransactionTestCase):
         self.assertContains(result,data["title"])
         self.assertNotContains(result,"Ближайшие мероприятия")
         html=result.content.decode()
-        self.assertLess(html.index("Жизнь церкви"),html.index("Ближайшее богослужение"))
+        self.assertLess(html.index('id="life-title"'),html.index("Ближайшее богослужение"))
         change(self.key,"home",2,"hide")
         self.assertContains(self.client.get("/"),"Ближайшие мероприятия")
         self.assertEqual(PageAudit.objects.count(),3)

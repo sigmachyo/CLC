@@ -9,23 +9,7 @@
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<header class="site-header">
-  <div class="shell header-inner">
-    <a class="wordmark" href="{% url 'home' %}" aria-label="kclc — главная">kclc<span>Красноярск</span></a>
-    <nav aria-label="Основная навигация" class="main-nav">
-      <a href="{% url "search" %}" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></a>
-      <a href="{% url "groups" %}">Домашние группы</a>
-      <a href="{% url "ministries" %}">Служения</a>
-      <a href="{% url "library" %}">Медиатека</a>
-      <a href="{% url "live" %}">Трансляции</a>
-      <a href="{% url "verse" %}">Стих дня</a>
-      <a href="{% url 'events' %}">Мероприятия</a>
-      <a href="{% url 'about' %}">О церкви</a>
-      <a href="{% url 'alpha' %}">Альфа-курс</a>
-      <a class="button small" href="{% url 'visit' %}">Впервые у нас?</a>
-    </nav>
-  </div>
-</header>
+{% include "components/navigation.html" %}
 <main id="main" class="shell">{% block content %}{% endblock %}</main>
 <footer class="site-footer"><div class="shell footer-inner">
   <div><strong>kclc</strong><p>Церковь Христианской Жизни · Красноярск</p></div>
