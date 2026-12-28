@@ -81,9 +81,15 @@ class BrowserTests(TransactionTestCase):
                        else route.abort())
             cdp = page.context.new_cdp_session(page)
             cdp.send("WebAuthn.enable")
-            cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            spec = {"options": {
                 "protocol": "ctap2", "transport": "usb", "hasUserVerification": True,
-                "isUserVerified": True, "automaticPresenceSimulation": True}})
+                "isUserVerified": True, "automaticPresenceSimulation": True}}
+            original = cdp.send("WebAuthn.addVirtualAuthenticator", spec)["authenticatorId"]
+
+            def presence(device, enabled):
+                cdp.send("WebAuthn.setAutomaticPresenceSimulation",
+                         {"authenticatorId": device, "enabled": enabled})
+
             page.goto(origin + "/staff/login/")
             page.fill("[name=email]", email)
             page.fill("[name=password]", password)
@@ -91,10 +97,39 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Создать ключ", exact=True).click()
             page.get_by_text("Подтвердить вход", exact=True).click()
             page.wait_for_url(origin + "/staff/")
+            page.goto(origin + "/staff/keys/")
+            page.get_by_text("Добавить запасной ключ", exact=True).click()
+            presence(original, False)
+            backup = cdp.send("WebAuthn.addVirtualAuthenticator", spec)["authenticatorId"]
+            page.get_by_text("Создать ключ", exact=True).click()
+            page.get_by_text("Проверьте запасной ключ", exact=True).wait_for()
+            page.get_by_text("Подтвердить ключом", exact=True).click()
+            page.get_by_text("Подтвердите добавление ключа", exact=True).wait_for()
+            presence(backup, False)
+            presence(original, True)
+            page.get_by_text("Подтвердить ключом", exact=True).click()
+            page.get_by_text("Ключи обновлены", exact=True).wait_for()
+            cdp.send("WebAuthn.removeVirtualAuthenticator", {"authenticatorId": original})
+            presence(backup, True)
+
+            def login_with_backup():
+                page.goto(origin + "/staff/login/")
+                page.fill("[name=email]", email)
+                page.fill("[name=password]", password)
+                page.locator("main button").click()
+                page.get_by_text("Подтвердить вход", exact=True).click()
+                page.wait_for_url(origin + "/staff/")
+
+            login_with_backup()
+            page.goto(origin + "/staff/keys/")
+            page.get_by_text("Отозвать ключ №").first.click()
+            page.get_by_text("Подтвердить ключом", exact=True).click()
+            page.get_by_text("Ключи обновлены", exact=True).wait_for()
+            login_with_backup()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)
@@ -105,4 +140,4 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Подтвердить ключом", exact=True).click()
             page.wait_for_url(origin + "/staff/login/")
             browser.close()
-        self.assertIsNotNone(StaffSession.objects.get().revoked_at)
+        self.assertEqual(StaffSession.objects.filter(revoked_at__isnull=False).count(), 3)

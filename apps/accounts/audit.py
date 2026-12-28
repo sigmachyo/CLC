@@ -30,6 +30,8 @@ ACTIONS = {
     "staff.codes.denied": "Отказ в управлении резервными кодами",
     "staff.recovery.denied": "Отказ при восстановлении TOTP",
     "staff.recovery.started": "Начало замены TOTP", "staff.recovery.completed": "Замена TOTP",
+    "staff.key.add": "Подключение дополнительного ключа", "staff.key.revoke": "Отзыв ключа",
+    "staff.key.denied": "Отказ в изменении ключей",
     "audit.read": "Просмотр журнала",
 }
 FAILURES = {name for name in ACTIONS if name.endswith((".denied", ".unavailable"))}

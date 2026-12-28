@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Изменение ключей — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  {% if done %}
+    <h1>Ключи обновлены</h1>
+    <p>Все сеансы сотрудника завершены. Войдите с действующим ключом.</p>
+    <a href="{% url 'staff_login' %}">Войти</a>
+  {% elif options %}
+    {% if phase == "create" %}
+      <h1>Создайте запасной ключ</h1>
+      <p>Шаг 1 из 3. Выберите другое устройство или новый аппаратный ключ.</p>
+    {% elif phase == "prove" %}
+      <h1>Проверьте запасной ключ</h1>
+      <p>Шаг 2 из 3. Используйте только что созданный ключ.</p>
+    {% elif phase == "approve" %}
+      <h1>Подтвердите добавление ключа</h1>
+      <p>Шаг 3 из 3. Используйте один из ранее подключённых ключей. Все сеансы сотрудника завершатся.</p>
+    {% else %}
+      <h1>Отозвать ключ №{{ target }}?</h1>
+      <p>Используйте другой ключ. Вход с отозванным ключом станет невозможен. Все сеансы сотрудника завершатся.</p>
+    {% endif %}
+    <form id="passkey" method="post" action="{% url 'key_confirm' %}">{% csrf_token %}
+      <input type="hidden" name="credential">
+      <button class="button" type="button" disabled>{% if phase == "create" %}Создать ключ{% else %}Подтвердить ключом{% endif %}</button>
+    </form>
+    <p role="status" id="key-status">Нужна поддержка WebAuthn и JavaScript.</p>
+    {{ options|json_script:"key-options" }}
+    <script defer src="{% static 'kclc/js/passkey.js' %}"></script>
+    <a href="{% url 'staff_keys' %}">Вернуться к ключам</a>
+  {% else %}
+    <h1>Ключи не изменены</h1>
+    <p>Запрос устарел или ключ не прошёл проверку.</p>
+    <a href="{% url 'staff_keys' %}">Вернуться к ключам</a>
+  {% endif %}
+</section>
+{% endblock %}

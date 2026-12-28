@@ -111,6 +111,7 @@ def home(request):
     if not grants:
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
+        "keys": session.method == "webauthn" and now - session.last_activity_at < timezone.timedelta(minutes=15),
         "backup": session.method == "totp" and now - session.last_activity_at < timezone.timedelta(minutes=15) and not session.staff.grants.filter(capability__in=HIGH_RISK, revoked_at=None).exists(),
         "journal": session.method == "webauthn" and any(g.capability == "audit.view" for g in grants),
         "manage": session.method == "webauthn" and any(g.capability == "access.manage" for g in grants)})

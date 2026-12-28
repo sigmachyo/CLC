@@ -1,3 +1,4 @@
+from apps.accounts import keyring
 from apps.accounts import backup_views
 from apps.accounts import devices
 from apps.accounts.audit import journal
@@ -8,6 +9,9 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/keys/", keyring.listing, name="staff_keys"),
+    path("staff/keys/start/", keyring.start, name="key_start"),
+    path("staff/keys/confirm/", keyring.confirm, name="key_confirm"),
     path("staff/codes/", backup_views.codes, name="staff_codes"),
     path("staff/recover/", backup_views.recover, name="staff_recover"),
     path("staff/replace/", backup_views.replace, name="staff_replace"),

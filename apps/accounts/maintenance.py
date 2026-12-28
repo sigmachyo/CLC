@@ -2,7 +2,7 @@
 from django.contrib.sessions.models import Session
 from django.db import transaction
 
-from .models import FactorReplacement, StaffRecoveryCode, StaffChallenge, StaffSession, GrantIntent, SessionIntent
+from .models import PasskeyIntent, FactorReplacement, StaffRecoveryCode, StaffChallenge, StaffSession, GrantIntent, SessionIntent
 
 
 @transaction.atomic
@@ -10,7 +10,7 @@ def cleanup_sessions(now, limit=200):
     if not 1 <= limit <= 500:
         raise ValueError("Invalid batch size")
     removed = 0
-    for model in (StaffSession, SessionIntent, GrantIntent, StaffChallenge, FactorReplacement, StaffRecoveryCode, Session):
+    for model in (StaffSession, PasskeyIntent, SessionIntent, GrantIntent, StaffChallenge, FactorReplacement, StaffRecoveryCode, Session):
         deadline = "expire_date" if model is Session else "expires_at"
         expired = model.objects.filter(**{deadline + "__lte": now})
         keys = list(expired.select_for_update(skip_locked=True).order_by(

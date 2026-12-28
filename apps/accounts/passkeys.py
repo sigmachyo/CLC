@@ -42,12 +42,12 @@ def issue(owner, staff, now):
     return token, json.loads(options_to_json(options))
 
 
-def verify_assertion(owner, staff, payload, challenge):
+def verify_assertion(owner, staff, payload, challenge, *, exclude=None):
     credential = parse_authentication_credential_json(payload)
     handle = credential.response.user_handle
     if handle is not None and handle != owner.public_id.bytes:
         raise ValueError("Unexpected user")
-    key = StaffPasskey.objects.select_for_update().get(
+    key = StaffPasskey.objects.select_for_update().exclude(pk=exclude).get(
         staff=staff, credential=credential.raw_id, revoked_at=None)
     result = verify_authentication_response(
         credential=credential, expected_challenge=bytes(challenge),

@@ -287,3 +287,24 @@ class FactorReplacement(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(failures__lt=5), name="factor_replacement_limit")
         ]
+
+
+class PasskeyIntent(models.Model):
+    session = models.OneToOneField(StaffSession, on_delete=models.CASCADE)
+    target = models.ForeignKey(StaffPasskey, null=True, on_delete=models.CASCADE)
+    phase = models.CharField(max_length=12)
+    challenge = models.BinaryField()
+    expires_at = models.DateTimeField(db_index=True)
+    credential = models.BinaryField(null=True, max_length=1023)
+    public_key = models.BinaryField(null=True)
+    counter = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(
+                Q(phase="create", target=None, credential=None, public_key=None) |
+                Q(phase__in=["prove", "approve"], target=None, credential__isnull=False,
+                  public_key__isnull=False) |
+                Q(phase="revoke", target__isnull=False, credential=None, public_key=None)
+            ), name="staff_key_intent_phase"),
+        ]

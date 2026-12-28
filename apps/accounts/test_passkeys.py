@@ -280,3 +280,66 @@ class PasskeyTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(SecurityEvent.objects.filter(action="staff.session.all").count(), 1)
+
+    def add_key_flow(self):
+        session, _ = self.delegation()
+        initial = self.key, self.cid
+        first = StaffPasskey.objects.get()
+        self.assertEqual(self.client.post("/staff/keys/start/", {"key": first.pk}, secure=True).status_code, 403)
+        result = self.client.post("/staff/keys/start/", {"key": "add"}, secure=True)
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.cid = secrets.token_bytes(32)
+        new = self.key, self.cid
+        for expected in ("prove", "approve"):
+            result = self.client.post("/staff/keys/confirm/", {"credential": self.answer(result.context["options"])},
+                                      secure=True)
+            self.assertEqual(result.context["phase"], expected)
+            self.assertEqual(StaffPasskey.objects.count(), 1)
+        self.key, self.cid = initial
+        return session, first, new, result.context["options"]
+
+    def test_backup_key_and_lost_key(self):
+        session, first, new, options = self.add_key_flow()
+        result = self.client.post("/staff/keys/confirm/", {"credential": self.answer(options, count=2)}, secure=True)
+        self.assertContains(result, "Ключи обновлены")
+        self.assertEqual(StaffPasskey.objects.count(), 2)
+        self.assertIsNotNone(StaffSession.objects.get(pk=session).revoked_at)
+        self.key, self.cid = new
+        token, options = self.start()
+        self.client.cookies[staff.SESSION] = str(passkeys.finish(token, self.answer(options, count=2)))
+        result = self.client.post("/staff/keys/start/", {"key": first.pk}, secure=True)
+        options = result.context["options"]
+        self.assertEqual(len(options["allowCredentials"]), 1)
+        result = self.client.post("/staff/keys/confirm/", {"credential": self.answer(options, count=3)}, secure=True)
+        self.assertContains(result, "Ключи обновлены")
+        first.refresh_from_db()
+        self.assertIsNotNone(first.revoked_at)
+        self.assertFalse(StaffSession.objects.filter(revoked_at=None).exists())
+
+    def test_new_key_cannot_authorize_itself(self):
+        session, first, new, options = self.add_key_flow()
+        self.key, self.cid = new
+        result = self.client.post("/staff/keys/confirm/", {"credential": self.answer(options, count=2)}, secure=True)
+        self.assertEqual(result.status_code, 403)
+        self.assertEqual(StaffPasskey.objects.count(), 1)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_parallel_key_approval(self):
+        from .keyring import advance
+        from django.http import Http404
+        session, first, new, options = self.add_key_flow()
+        payload = self.answer(options, count=2)
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return advance(session, payload)
+            except Http404:
+                return False
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(StaffPasskey.objects.count(), 2)
