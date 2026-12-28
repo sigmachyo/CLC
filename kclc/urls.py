@@ -1,3 +1,4 @@
+from apps.content import verse_views
 from apps.core.search import search
 from apps.church import ministry_views
 from apps.church import group_views
@@ -16,6 +17,10 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("verse/", verse_views.daily, name="verse"),
+    path("verse/<str:day>/", verse_views.daily, name="verse_day"),
+    path("verse/<str:day>/<int:revision>.jpg", verse_views.download, name="verse_image"),
+    path("staff/verses/", verse_views.dashboard, name="cms_verses"),
     path("search/", search, name="search"),
     path("ministries/", ministry_views.listing, name="ministries"),
     path("ministries/<uuid:pk>/", ministry_views.listing, name="ministry"),

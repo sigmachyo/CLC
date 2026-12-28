@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Редактор стиха дня — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Редактор стиха дня</h1>
+  <a href="{% url 'verse' %}">Открыть на сайте</a>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  {% if edit %}
+    <details {% if form.errors %}open{% endif %}>
+      <summary>Добавить проверяемый текст</summary>
+      <p>Для разных версий одного отрывка используйте один код латиницей. Исправление текста создаётся как новая запись.</p>
+      <form class="account-form" method="post">{% csrf_token %}{{ form.as_div }}
+        <button class="button" name="action" value="save">Сохранить для проверки</button>
+      </form>
+    </details>
+  {% endif %}
+  <h2>Сегодня и ближайшие семь дней</h2>
+  {% for day in window %}
+    <details {% if forloop.first %}open{% endif %}>
+      <summary>{{ day.day }} · {{ day.item.verse.reference|default:"Нет назначения" }}</summary>
+      {% if day.small %}<p>Мало разных отрывков, возможны повторы.</p>{% endif %}
+      {% if day.item %}
+        {% if day.item.verse.state == "revoked" %}<p>Разрешение отозвано</p>{% else %}
+          <p>{{ day.item.verse.text }}</p>
+          <p>{{ day.item.verse.translation }} · Версия {{ day.item.revision }} · {% if day.image %}Изображение готово{% else %}Без изображения{% endif %}</p>
+        {% endif %}
+      {% endif %}
+      {% if publish and day.options %}
+        <form class="account-form" method="post">{% csrf_token %}
+          <input type="hidden" name="day" value="{{ day.day|date:'Y-m-d' }}">
+          <input type="hidden" name="version" value="{{ day.item.revision|default:0 }}">
+          <label>Текст на эту дату
+            <select name="pk" required><option value="">Выберите отрывок</option>
+              {% for v in day.options %}<option value="{{ v.pk }}">№{{ v.pk }} · {{ v.reference }} · {{ v.translation }}</option>{% endfor %}
+            </select>
+          </label>
+          <label><input type="checkbox" name="confirm" required> Подтверждаю назначение или замену текста на эту дату</label>
+          <button class="button" name="action" value="manual">Назначить</button>
+        </form>
+      {% endif %}
+    </details>
+  {% endfor %}
+  <h2>Библиотека</h2>
+  {% for v in page %}
+    <article class="notice-card">
+      <h3>№{{ v.pk }} · {{ v.reference }}</h3>
+      {% if v.state == "revoked" %}<p>Разрешение отозвано</p>{% else %}
+        <p>{{ v.text }}</p><p>{{ v.translation }} · {{ v.attribution }}</p>
+        <p>{{ v.source }} · {{ v.valid_from }} — {{ v.valid_until|default:"без конечной даты" }}</p>
+        {% if v.state == "draft" %}<p>На проверке</p>{% elif v.state == "approved" %}<p>В ротации</p>{% else %}<p>Выключен из ротации</p>{% endif %}
+        {% if publish %}
+          <form class="account-form" method="post">{% csrf_token %}
+            <input type="hidden" name="pk" value="{{ v.pk }}"><input type="hidden" name="version" value="{{ v.version }}">
+            <label><input type="checkbox" name="confirm" required> Подтверждаю действие. Для допуска сверены текст, ссылка, источник и права на публикацию и изображение.</label>
+            {% if v.state == "draft" %}<button class="button" name="action" value="approve">Разрешить публикацию</button>
+            {% elif v.state == "approved" %}<button name="action" value="disable">Исключить из ротации</button>{% endif %}
+            <details><summary>Закрыть доступ на все даты</summary><button name="action" value="revoke">Отозвать права</button></details>
+          </form>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% empty %}<p>Нет проверенных текстов.</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}

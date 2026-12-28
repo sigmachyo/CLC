@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Стих дня — kclc{% endblock %}
+{% block content %}
+<section class="reading verse-page">
+  <h1>Стих дня</h1>
+  {% if item %}
+    <article class="verse-card">
+      <time datetime="{{ item.day|date:'Y-m-d' }}">{{ item.day|date:"j E Y" }} · Красноярск</time>
+      <blockquote>{{ item.verse.text }}</blockquote>
+      <strong>{{ item.verse.reference }}</strong>
+      <p>{{ item.verse.translation }} · {{ item.verse.attribution }}</p>
+    </article>
+    <p><a id="verse-link" href="{% url 'verse_day' item.day|date:'Y-m-d' %}">Ссылка на этот день</a></p>
+    <button class="button" type="button" id="verse-share" hidden>Поделиться</button>
+    {% if image %}<a class="button" download href="{% url 'verse_image' item.day|date:'Y-m-d' item.revision %}">Сохранить изображение</a>{% endif %}
+    <p id="verse-status" role="status"></p>
+    <script defer src="{% static 'kclc/verse.js' %}"></script>
+  {% else %}<p>Стих на эту дату недоступен.</p>{% endif %}
+</section>
+{% endblock %}

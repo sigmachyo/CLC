@@ -31,3 +31,8 @@
 .account-form textarea { width:100%; min-width:0; max-width:100%; padding:.65rem; font:inherit; border:1px solid #8a8b91; border-radius:10px; resize:vertical; }
 .account-form select, .account-form input { min-width:0; max-width:100%; }
 .account-panel p, .site-footer a { overflow-wrap:anywhere; }
+.verse-page { max-width:48rem; margin-inline:auto; padding-block:2rem; }
+.verse-card { background:#142943; color:#f7eee1; border-radius:1.5rem; padding:clamp(1.25rem,5vw,4rem); overflow-wrap:anywhere; }
+.verse-card time,.verse-card strong { color:#efbf80; }
+.verse-card blockquote { margin:2rem 0; font:clamp(1.35rem,3vw,2.4rem)/1.45 Georgia,serif; white-space:pre-line; }
+.verse-page [hidden] { display:none; }

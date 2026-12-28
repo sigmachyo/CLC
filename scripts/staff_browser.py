@@ -267,10 +267,26 @@ class BrowserTests(TransactionTestCase):
             self.assertIn("Команда встречи", page.locator("body").inner_text())
             page.get_by_text("Команда встречи", exact=True).click()
             page.wait_for_url(origin + ministry_public)
+            page.goto(origin + "/staff/verses/")
+            page.get_by_text("Добавить проверяемый текст").click()
+            for field,value in dict(text="Вымышленная тестовая строка",reference="Образец 1",passage="test",
+                                    translation="Тестовый перевод",attribution="Учебный пример",
+                                    source="Синтетическая запись").items():
+                page.fill(f"[name={field}]",value)
+            page.get_by_text("Сохранить для проверки").click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Разрешить публикацию").click()
+            page.locator("select[name=pk]").first.select_option(index=1)
+            page.locator("[name=confirm]").first.check()
+            page.get_by_text("Назначить",exact=True).first.click()
+            page.get_by_text("Открыть на сайте", exact=True).click()
+            page.get_by_text("Вымышленная тестовая строка").wait_for()
+            page.get_by_text("Ссылка на этот день").click()
+            verse_path = page.url.removeprefix(origin)
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

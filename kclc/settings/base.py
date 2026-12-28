@@ -86,3 +86,5 @@ GROUP_REVIEW_DAYS = 60
 GROUP_GRACE_DAYS = 14
 MINISTRY_REVIEW_DAYS = 90
 MINISTRY_GRACE_DAYS = 14
+VERSE_STORAGE = BASE_DIR / "private" / "verse"
+VERSE_FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")

@@ -173,3 +173,67 @@ class AnnouncementAudit(models.Model):
             models.CheckConstraint(condition=Q(action__in=["save", "restore", "schedule", "publish", "hide",
                 "cancel", "activate", "blocked"]), name="notice_audit_action"),
         ]
+
+
+class Verse(models.Model):
+    """Immutable citation and source. Corrections create new reviewed records."""
+    text = models.CharField(max_length=700)
+    reference = models.CharField(max_length=100)
+    passage = models.SlugField(max_length=100)
+    translation = models.CharField(max_length=100)
+    attribution = models.CharField(max_length=180)
+    source = models.CharField(max_length=200)
+    valid_from = models.DateField()
+    valid_until = models.DateField(null=True, blank=True)
+    state = models.CharField(max_length=12, default="draft")
+    version = models.PositiveIntegerField(default=1)
+    approved_at = models.DateTimeField(null=True)
+    disabled_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(valid_until=None) | Q(valid_until__gte=F("valid_from")),
+                                   name="verse_rights_window"),
+            models.CheckConstraint(condition=Q(state__in=["draft","revoked"]) |
+                (Q(state__in=["approved","disabled"],approved_at__isnull=False) &
+                 ~Q(text="") & ~Q(reference="") & ~Q(translation="") & ~Q(passage="") &
+                 ~Q(source="") & ~Q(attribution="")), name="verse_source_required"),
+        ]
+        indexes = [models.Index(fields=["state","passage","id"], name="verse_pool")]
+
+
+class VerseDay(models.Model):
+    day = models.DateField(primary_key=True)
+    verse = models.ForeignKey(Verse,on_delete=models.PROTECT)
+    revision = models.PositiveIntegerField(default=1)
+    origin = models.CharField(max_length=10)
+    assigned_at = models.DateTimeField(auto_now=True)
+    image = models.CharField(max_length=100, blank=True)
+    size = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(origin__in=["auto","manual","reserve"]), name="verse_day_origin"),
+            models.CheckConstraint(condition=Q(image="",size=0) | (~Q(image="") & Q(size__range=(1,512000))),
+                                   name="verse_image_bound"),
+        ]
+
+
+class VerseAudit(models.Model):
+    verse = models.ForeignKey(Verse,on_delete=models.PROTECT)
+    actor = models.UUIDField(null=True)
+    action = models.CharField(max_length=12)
+    version = models.PositiveIntegerField()
+    day = models.DateField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["day","version"], condition=Q(day__isnull=False),
+                                    name="verse_day_revision"),
+            models.UniqueConstraint(fields=["verse","version"], condition=Q(day=None),
+                                    name="verse_pool_revision"),
+            models.CheckConstraint(condition=Q(action__in=["save","approve","disable","revoke"],actor__isnull=False,day=None)
+                | Q(action__in=["auto","reserve"],actor=None,day__isnull=False)
+                | Q(action="manual",actor__isnull=False,day__isnull=False), name="verse_audit_source"),
+        ]

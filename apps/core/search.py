@@ -77,6 +77,8 @@ def results(query,section):
         hits[url] = dict(url=url,label=label,title=title,excerpt=excerpt[:160],meeting=meeting,rank=row.rank)
 
     if section in ("","info"):
+        if query in ("стих","стих дня","стихи"):
+            hits["verse"] = dict(url=reverse("verse"),label="Страница",title="Стих дня",excerpt="",meeting=None,rank=0)
         pages = Page.objects.filter(published_revision__page_id=F("pk"),
             published_revision__published_at__isnull=False).select_related("published_revision")
         for row in matches(pages,query,"published_revision__title","published_revision__body"):
