@@ -16,3 +16,8 @@ class Command(BaseCommand):
         notices = list(AnnouncementRevision.objects.filter(phase="scheduled", show_from__lte=timezone.now())
                        .order_by("show_from", "pk").values_list("pk", flat=True)[:50])
         self.stdout.write(f"Activated {sum(activate_notice(pk) for pk in notices)} of {len(notices)} notices")
+        from apps.events.editorial import activate as activate_event
+        from apps.events.models import EventRevision
+        events = list(EventRevision.objects.filter(phase="scheduled", due__lte=timezone.now())
+                      .order_by("due", "pk").values_list("pk", flat=True)[:50])
+        self.stdout.write(f"Activated {sum(activate_event(pk) for pk in events)} events out of {len(events)}")

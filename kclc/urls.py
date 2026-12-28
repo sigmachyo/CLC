@@ -1,3 +1,4 @@
+from apps.events import cms as event_cms
 from apps.content import notice_views
 from apps.content import cms
 from apps.accounts import keyring
@@ -11,6 +12,10 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/events/", event_cms.listing, name="cms_events"),
+    path("staff/events/new/", event_cms.edit, name="cms_event_new"),
+    path("staff/events/item/<slug:slug>/", event_cms.edit, name="cms_event"),
+    path("staff/events/item/<slug:slug>/<int:number>/", event_cms.preview, name="cms_event_preview"),
     path("staff/notices/", notice_views.listing, name="cms_notices"),
     path("staff/notices/new/", notice_views.edit, name="cms_notice_new"),
     path("staff/notices/item/<slug:slug>/", notice_views.edit, name="cms_notice"),

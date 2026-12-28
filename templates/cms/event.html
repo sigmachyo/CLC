@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Редактор мероприятия — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'cms_events' %}">Все мероприятия</a>
+  <h1>{% if event %}Редактор мероприятия{% else %}Новое мероприятие{% endif %}</h1>
+  {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
+  <div class="cms-grid">
+    {% if edit %}
+    <form class="account-form notice-card" method="post">
+      {% csrf_token %}{{ form.token }}{{ form.generation }}{{ form.non_field_errors }}
+      <fieldset><legend>1. Основное</legend>
+        {{ form.title.as_field_group }}{{ form.summary.as_field_group }}{{ form.description.as_field_group }}
+        {{ form.category_id.as_field_group }}{{ form.is_main_service.as_field_group }}
+      </fieldset>
+      <fieldset><legend>2. Время и место</legend>
+        {% if fixed %}<p>Даты меняются отдельно в расписании. Правки текста не переносят встречи.</p>
+        {% else %}{{ form.starts_at.as_field_group }}{{ form.ends_at.as_field_group }}{{ form.interval_weeks.as_field_group }}{% endif %}
+        {{ form.default_location_id.as_field_group }}{{ form.online_description.as_field_group }}
+      </fieldset>
+      <fieldset><legend>3. Участие</legend>{{ form.registration_mode.as_field_group }}</fieldset>
+      <fieldset><legend>4. Размещение</legend>{{ form.show_in_calendar.as_field_group }}{{ form.show_on_home.as_field_group }}</fieldset>
+      <button class="button" name="action" value="save">Сохранить черновик</button>
+    </form>
+    {% endif %}
+    <div>
+      <section class="notice-card">
+        <h2>Публикация</h2>
+        {% if event.status == "published" %}
+          <p><a href="{% url 'event_detail' event.slug %}">Открыть на сайте</a></p>
+          {% if publish %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ event.generation }}">
+            <label><input type="checkbox" name="confirm" required> Убрать страницу из публичного доступа и отменить планирование. Сами встречи не отменяются.</label>
+            <button class="button" name="action" value="hide">Скрыть страницу</button>
+          </form>
+          {% endif %}
+        {% elif event.status == "hidden" and publish %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ event.generation }}">
+            <label><input type="checkbox" name="confirm" required> Архивировать скрытое мероприятие и отменить планирование</label>
+            <button class="button" name="action" value="archive">В архив</button>
+          </form>
+        {% else %}<p>Страница не опубликована.</p>{% endif %}
+        {% if schedule %}
+          <p><a href="{% url 'cms_event_preview' event.slug schedule.number %}">Версия №{{ schedule.number }}</a> · показ с {{ schedule.due|date:"d.m.Y H:i T" }}</p>
+          {% if publish %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ event.generation }}">
+            <label><input type="checkbox" name="confirm" required> Снять запланированную публикацию</label>
+            <button class="button" name="action" value="unschedule">Отменить планирование</button>
+          </form>
+          {% endif %}
+        {% endif %}
+        {% if draft %}
+          <p><a class="button gold" href="{% url 'cms_event_preview' event.slug draft.number %}?size=phone">Предпросмотр версии №{{ draft.number }}</a></p>
+          {% if publish and not schedule %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ event.generation }}">
+            <input type="hidden" name="number" value="{{ draft.number }}">
+            <label>Дата публикации по Красноярску<input type="datetime-local" name="due"></label>
+            <small>Оставьте поле пустым для немедленной публикации.</small>
+            <label><input type="checkbox" name="confirm" required> Подтверждаю показ сохранённой версии №{{ draft.number }} и обновление связанных объявлений</label>
+            <button class="button" name="action" value="publish">Утвердить публикацию</button>
+          </form>
+          {% endif %}
+        {% else %}<p>Сохранённого черновика нет.</p>{% endif %}
+      </section>
+      {% if fixed %}
+      <section class="notice-card">
+        <h2>Расписание</h2>
+        {% for meeting in meetings %}
+          <p>{% include 'components/meeting_time.html' %} · {{ meeting.get_schedule_state_display }}</p>
+        {% endfor %}
+        {% if meetings.has_previous %}<a href="?meetings={{ meetings.previous_page_number }}">Раньше</a>{% endif %}
+        {% if meetings.has_next %}<a href="?meetings={{ meetings.next_page_number }}">Позже</a>{% endif %}
+      </section>
+      {% endif %}
+      {% if event %}
+      <section class="notice-card">
+        <h2>История версий</h2>
+        {% for row in history %}
+        <details class="cms-question">
+          <summary>№{{ row.number }} · {{ row.title|default:"Без названия" }}</summary>
+          <p>{% if row.phase == "blocked" %}Публикация заблокирована{% elif row.phase == "cancelled" %}Публикация отменена{% else %}Опубликовано{% endif %}</p>
+          <p>{{ row.saved_at|date:"d.m.Y H:i" }} · автор {{ row.author }}</p>
+          <a href="{% url 'cms_event_preview' event.slug row.number %}">Посмотреть</a>
+          {% if edit %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ event.generation }}">
+            <input type="hidden" name="number" value="{{ row.number }}">
+            <label><input type="checkbox" name="confirm" required> Заменить черновик. Действующее расписание сохранится.</label>
+            <button name="action" value="restore" class="button">Восстановить в черновик</button>
+          </form>
+          {% endif %}
+        </details>
+        {% empty %}<p>Пока нет версий.</p>{% endfor %}
+        {% include "cms/pager.html" with page=history %}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

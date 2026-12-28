@@ -1,0 +1,169 @@
+from uuid import uuid4
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Exists, OuterRef, Q, Subquery
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
+
+from apps.accounts.editorial import editor
+from apps.accounts.staff import protected, session_id
+from apps.church.models import Location
+from .editorial import allowed_events, mutate, CAPS, COPY, TIMES, fields
+from .models import Event, EventCategory, EventRevision, EventOccurrence
+
+
+def date_input(label):
+    return forms.DateTimeField(label=label, required=False, input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}))
+
+
+def locations():
+    return Location.objects.filter(approved=True, verified_at__isnull=False, withdrawn_at=None).order_by("name")
+
+
+class EventForm(forms.Form):
+    token = forms.UUIDField(widget=forms.HiddenInput)
+    generation = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    title = forms.CharField(label="Название", max_length=200, required=False)
+    summary = forms.CharField(label="Коротко для карточки", max_length=1000, required=False,
+                              widget=forms.Textarea(attrs={"rows": 2}))
+    description = forms.CharField(label="Описание", max_length=20000, required=False,
+                                  widget=forms.Textarea(attrs={"rows": 5}))
+    category_id = forms.ModelChoiceField(label="Категория", queryset=EventCategory.objects.filter(enabled=True),
+                                         required=False, empty_label="Без категории")
+    is_main_service = forms.BooleanField(label="Основное богослужение", required=False)
+    starts_at = date_input("Начало по Красноярску")
+    ends_at = date_input("Окончание первой встречи")
+    interval_weeks = forms.IntegerField(label="Повторять через столько недель", min_value=1, max_value=52,
+        required=False, help_text="Без числа — разовая встреча. Для еженедельной встречи укажите 1.")
+    default_location_id = forms.ModelChoiceField(label="Место", queryset=locations(), required=False,
+                                                 empty_label="Не выбрано")
+    online_description = forms.CharField(label="Как участвовать онлайн", required=False, max_length=300)
+    registration_mode = forms.ChoiceField(label="Условия", choices=Event.RegistrationMode.choices,
+        help_text="Запись и платное участие пока можно выбрать только в черновике.")
+    show_in_calendar = forms.BooleanField(label="В афише", required=False, initial=True)
+    show_on_home = forms.BooleanField(label="На главной", required=False)
+
+    def __init__(self, *args, fixed=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if fixed:
+            for field in TIMES:
+                self.fields[field].disabled = True
+                self.initial[field] = None
+
+    def clean(self):
+        data = super().clean()
+        for name in ("category_id", "default_location_id"):
+            if data.get(name):
+                data[name] = data[name].pk
+        if data.get("starts_at") and data.get("ends_at") and data["ends_at"] <= data["starts_at"]:
+            self.add_error("ends_at", "Окончание должно быть позже начала.")
+        return data
+
+
+class Decision(forms.Form):
+    number = forms.IntegerField(required=False, min_value=1)
+    generation = forms.IntegerField(min_value=0)
+    confirm = forms.BooleanField()
+    due = date_input("Отложить до")
+
+
+@protected
+@require_GET
+def listing(request):
+    rows, create = allowed_events(session_id(request))
+    now = timezone.now()
+    meetings = EventOccurrence.objects.filter(event=OuterRef("pk"))
+    future = meetings.filter(schedule_state="scheduled", effective_end_at__gt=now).order_by("effective_start_at")
+    drafts = EventRevision.objects.filter(event=OuterRef("pk"), phase="draft")
+    rows = rows.annotate(upcoming=Subquery(future.values("effective_start_at")[:1]), has_draft=Exists(drafts),
+        draft_title=Subquery(drafts.values("title")[:1]), cancelled=Exists(meetings.filter(schedule_state="cancelled")))
+    query = request.GET.get("q", "").strip()[:100]
+    if query:
+        rows = rows.filter(Q(title__icontains=query) | Q(draft_title__icontains=query))
+    filters = {"future": ("Предстоящие", Q(upcoming__isnull=False)), "repeat": ("Регулярные", Q(kind="recurring")),
+        "draft": ("Черновики", Q(has_draft=True)), "cancelled": ("Отменённые", Q(cancelled=True)),
+        "ended": ("Завершённые", Q(upcoming=None) & Exists(meetings.filter(effective_end_at__lte=now)))}
+    selected = request.GET.get("filter", "")
+    if selected in filters:
+        rows = rows.filter(filters[selected][1])
+    page = Paginator(rows.order_by("-updated_at", "-pk"), 25).get_page(request.GET.get("page"))
+    return render(request, "cms/events.html", {"page": page, "create": create, "q": query,
+        "filters": [(key, val[0]) for key, val in filters.items()], "selected": selected})
+
+
+def get_event(key, slug):
+    rows, _ = allowed_events(key)
+    item = get_object_or_404(rows, slug=slug)
+    _, grants = editor(key, CAPS, event_id=item.pk)
+    return item, grants
+
+
+@protected
+@require_http_methods(["GET", "POST"])
+def edit(request, slug=None):
+    key = session_id(request)
+    if slug:
+        event, grants = get_event(key, slug)
+    else:
+        event = None
+        _, grants = editor(key, ["event.manage"])
+    draft = event.versions.filter(phase="draft").first() if event else None
+    schedule = event.versions.filter(phase="scheduled").first() if event else None
+    fixed = bool(event and (event.occurrences.exists() or event.recurrence_rules.exists()))
+    base = draft or schedule
+    initial = fields(base, COPY + TIMES) if base else fields(event) if event else {}
+    if not event:
+        if request.GET.get("copy"):
+            source, _ = get_event(key, request.GET["copy"])
+            initial = fields(source.versions.filter(phase="draft").first() or source)
+            initial.update(registration_mode="none", show_on_home=False)
+        elif request.GET.get("template") == "service":
+            initial.update(is_main_service=True, interval_weeks=1)
+    initial.update(generation=event.generation if event else 0, token=uuid4())
+    action = request.POST.get("action")
+    form = EventForm(request.POST if action == "save" else None, initial=initial, fixed=fixed)
+    errors = []
+    if request.method == "POST":
+        try:
+            if action == "save" and form.is_valid():
+                data = form.cleaned_data.copy()
+                token, generation = data.pop("token"), data.pop("generation")
+                saved = mutate(key, slug or token.hex, generation, "save", data=data, create=not slug)
+                return redirect("cms_event", slug=saved.slug)
+            decision = Decision(request.POST)
+            if action != "save" and event and decision.is_valid():
+                data = decision.cleaned_data.copy()
+                data.pop("confirm")
+                mutate(key, slug, action=action, **data)
+                return redirect("cms_event", slug=slug)
+            errors = ["Проверьте поля и подтвердите действие."]
+        except ValidationError as error:
+            errors = error.messages
+    meetings = event.occurrences.order_by("effective_start_at", "pk") if fixed else []
+    history = event.versions.exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
+    return render(request, "cms/event.html", {"event": event, "form": form, "errors": errors,
+        "draft": draft, "schedule": schedule, "fixed": fixed,
+        "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
+        "history": Paginator(history, 20).get_page(request.GET.get("page")),
+        "edit": "event.manage" in grants, "publish": "event.publish" in grants},
+        status=400 if errors else 200)
+
+
+@protected
+@require_GET
+def preview(request, slug, number):
+    event, _ = get_event(session_id(request), slug)
+    revision = get_object_or_404(event.versions, number=number)
+    for name in COPY:
+        setattr(event, name, getattr(revision, name))
+    meeting = event.occurrences.filter(effective_end_at__gt=timezone.now()).order_by("effective_start_at").first()
+    if not meeting and not event.occurrences.exists() and revision.starts_at and revision.ends_at:
+        meeting = EventOccurrence(event=event, effective_start_at=revision.starts_at, effective_end_at=revision.ends_at)
+    if meeting:
+        meeting.event = event
+    return render(request, "event_detail.html", {"event": event, "occurrence": meeting,
+        "preview": revision, "phone": request.GET.get("size") == "phone"})

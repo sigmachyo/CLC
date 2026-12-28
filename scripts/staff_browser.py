@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("audit.view", "access.manage", "content.edit", "content.publish"):
+        for cap in ("audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -167,10 +167,25 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Показать", exact=True).click()
             page.get_by_text("Тестовая встреча", exact=True).click()
             page.get_by_text("Онлайн · Проверка формата").wait_for()
+            page.goto(origin + "/staff/events/new/")
+            page.fill("[name=title]", "Пример конференции")
+            page.fill("[name=description]", "Тестовое описание конференции")
+            page.fill("[name=online_description]", "Тестовый онлайн-формат")
+            first = timezone.localtime() + datetime.timedelta(days=2)
+            page.fill("[name=starts_at]", first.strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=ends_at]", (first + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
+            page.get_by_text("Сохранить черновик", exact=True).click()
+            page.get_by_text("Предпросмотр версии №1").click()
+            page.get_by_text("Тестовое описание конференции").wait_for()
+            page.get_by_text("К редактору мероприятия").click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Утвердить публикацию").click()
+            page.get_by_text("Открыть на сайте", exact=True).click()
+            page.get_by_text("Тестовое описание конференции").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

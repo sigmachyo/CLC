@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ event.title }} — kclc{% endblock %}
 {% block content %}
-<article class="reading">
+{% if preview %}
+<nav class="account-actions" aria-label="Предпросмотр"><a href="{% url 'cms_event' event.slug %}">К редактору мероприятия</a>
+  <a href="?size=phone">Телефон</a><a href="?size=desktop">Компьютер</a></nav>
+<p class="notice">Версия №{{ preview.number }} · Афиша {{ event.show_in_calendar|yesno:"включена,выключена" }} · Главная {{ event.show_on_home|yesno:"включена,выключена" }}{% if preview.interval_weeks %} · Повтор через {{ preview.interval_weeks }} нед.{% endif %}</p>
+{% endif %}
+<article class="reading{% if phone %} preview-phone{% endif %}">
   <a class="back" href="{% url 'events' %}">← Мероприятия</a><h1>{{ event.title }}</h1>
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {% if occurrence %}

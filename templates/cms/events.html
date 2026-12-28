@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Управление мероприятиями — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'staff_home' %}">Раздел сотрудника</a>
+  <h1>Управление мероприятиями</h1>
+  {% if create %}
+  <p class="account-actions"><a class="button" href="{% url 'cms_event_new' %}">Создать мероприятие</a>
+    <a href="{% url 'cms_event_new' %}?template=service">Еженедельное богослужение</a></p>
+  {% endif %}
+  <form method="get" class="calendar-filter account-form">
+    <label>Название<input name="q" value="{{ q }}" maxlength="100"></label>
+    <label>Показывать<select name="filter">
+      <option value="">Все</option>{% for code,label in filters %}<option value="{{ code }}" {% if code == selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <button class="button">Найти</button>
+  </form>
+  <div class="cards section">
+  {% for item in page %}
+    <article class="notice-card">
+      <h2><a href="{% url 'cms_event' item.slug %}">{{ item.draft_title|default:item.title|default:"Без названия" }}</a></h2>
+      <p>{{ item.get_kind_display }} · {{ item.get_status_display }}{% if item.has_draft and item.status != 'draft' %} · Есть правки{% endif %}</p>
+      <p>{{ item.upcoming|date:"j E Y, H:i"|default:"Предстоящих дат нет" }}</p>
+      <p>{{ item.get_registration_mode_display }}</p>
+      {% if create %}<a href="{% url 'cms_event_new' %}?copy={{ item.slug }}">Копировать без дат</a>{% endif %}
+    </article>
+  {% empty %}<p>Нет подходящих мероприятий.</p>{% endfor %}
+  </div>
+  <nav class="pagination" aria-label="Страницы списка">
+  {% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;filter={{ selected|urlencode }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;filter={{ selected|urlencode }}&amp;page={{ page.next_page_number }}">Далее</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

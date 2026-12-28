@@ -26,3 +26,5 @@
 .calendar-filter a {display:flex;align-items:center;justify-content:center;min-height:44px}
 .pagination {flex-wrap:wrap}
 @media(min-width:700px){.calendar-filter {grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.cms-grid fieldset > label {margin-top:.85rem}
+.cms-grid fieldset > .helptext {margin:.3rem 0}

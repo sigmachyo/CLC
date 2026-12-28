@@ -18,6 +18,8 @@ class EventCategory(models.Model):
 
 
 class Event(models.Model):
+    generation = models.PositiveBigIntegerField(default=0)
+    live_version = models.PositiveIntegerField(blank=True, null=True)
     category = models.ForeignKey(EventCategory, on_delete=models.PROTECT, null=True, blank=True)
     online_description = models.CharField(max_length=300, blank=True)
 
@@ -112,4 +114,66 @@ class RecurrenceSlot(models.Model):
             models.CheckConstraint(condition=Q(weekday__gte=1,weekday__lte=7,duration_seconds__gte=1,duration_seconds__lte=604800),name="events_slot_valid"),
             models.UniqueConstraint(fields=["rule","slot_key"],name="events_rule_slot_key"),
             models.UniqueConstraint(fields=["rule","weekday","local_start_time"],name="events_rule_slot_time"),
+        ]
+
+
+class EventRevision(models.Model):
+    event = models.ForeignKey(Event, related_name="versions", on_delete=models.PROTECT)
+    number = models.PositiveIntegerField()
+    author = models.UUIDField()
+    saved_at = models.DateTimeField(auto_now=True)
+    phase = models.CharField(max_length=12, default="draft")
+    title = models.CharField(max_length=200, blank=True)
+    summary = models.TextField(max_length=1000, blank=True)
+    description = models.TextField(max_length=20000, blank=True)
+    category = models.ForeignKey(EventCategory, on_delete=models.PROTECT, null=True, blank=True)
+    default_location = models.ForeignKey("church.Location", on_delete=models.PROTECT, null=True, blank=True)
+    online_description = models.CharField(max_length=300, blank=True)
+    registration_mode = models.CharField(max_length=8, choices=Event.RegistrationMode.choices, default="none")
+    show_in_calendar = models.BooleanField(default=True)
+    show_on_home = models.BooleanField(default=False)
+    is_main_service = models.BooleanField(default=False)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    interval_weeks = models.PositiveSmallIntegerField(null=True, blank=True)
+    due = models.DateTimeField(null=True, db_index=True, blank=True)
+    grant = models.ForeignKey("accounts.PermissionGrant", on_delete=models.PROTECT, null=True, blank=True)
+    grant_version = models.PositiveIntegerField(null=True, blank=True)
+    access_version = models.PositiveBigIntegerField(null=True, blank=True)
+    source_number = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "number"], name="event_revision_number"),
+            models.UniqueConstraint(fields=["event"], condition=Q(phase="draft"), name="event_one_draft"),
+            models.UniqueConstraint(fields=["event"], condition=Q(phase="scheduled"), name="event_one_schedule"),
+            models.CheckConstraint(condition=Q(phase__in=["draft", "published", "cancelled", "blocked"]) |
+                Q(phase="scheduled", due__isnull=False, grant__isnull=False, grant_version__isnull=False,
+                  access_version__isnull=False), name="event_revision_authority"),
+            models.CheckConstraint(condition=Q(registration_mode__in=["none", "free", "paid"]),
+                                   name="event_revision_mode"),
+            models.CheckConstraint(condition=Q(interval_weeks=None) | Q(interval_weeks__range=(1, 52)),
+                                   name="event_revision_repeat"),
+            models.CheckConstraint(condition=Q(starts_at=None) | Q(ends_at=None) | Q(ends_at__gt=F("starts_at")),
+                                   name="event_revision_times"),
+        ]
+
+
+class EventAudit(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.PROTECT)
+    generation = models.PositiveBigIntegerField()
+    actor = models.UUIDField()
+    action = models.CharField(max_length=20)
+    at = models.DateTimeField(auto_now_add=True)
+    version = models.PositiveIntegerField(null=True)
+    occurrence = models.ForeignKey(EventOccurrence, null=True, on_delete=models.PROTECT)
+    previous_start = models.DateTimeField(null=True)
+    previous_end = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "generation"], name="event_audit_generation"),
+            models.CheckConstraint(condition=Q(action__in=["save", "publish", "restore", "schedule", "activate",
+                "blocked", "unschedule", "hide", "archive", "move", "postpone", "cancel", "extra", "rule"]),
+                name="event_audit_action"),
         ]
