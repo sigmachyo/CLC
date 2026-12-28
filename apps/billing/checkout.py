@@ -136,7 +136,8 @@ def place(pk,browser,token,consent):
     proof.used_at=now
     proof.save()
     if amount:
-        Attempt.objects.create(order=order,amount=amount)
+        from .polling import enqueue
+        enqueue(Attempt.objects.create(order=order,amount=amount))
     else:
         _fulfill(order,policy)
     return order

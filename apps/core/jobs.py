@@ -1,5 +1,6 @@
 """Transactional local PostgreSQL jobs. External provider calls are NOT supported here."""
 from dataclasses import dataclass
+from django.conf import settings
 from datetime import timedelta, timezone as utc_timezone
 from django.db import connection, transaction
 from django.db.models import Case, IntegerField, Q, F, Value, When
@@ -48,6 +49,8 @@ def claim_job(now=None):
     now=now or timezone.now()
     eligible=Job.objects.filter(Q(state="queued")|Q(state="running",lease_until__lte=now),
                                  available_at__lte=now,expires_at__gt=now,attempts__lt=F("max_attempts"))
+    if not settings.ENABLE_FINANCE_SANDBOX:
+        eligible=eligible.exclude(kind=Job.Kind.PAYMENT_CHECK)
     # Old maintenance receives a turn after 30min. Actual per-kind quotas follow D13.2.
     eligible=eligible.annotate(effective_priority=Case(
         When(available_at__lte=now-timedelta(minutes=30),then=Value(0)),
@@ -71,7 +74,11 @@ def execute_claim(claim,now=None):
     now=now or timezone.now()
     job=Job.objects.select_for_update().get(pk=claim.job_id)
     if not _owned(job,claim,now): return False
-    if job.kind == Job.Kind.SECURITY_NOTICE:
+    if job.kind == Job.Kind.PAYMENT_CHECK:
+        from apps.billing.polling import poll
+        if not poll(job,now):
+            return True
+    elif job.kind == Job.Kind.SECURITY_NOTICE:
         from .notices import simulate
         simulate(job, now)
     elif job.kind == Job.Kind.AUTH_CLEANUP:
