@@ -131,7 +131,7 @@ def change(key, pk, kind, generation, action, data=None, *, confirmed=False):
 def public_directory(request):
     if request.resolver_match is None:
         return {}
-    if request.path.startswith(("/staff/", "/accounts/")) and not request.path.startswith("/staff/pages/visit/"):
+    if request.path.startswith(("/staff/", "/manage/", "/accounts/")) and not request.path.startswith("/staff/pages/visit/"):
         return {}
     return {"contacts": ContactPoint.objects.filter(approved=True, withdrawn_at=None,
         verified_at__isnull=False).order_by("position", "pk")[:12]}

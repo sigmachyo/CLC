@@ -1,29 +1,85 @@
 {% extends "base.html" %}
-{% block title %}Доступы сотрудника — kclc{% endblock %}
+{% block title %}Рабочий стол — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
-  <h1>Мои разрешения</h1>
-  {% if payments %}<p><a href="{% url "payment_index" %}">Платежи</a></p>{% endif %}
-  {% if events %}<p><a href="{% url "cms_events" %}">Управление мероприятиями</a></p>{% endif %}
-  {% if pages %}<p><a href="{% url "cms_pages" %}">Страницы сайта</a></p>{% endif %}
-  {% if "places" in modules or "contact" in modules %}<p><a href="{% url "cms_directory" %}">Контакты и места</a></p>{% endif %}
-  {% if "groups" in modules %}<p><a href="{% url "cms_groups" %}">Домашние группы</a></p>{% endif %}
-  {% if "verse" in modules %}<p><a href="{% url "cms_verses" %}">Стих дня</a></p>{% endif %}
-  {% if library %}<p><a href="{% url "cms_library" %}">Медиатека</a></p>{% endif %}
-  {% if live %}<p><a href="{% url "cms_live" %}">Управление эфиром</a></p>{% endif %}
-  {% if desk %}<p><a href="{% url "desks" %}">Стойка регистрации</a></p>{% endif %}
-  {% if "ministry" in modules %}<p><a href="{% url "cms_ministries" %}">Служения</a></p>{% endif %}
-  {% if pages %}<p><a href="{% url "cms_notices" %}">Объявления</a></p>{% endif %}
+<section class="page-head workspace">
+  <h1>Рабочий стол</h1>
+  <div class="account-actions">
+    {% if create_notice %}<a class="button" href="{% url 'cms_notice_new' %}">Создать объявление</a>{% endif %}
+    {% if create_event %}<a class="button" href="{% url 'cms_event_new' %}">Создать мероприятие</a>{% endif %}
+    {% if create_material %}<a class="button" href="{% url 'cms_material' create_material %}">Добавить материал</a>{% endif %}
+    {% if desk %}<a class="button gold" href="{% url 'desks' %}">Стойка регистрации</a>{% endif %}
+  </div>
+  {% if reviews or job_problems %}
+    <section class="notice-card">
+      <h2>Требует внимания</h2>
+      {% for row in reviews %}
+        <p><a href="{% url 'payments' row.admission__occurrence__public_id %}">Проверить платежи · {{ row.admission__occurrence__event__title }}</a></p>
+      {% endfor %}
+      {% for row in job_problems %}
+        <p>Фоновая задача {{ row.kind }} · {{ row.created_at|date:"j E H:i" }} · {% if row.state == "running" %}истекло время захвата{% elif row.state == "failed" %}ошибка{% else %}просрочена{% endif %}</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if upcoming %}
+    <h2>Ближайшие встречи</h2>
+    {% for row in upcoming %}
+      <p><a href="{% url 'cms_event' row.event.slug %}">{{ row.effective_start_at|date:"j E H:i" }} · {{ row.event.title }}</a></p>
+    {% endfor %}
+  {% endif %}
+  <div class="work-sections">
+    {% if pages or "verse" in modules %}
+      <section class="notice-card">
+        <h2>Сайт и контент</h2>
+        {% if pages %}
+          <a href="{% url 'cms_page' 'home' %}">Главная</a>
+          <a href="{% url 'cms_pages' %}">Страницы сайта</a>
+          <a href="{% url 'cms_notices' %}">Объявления</a>
+        {% endif %}
+        {% if "verse" in modules %}<a href="{% url 'cms_verses' %}">Стих дня</a>{% endif %}
+      </section>
+    {% endif %}
+    {% if events or admissions %}
+      <section class="notice-card">
+        <h2>Мероприятия</h2>
+        {% if events %}<a href="{% url 'cms_events' %}">Управление мероприятиями</a>{% endif %}
+        {% for row in admissions %}<a href="{% url 'cms_admission' row.public_id %}">Регистрация · {{ row.event.title }} · {{ row.effective_start_at|date:"j E H:i" }}</a>{% endfor %}
+      </section>
+    {% endif %}
+    {% if live or library %}
+      <section class="notice-card">
+        <h2>Медиа</h2>
+        {% if library %}<a href="{% url 'cms_library' %}">Медиатека</a>{% endif %}
+        {% if live %}<a href="{% url 'cms_live' %}">Управление эфиром</a>{% endif %}
+      </section>
+    {% endif %}
+    {% if "places" in modules or "contact" in modules or "groups" in modules or "ministry" in modules %}
+      <section class="notice-card">
+        <h2>Справочники</h2>
+        {% if "places" in modules or "contact" in modules %}<a href="{% url 'cms_directory' %}">Контакты и места</a>{% endif %}
+        {% if "groups" in modules %}<a href="{% url 'cms_groups' %}">Домашние группы</a>{% endif %}
+        {% if "ministry" in modules %}<a href="{% url 'cms_ministries' %}">Служения</a>{% endif %}
+      </section>
+    {% endif %}
+    {% if payments %}
+      <section class="notice-card"><h2>Платежи</h2><a href="{% url 'payment_index' %}">Выбрать встречу</a></section>
+    {% endif %}
+    <section class="notice-card">
+      <h2>Администрирование</h2>
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
   {% if backup %}<p><a href="{% url "staff_codes" %}">Создать или отозвать резервные коды</a></p>{% endif %}
   <p><a href="{% url "staff_devices" %}">Активные сеансы</a></p>
   {% if journal %}<p><a href="{% url "staff_audit" %}">Журнал действий</a></p>{% endif %}
   {% if manage %}<p><a href="{% url "staff_manage" %}">Управление разрешениями</a></p>{% endif %}
+    </section>
+  </div>
+  <details>
+    <summary>Мои разрешения</summary>
   {% if limited %}<p>Показаны первые 100 разрешений.</p>{% endif %}
   <ul>{% for grant in grants %}
     <li>{{ grant.capability }} · {% if grant.occurrence_id %}проведение №{{ grant.occurrence_id }}{% elif grant.event_id %}событие №{{ grant.event_id }}{% else %}весь сайт{% endif %}
       {% if grant.valid_until %} до {{ grant.valid_until|date:"d.m.Y H:i T" }}{% endif %}</li>
   {% endfor %}</ul>
+  </details>
   <form method="post" action="{% url 'staff_logout' %}">{% csrf_token %}
     <button class="button">Выйти из раздела сотрудников</button>
   </form>

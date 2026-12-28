@@ -106,21 +106,15 @@ def home(request):
     if not session:
         return redirect("staff_login")
     grants = mfa.current_grants(session.staff, now)
-    if now - session.last_activity_at >= timezone.timedelta(minutes=15):
+    if session.method != "webauthn" or now - session.last_activity_at >= timezone.timedelta(minutes=15):
         grants = grants.exclude(capability__in=HIGH_RISK)
-    grants = list(grants.order_by("capability", "pk")[:101])
+    active = grants
+    grants = list(active.order_by("capability", "pk")[:101])
     if not grants:
         return redirect("staff_login")
-    return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
-        "payments": settings.ENABLE_FINANCE_SANDBOX and any(
-            g.capability in ("finance.view","finance.reconcile") or
-            (g.capability=="finance.export" and session.method=="webauthn") for g in grants),
-        "events": any(g.capability.startswith("event.") and g.scope_type != "occurrence" for g in grants),
-        "desk": any(g.capability in ("checkin.scan","checkin.lookup","checkin.correct","desk.register") for g in grants),
-        "live": any(g.capability.startswith("live.") for g in grants),
-        "library": any(g.capability.startswith("media.") for g in grants),
-        "modules": {g.capability.split(".")[0] for g in grants},
-        "pages": any(g.capability.startswith("content.") for g in grants),
+    from .dashboard import workspace
+    return render(request, "accounts/staff.html", {
+        **workspace(session,active,grants,now),"grants": grants[:100], "limited": len(grants) > 100,
         "keys": session.method == "webauthn" and now - session.last_activity_at < timezone.timedelta(minutes=15),
         "backup": session.method == "totp" and now - session.last_activity_at < timezone.timedelta(minutes=15) and not session.staff.grants.filter(capability__in=HIGH_RISK, revoked_at=None).exists(),
         "journal": session.method == "webauthn" and any(g.capability == "audit.view" for g in grants),
