@@ -1,4 +1,5 @@
 from uuid import uuid4
+from django.utils import timezone
 
 from django.db import models
 from django.db.models import Q, F
@@ -175,3 +176,16 @@ class BookingAccess(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["recovery","booking"],name="guest_access_once")]
+
+
+class AccountBooking(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE)
+    account = models.ForeignKey("accounts.Account", on_delete=models.CASCADE)
+    verified_at = models.DateTimeField()
+    linked_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(linked_at__gte=F("verified_at")), name="booking_link_after_proof")
+        ]
+        indexes = [models.Index(fields=["account", "-linked_at"], name="account_booking_recent")]

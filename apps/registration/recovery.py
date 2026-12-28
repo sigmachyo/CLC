@@ -15,13 +15,17 @@ from .models import Booking, Recovery, BookingAccess
 from .services import guard, owner
 
 
-def owned(browser):
+def owned(browser,account=None):
     guard()
     now=timezone.now()
     digest=owner(browser)
     claims=BookingAccess.objects.filter(recovery__owner_digest=digest,recovery__verified_at__isnull=False,
                                         recovery__expires_at__gt=now)
-    return Booking.objects.filter(Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=claims.values("booking_id")))
+    scope=Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=claims.values("booking_id"))
+    if account and account.is_authenticated:
+        scope |= Q(accountbooking__account_id=account.pk,accountbooking__account__is_active=True,
+                   accountbooking__account__auth_version=account.auth_version)
+    return Booking.objects.filter(scope)
 
 
 @transaction.atomic
@@ -81,3 +85,34 @@ def verify(pk,browser,code):
     item.expires_at=now+timedelta(minutes=30)
     item.save()
     return True
+
+
+@transaction.atomic
+def link(account,browser,booking_id,challenge):
+    from django.core.exceptions import PermissionDenied
+    from apps.accounts.models import Account
+    from .models import AccountBooking
+
+    guard()
+    if not account.is_authenticated:
+        raise PermissionDenied
+    actor=Account.objects.select_for_update().filter(pk=account.pk,is_active=True,
+        auth_version=account.auth_version).first()
+    if not actor:
+        raise PermissionDenied
+    proof=Recovery.objects.select_for_update().filter(pk=challenge,owner_digest=owner(browser),
+        verified_at__isnull=False).first()
+    if not proof:
+        raise PermissionDenied
+    booking=Booking.objects.select_for_update(of=("self",)).filter(pk=booking_id,
+        bookingaccess__recovery=proof,verified_at__isnull=False,channel="remote").first()
+    if not booking or not actor.emails.filter(email=booking.email,verified_at__isnull=False).exists():
+        raise PermissionDenied
+    now=timezone.now()
+    if proof.expires_at<=now:
+        raise PermissionDenied
+    record,_=AccountBooking.objects.get_or_create(booking=booking,defaults={
+        "account":actor,"verified_at":proof.verified_at,"linked_at":now})
+    if record.account_id!=actor.pk:
+        raise PermissionDenied
+    return record

@@ -180,17 +180,17 @@ def complete(pk,browser,participants,*,consent):
 
 
 @transaction.atomic
-def cancel(booking_id,participant_id,browser):
+def cancel(booking_id,participant_id,browser,account=None):
     guard()
     from .recovery import owned
-    initial=owned(browser).filter(pk=booking_id).first()
+    initial=owned(browser,account).filter(pk=booking_id).first()
     if not initial:
         raise PermissionDenied
     row=meeting_lock(initial.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
     booking=Booking.objects.select_for_update().get(pk=booking_id)
     participant=booking.participants.select_for_update().filter(pk=participant_id).first()
-    if not participant or not owned(browser).filter(pk=booking.pk).exists():
+    if not participant or not owned(browser,account).filter(pk=booking.pk).exists():
         raise PermissionDenied
     if participant.cancelled_at:
         return

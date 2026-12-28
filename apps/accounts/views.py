@@ -164,8 +164,7 @@ def delete_profile(request):
                 if not account or StaffAccess.objects.filter(account=account).exists():
                     form.add_error(None,"Удаление сейчас недоступно.")
                 else:
-                    # Only synthetic accounts; no ticket/order relations in this milestone.
-                    # Future ticketing/financial erasure must preserve legally required facts.
+                    # AccountBooking links cascade. Independent bookings and transaction records remain.
                     emails=list(account.emails.values_list("email",flat=True))
                     VerificationChallenge.objects.filter(email__in=emails).delete()
                     account.delete()

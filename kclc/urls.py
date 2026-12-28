@@ -125,6 +125,8 @@ urlpatterns = [
     path("accounts/reset/", accounts.reset, name="reset"),
     path("accounts/login/",accounts.signin,name="account_login"),
     path("accounts/logout/",accounts.signout,name="account_logout"),
+    path("profile/bookings/",registration.my_bookings,name="my_bookings"),
+    path("profile/bookings/<uuid:pk>/link/<uuid:challenge>/",registration.link_booking,name="link_booking"),
     path("profile/",accounts.profile,name="account_profile"),
     path("profile/delete/",accounts.delete_profile,name="account_delete"),
 ]

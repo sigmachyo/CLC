@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
 <h1>Мой аккаунт</h1>
+{% if guest_navigation %}<p><a class="button" href="{% url "my_bookings" %}">Мои билеты и заказы</a></p>{% endif %}
 <p class="notice">Локальный тестовый аккаунт. Не вводите реальные персональные данные.</p>
 {% if email %}<p>Подтверждённая почта: {{ email }}</p>{% endif %}
 <p>Все указанные ниже поля необязательны. Они не видны другим посетителям.</p>

@@ -46,9 +46,9 @@ def revoke(person):
     TicketAudit.objects.create(ticket=ticket,generation=ticket.generation,action="revoke")
 
 
-def authorized(browser):
+def authorized(browser,account=None):
     guard()
-    return Ticket.objects.filter(participant__booking__in=owned(browser)).select_related(
+    return Ticket.objects.filter(participant__booking__in=owned(browser,account)).select_related(
         "participant__booking__admission__occurrence__event__default_location",
         "participant__booking__admission__occurrence__location_override")
 
@@ -87,12 +87,12 @@ def qr(ticket):
 
 
 @transaction.atomic
-def rotate(pk,browser,version):
-    initial=authorized(browser).filter(pk=pk).first()
+def rotate(pk,browser,version,account=None):
+    initial=authorized(browser,account).filter(pk=pk).first()
     if not initial:
         raise PermissionDenied
     meeting_lock(initial.participant.booking.admission.occurrence)
-    ticket=authorized(browser).select_for_update(of=("self",)).get(pk=pk)
+    ticket=authorized(browser,account).select_for_update(of=("self",)).get(pk=pk)
     if ticket.generation!=version or not usable(ticket):
         raise ValidationError("Билет изменился или недействителен.")
     ticket.generation+=1

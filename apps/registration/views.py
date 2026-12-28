@@ -158,7 +158,7 @@ def finish(request,pk):
 @require_http_methods(["GET","POST"])
 def receipt(request,pk):
     client=browser(request)
-    booking=get_object_or_404(recovery.owned(client).select_related("admission__occurrence__event").prefetch_related("participants__ticket"),
+    booking=get_object_or_404(recovery.owned(client,request.user).select_related("admission__occurrence__event").prefetch_related("participants__ticket"),
         pk=pk)
     renewed=booking.bookingaccess_set.filter(recovery__owner_digest=services.owner(client),
         recovery__verified_at__isnull=False).order_by("-recovery__expires_at").values_list("recovery__expires_at",flat=True).first()
@@ -169,13 +169,13 @@ def receipt(request,pk):
         try:
             if not request.POST.get("confirm"):
                 raise ValidationError("Подтвердите отмену.")
-            services.cancel(pk,UUID(request.POST.get("participant","")),client)
+            services.cancel(pk,UUID(request.POST.get("participant","")),client,request.user)
             return redirect("guest_receipt",pk=pk)
         except ValueError:
             raise Http404
         except ValidationError as error:
             errors=error.messages
-    return render(request,"registration/receipt.html",dict(booking=booking,errors=errors),
+    return render(request,"registration/receipt.html",dict(booking=booking,errors=errors,linked=request.user.is_authenticated and Booking.objects.filter(pk=pk,accountbooking__account=request.user).exists()),
                   status=400 if errors else 200)
 
 
@@ -184,14 +184,14 @@ def receipt(request,pk):
 def ticket(request,pk):
     from . import tickets
     client=browser(request)
-    item=get_object_or_404(tickets.authorized(client),pk=pk)
+    item=get_object_or_404(tickets.authorized(client,request.user),pk=pk)
     errors=[]
     if request.method=="POST":
         try:
             raw=request.POST.get("version","")
             if not request.POST.get("confirm") or not raw.isdigit() or not raw.isascii() or len(raw)>10:
                 raise ValidationError("Подтвердите замену QR.")
-            tickets.rotate(pk,client,int(raw))
+            tickets.rotate(pk,client,int(raw),request.user)
             return redirect("ticket",pk=pk)
         except ValidationError as error:
             errors=error.messages
@@ -206,7 +206,7 @@ def file(request,pk,version,kind):
     from . import tickets,printing
     if version>2**31-1:
         raise Http404
-    item=get_object_or_404(tickets.authorized(browser(request)),pk=pk,generation=version)
+    item=get_object_or_404(tickets.authorized(browser(request),request.user),pk=pk,generation=version)
     if not tickets.usable(item):
         raise Http404
     try:
@@ -292,10 +292,31 @@ def find(request,pk=None):
             from apps.billing.models import Order
             orders=list(Order.objects.filter(orderaccess__recovery=item,booking=None)
                 .select_related("admission__occurrence__event").order_by("-created_at"))
-        return render(request,"registration/find.html",dict(verified=True,rows=rows,orders=orders))
+        return render(request,"registration/find.html",dict(verified=True,rows=rows,orders=orders,proof=item,can_link=request.user.is_authenticated))
     form=Code(post)
     if form.is_valid():
         if recovery.verify(pk,client,form.cleaned_data["code"]):
             return redirect("guest_recover",pk=pk)
         form.add_error(None,"Код не подошёл или истёк.")
     return render(request,"registration/find.html",dict(form=form,challenge=True),status=400 if form.errors else 200)
+
+
+@gated
+@require_http_methods(["POST"])
+def link_booking(request,pk,challenge):
+    if request.POST.get("confirm")!="yes":
+        raise Http404
+    recovery.link(request.user,browser(request),pk,challenge)
+    return redirect("my_bookings")
+
+
+@gated
+@require_http_methods(["GET"])
+def my_bookings(request):
+    from django.core.paginator import Paginator
+    if not request.user.is_authenticated:
+        return redirect("account_login")
+    rows=Booking.objects.filter(accountbooking__account=request.user).select_related(
+        "admission__occurrence__event","purchase").order_by("-accountbooking__linked_at","pk")
+    return render(request,"registration/history.html",dict(page=Paginator(rows,20).get_page(request.GET.get("page")),
+        finance=settings.ENABLE_FINANCE_SANDBOX))
