@@ -246,3 +246,15 @@ class OrderAccess(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["recovery", "order"], name="guest_order_access_once")
         ]
+
+
+class ExportAudit(models.Model):
+    operation=models.UUIDField(primary_key=True)
+    actor=models.ForeignKey("accounts.StaffAccess",on_delete=models.PROTECT)
+    admission=models.ForeignKey("registration.Admission",on_delete=models.PROTECT)
+    first=models.DateField()
+    last=models.DateField()
+    created_at=models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(last__gte=F("first")),name="export_interval")]

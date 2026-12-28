@@ -52,9 +52,9 @@ def payments(request,uid):
     pricing.guard()
     policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
     from .ledger import summary
-    _,permissions=editor(session_id(request),["finance.view","finance.reconcile"],event_id=policy.occurrence.event_id)
+    session,permissions=editor(session_id(request),["finance.view","finance.reconcile","finance.export"],event_id=policy.occurrence.event_id)
     if "finance.view" not in permissions:
-        return redirect("payment_reconcile",uid=uid)
+        return redirect("payment_reconcile" if "finance.reconcile" in permissions else "payment_export",uid=uid)
     rows=policy.orders.filter(amount__gt=0).select_related("attempt").annotate(
         size=Count("lines"),conflict=Exists(PaymentCheck.objects.filter(
             attempt__order_id=OuterRef("pk"),result="conflict"))).order_by("-created_at","pk")
@@ -69,7 +69,7 @@ def payments(request,uid):
         item.label=pricing.rubles(item.amount)
         item.status=states[item.state]
     return render(request,"billing/payments.html",dict(page=page,policy=policy,states=states,selected=selected,
-        totals=summary(policy),can_reconcile="finance.reconcile" in permissions))
+        totals=summary(policy),can_export=session.method=="webauthn" and "finance.export" in permissions,can_reconcile="finance.reconcile" in permissions))
 
 
 @protected
@@ -86,7 +86,9 @@ def payment_index(request):
     session=valid_session(session_id(request),now)
     if not session:
         raise PermissionDenied
-    grants=current_grants(session.staff,now).filter(capability__in=["finance.view","finance.reconcile"])
+    grants=current_grants(session.staff,now).filter(capability__in=["finance.view","finance.reconcile","finance.export"])
+    if session.method!="webauthn" or not valid_session(session.pk,now,high_risk=True):
+        grants=grants.exclude(capability="finance.export")
     if not grants.exists():
         raise PermissionDenied
     rows=Admission.objects.select_related("occurrence__event").filter(occurrence__event__registration_mode="paid")
@@ -118,3 +120,30 @@ def reconcile(request,uid):
             form.add_error(None,error)
     return render(request,"billing/reconcile.html",dict(policy=policy,form=form,result=result),
         status=400 if form.errors else 200)
+
+
+@protected
+@require_http_methods(["GET","POST"])
+def export(request,uid):
+    from django.http import HttpResponse
+    from django.utils import timezone
+    from . import exports
+
+    policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
+    key=session_id(request)
+    exports.authorize(key,policy)
+    today=timezone.localdate()
+    post=request.POST if request.method=="POST" else None
+    form=exports.Period(post,initial={"first":today.replace(day=1),"last":today})
+    context=dict(policy=policy,form=form)
+    try:
+        if post is not None and post.get("action")=="confirm":
+            payload=exports.confirm(key,policy,post.get("token",""),post.get("credential",""))
+            response=HttpResponse(payload,content_type="text/csv; charset=utf-8")
+            response["Content-Disposition"]='attachment; filename="kclc-sandbox.csv"'
+            return response
+        if form.is_valid():
+            context.update(exports.review(key,policy,**form.cleaned_data))
+    except ValidationError as error:
+        context["errors"]=error.messages
+    return render(request,"billing/export.html",context,status=400 if post is not None and "token" not in context else 200)

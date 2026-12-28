@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Выгрузка платежей — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Сводка платежей в CSV</h1>
+  <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p>
+  <p>Одна строка по встрече. Суммы в копейках, даты по Красноярску. Каждый тип операции учитывается по своей дате. Только симулятор, без данных покупателей.</p>
+  {% if token %}
+    <p>{{ first|date:"d.m.Y" }} — {{ last|date:"d.m.Y" }} включительно. Подтвердите выгрузку в течение 90 секунд.</p>
+    <form class="account-form" method="post" id="passkey">{% csrf_token %}
+      <input type="hidden" name="action" value="confirm">
+      <input type="hidden" name="token" value="{{ token }}">
+      <input type="hidden" name="credential">
+      <button class="button" type="button" disabled>Подтвердить ключом</button>
+      <p role="status" id="key-status">Нужна поддержка WebAuthn и JavaScript.</p>
+      {{ options|json_script:"key-options" }}
+      <script defer src="{% static 'kclc/js/passkey.js' %}"></script>
+    </form>
+  {% else %}
+    {% if errors %}<p role="alert">{{ errors|join:" " }}</p>{% endif %}
+    <form class="account-form" method="post">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Проверить период</button>
+    </form>
+  {% endif %}
+  <a href="{% url 'payment_index' %}">К списку встреч</a>
+</section>
+{% endblock %}

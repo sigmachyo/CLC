@@ -8,6 +8,7 @@
   <p>Подтверждённые заказы · {{ totals.number }} на {{ totals.sales }}</p>
   <p>Поступления {{ totals.gross }} · Внешние корректировки {{ totals.returned }} · Остаток {{ totals.net }}</p>
   <p>Расхождений в корректировках {{ totals.exceptions }}. По комиссиям и зачислениям нет подтверждённых данных.</p>
+  {% if can_export %}<p><a href="{% url "payment_export" policy.occurrence.public_id %}">Выгрузить сводку в CSV</a></p>{% endif %}
   {% if can_reconcile %}<p><a href="{% url "payment_reconcile" policy.occurrence.public_id %}">Сверить документ</a></p>{% endif %}
   <h2>Заказы</h2>
   <form method="get">

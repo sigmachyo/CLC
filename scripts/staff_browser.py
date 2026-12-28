@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","finance.view","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","finance.view","finance.export","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -501,6 +501,15 @@ class BrowserTests(TransactionTestCase):
             payer.get_by_text("Мои билеты",exact=True).click()
             payer.wait_for_url("**/join/receipt/**",timeout=5000)
             payer.close()
+            page.goto(origin+pricing_path.replace("pricing","payments"))
+            page.get_by_text("Выгрузить сводку в CSV").click()
+            page.get_by_text("Проверить период").click()
+            with page.expect_download(timeout=10000) as downloaded:
+                page.get_by_text("Подтвердить ключом",exact=True).click()
+            payload=downloaded.value.path().read_text(encoding="utf-8-sig")
+            self.assertIn(";10005;10005;0;10005;",payload)
+            self.assertNotIn("payer@example.invalid",payload)
+            downloaded.value.delete()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",

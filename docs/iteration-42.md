@@ -7,3 +7,5 @@
 В отдельных процессах с разными временными ключами VERIFICATION_HMAC_KEY привязка не совпадёт, задача будет подавлена. Для воспроизводимой проверки без сохранения секретов использовать python manage.py test apps.billing.test_notifications. Реальная доставка, согласованный origin, провайдер и юридические условия остаются открытыми.
 
 PostgreSQL 16.2 · python manage.py test apps.billing apps.core apps.registration.test_recovery — 37 пройдено, 1 пропуск за 11,489 с. После проверки статуса встречи повторно выполнены apps.billing.test_notifications и apps.billing.test_recovery — 6/6 за 2,375 с. Проверены смена адреса, скрытие события, повторный захват, отсутствие отправки и данных заказа в шаблонах. makemigrations --check без изменений.
+
+Повторный общий прогон PostgreSQL 16.2 · python manage.py test apps scripts.staff_browser — 180 пройдено, 1 пропуск за 109,157 с.
