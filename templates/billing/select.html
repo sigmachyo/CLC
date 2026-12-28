@@ -26,7 +26,8 @@
       {% for rate in rates %}
         <p>{{ rate.title }} · {{ rate.label }} {% if rate.early %}до {{ rate.early_end }}{% endif %} {{ rate.terms }}</p>
       {% empty %}<p>Нет доступных тарифов.</p>{% endfor %}
-      {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
+      {% if member and people %}{% include "registration/use_profile.html" %}{% endif %}
+    {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
       {{ promo.as_div }}
       <button class="button">Рассчитать стоимость</button>
     {% endif %}

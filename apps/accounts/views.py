@@ -110,15 +110,20 @@ def set_password(request):
 
 @sandbox
 @require_http_methods(["GET","POST"])
-def signin(request):
-    if request.user.is_authenticated: return redirect("account_profile")
+def signin(request,uid=None):
+    if uid is not None and (not settings.ENABLE_REGISTRATION_SANDBOX or not request.is_secure()):
+        raise Http404
+    def destination():
+        return redirect("guest_start",uid=uid) if uid else redirect("account_profile")
+    if request.user.is_authenticated:
+        return destination()
     form=LoginForm(request.POST if request.method=="POST" else None)
     if request.method=="POST" and form.is_valid():
         account=authenticate(request,email=form.cleaned_data["email"],password=form.cleaned_data["password"])
         if account:
             _forget_flow(request)
             _login(request,account)
-            return redirect("account_profile")
+            return destination()
         form.add_error(None,"Не удалось войти. Проверьте данные или повторите попытку позже.")
     return _auth_page(request,"Войти",form,action="Войти",register=True)
 

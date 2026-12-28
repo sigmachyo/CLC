@@ -44,6 +44,7 @@ urlpatterns = [
     path("staff/desk/", registration.desks, name="desks"),
     path("staff/desk/<uuid:uid>/", registration.desk, name="desk"),
     path("staff/admission/<uuid:uid>/", registration.manage, name="cms_admission"),
+    path("join/<uuid:uid>/login/",accounts.signin,name="join_login"),
     path("join/<uuid:uid>/", registration.start, name="guest_start"),
     path("join/proof/<uuid:pk>/", registration.verify, name="guest_proof"),
     path("join/finish/<uuid:pk>/", registration.finish, name="guest_finish"),

@@ -84,6 +84,20 @@ class Code(forms.Form):
         attrs={"inputmode":"numeric","autocomplete":"one-time-code"}))
 
 
+def participant_defaults(request,quantity):
+    if request.method!="POST" or "use_profile" not in request.POST:
+        return None
+    if not request.user.is_authenticated or "quote" in request.POST:
+        raise Http404
+    rows=[{field:request.POST.get(f"person-{i}-{field}","") for field in ("first_name","last_name","rate")}
+          for i in range(quantity)]
+    for field in ("first_name","last_name"):
+        value=getattr(request.user,field)
+        if value and not rows[0][field].strip():
+            rows[0][field]=value
+    return rows
+
+
 class Person(forms.Form):
     first_name=forms.CharField(label="Имя",max_length=80)
     last_name=forms.CharField(label="Фамилия",max_length=80)
@@ -98,7 +112,14 @@ def start(request,uid):
     paid=policy.occurrence.event.registration_mode=="paid"
     if not services.available(policy,paid=paid):
         return render(request,"registration/closed.html",status=409)
-    form=Start(request.POST if request.method=="POST" else None)
+    prefill=request.method=="POST" and "use_profile" in request.POST
+    if prefill:
+        if not request.user.is_authenticated:
+            raise Http404
+        address=request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()
+        form=Start(initial={"email":address or "","quantity":request.POST.get("quantity","1")})
+    else:
+        form=Start(request.POST if request.method=="POST" else None)
     if form.is_valid():
         try:
             proof=services.request_code(policy,browser(request),**form.cleaned_data)
@@ -107,7 +128,7 @@ def start(request,uid):
             form.add_error(None,"Слишком много попыток. Повторите позже.")
         except ValidationError as error:
             form.add_error(None,error)
-    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid),
+    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid,member=request.user.is_authenticated),
                   status=400 if form.errors else 200)
 
 
@@ -141,7 +162,11 @@ def finish(request,pk):
     if proof.generation!=policy.generation or proof.occurrence_revision!=policy.occurrence.revision or not services.available(policy,proof.quantity):
         return render(request,"registration/closed.html",status=409)
     post=request.POST if request.method=="POST" else None
-    people=[Person(post,prefix=f"person-{i}") for i in range(proof.quantity)] if policy.named else []
+    initial=participant_defaults(request,proof.quantity)
+    if initial is not None:
+        post=None
+    people=[Person(post,prefix=f"person-{i}",initial=initial[i] if initial else None)
+        for i in range(proof.quantity)] if policy.named else []
     errors=[]
     if post is not None and all(person.is_valid() for person in people):
         try:
@@ -150,7 +175,7 @@ def finish(request,pk):
             return redirect("guest_receipt",pk=booking.pk)
         except ValidationError as error:
             errors=error.messages
-    return render(request,"registration/finish.html",dict(proof=proof,people=people,terms=services.TERMS,errors=errors),
+    return render(request,"registration/finish.html",dict(proof=proof,people=people,terms=services.TERMS,errors=errors,member=request.user.is_authenticated),
                   status=400 if post is not None else 200)
 
 

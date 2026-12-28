@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods,require_GET
 
-from apps.registration.views import Person,browser,gated
+from apps.registration.views import Person,browser,gated,participant_defaults
 from apps.registration.services import owner
 from apps.registration.models import GuestProof
 from . import checkout,pricing
@@ -44,11 +44,15 @@ def select(request,pk):
     rates=offers(proof.admission)
     post=request.POST if request.method=="POST" else None
     editing=post if post is not None and "quote" not in post else None
-    people=[Choice(editing,prefix=f"person-{i}") for i in range(proof.quantity)]
+    initial=participant_defaults(request,proof.quantity)
+    if initial is not None:
+        editing=post=None
+    people=[Choice(editing,prefix=f"person-{i}",initial=initial[i] if initial else None)
+            for i in range(proof.quantity)]
     for person in people:
         person.fields["rate"].choices=[(row.pk,f"{row.title} · {row.label}") for row in rates]
-    promo=Code(editing)
-    context=dict(people=people,rates=rates,proof=proof,promo=promo,terms=checkout.TERMS)
+    promo=Code(editing,initial={"code":request.POST.get("code","")} if initial else None)
+    context=dict(member=request.user.is_authenticated,people=people,rates=rates,proof=proof,promo=promo,terms=checkout.TERMS)
     try:
         if post is not None and "quote" in post:
             order=checkout.place(pk,client,post["quote"],post.get("consent"))

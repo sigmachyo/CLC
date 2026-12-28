@@ -10,6 +10,7 @@
   <p>Места закрепляются только при подтверждении. Введите вымышленные данные.</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
   <form method="post" class="account-form">{% csrf_token %}
+    {% if member and people %}{% include "registration/use_profile.html" %}{% endif %}
     {% for person in people %}
       <fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>
     {% endfor %}
