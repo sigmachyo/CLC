@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Тарифы и участники — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>{{ proof.admission.occurrence.event.title }}</h1>
+  <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Тестовая среда</p>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+    {% if quote %}
+      <input type="hidden" name="quote" value="{{ quote }}">
+      {% for line in lines %}
+        <article class="notice-card">
+          <h2>{{ line.person.first_name }} {{ line.person.last_name }}</h2>
+          <p>{{ line.title }} · {{ line.amount }}</p>
+          {% if line.early %}<p>Ранняя цена</p>{% elif line.discount %}<p>Скидка {{ line.saving }}</p>{% endif %}
+          {% if line.terms %}<p>{{ line.terms }}</p>{% endif %}
+        </article>
+      {% endfor %}
+      <h2>Итого {{ total }}</h2>
+      <p>Расчёт действует до пяти минут. Оплата не проводится.</p>
+      <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю выбор участников и категорий, сумму и использование только вымышленных данных</label>
+      <button class="button">Создать тестовый заказ</button>
+      <a href="{% url 'checkout' proof.pk %}">Выбрать заново</a>
+    {% else %}
+      <p>Только тестовые сведения. Реальные платежи отключены.</p>
+      {% for rate in rates %}
+        <p>{{ rate.title }} · {{ rate.label }} {% if rate.early %}до {{ rate.early_end }}{% endif %} {{ rate.terms }}</p>
+      {% empty %}<p>Нет доступных тарифов.</p>{% endfor %}
+      {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
+      {{ promo.as_div }}
+      <button class="button">Рассчитать стоимость</button>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

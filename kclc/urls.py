@@ -1,3 +1,4 @@
+from apps.billing import checkout_views
 from apps.billing import views as billing
 from apps.registration import desk_views
 from apps.registration import views as registration
@@ -22,6 +23,8 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
+    path("orders/<uuid:pk>/", checkout_views.order, name="order"),
     path("staff/pricing/<uuid:uid>/", billing.manage, name="pricing"),
     path("staff/pricing/<uuid:uid>/<slug:kind>/<int:pk>/", billing.manage, name="pricing_edit"),
     path("staff/desk/<uuid:uid>/new/", desk_views.register, name="desk_register"),

@@ -94,8 +94,9 @@ class Person(forms.Form):
 @require_http_methods(["GET","POST"])
 def start(request,uid):
     policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid,
-        occurrence__event__status="published",occurrence__event__registration_mode="free")
-    if not services.available(policy):
+        occurrence__event__status="published",occurrence__event__registration_mode__in=["free","paid"] if settings.ENABLE_FINANCE_SANDBOX else ["free"])
+    paid=policy.occurrence.event.registration_mode=="paid"
+    if not services.available(policy,paid=paid):
         return render(request,"registration/closed.html",status=409)
     form=Start(request.POST if request.method=="POST" else None)
     if form.is_valid():
@@ -106,7 +107,7 @@ def start(request,uid):
             form.add_error(None,"Слишком много попыток. Повторите позже.")
         except ValidationError as error:
             form.add_error(None,error)
-    return render(request,"registration/start.html",dict(form=form,policy=policy),
+    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid),
                   status=400 if form.errors else 200)
 
 
@@ -116,12 +117,13 @@ def start(request,uid):
 def verify(request,pk):
     client=browser(request)
     proof=get_object_or_404(GuestProof,pk=pk,owner_digest=services.owner(client),used_at=None)
+    step="checkout" if proof.admission.occurrence.event.registration_mode=="paid" else "guest_finish"
     if proof.verified_at:
-        return redirect("guest_finish",pk=pk)
+        return redirect(step,pk=pk)
     form=Code(request.POST if request.method=="POST" else None)
     if form.is_valid():
         if services.verify(pk,client,form.cleaned_data["code"]):
-            return redirect("guest_finish",pk=pk)
+            return redirect(step,pk=pk)
         form.add_error(None,"Код не подошёл или истёк.")
     return render(request,"registration/verify.html",dict(form=form,proof=proof),status=400 if form.errors else 200)
 

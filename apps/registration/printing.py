@@ -39,7 +39,7 @@ def pdf(ticket):
         place=meeting.public_location
         for line in (meeting.event.title,timezone.localtime(meeting.effective_start_at).strftime("%d.%m.%Y %H:%M")+" · Красноярск",
                      f"{place.name} · {place.public_address}" if place else "Онлайн" if meeting.event.online_description else "Место уточняется",
-                     "Бесплатно",f"{person.first_name} {person.last_name}".strip()):
+                     person.line.title if hasattr(person,"line") else "Бесплатно",f"{person.first_name} {person.last_name}".strip()):
             line=" ".join(line.split())
             while line:
                 n=min(len(line),90)

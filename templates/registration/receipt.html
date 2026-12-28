@@ -15,13 +15,13 @@
       {% if person.cancelled_at %}<p>Запись отменена</p>{% else %}
         <p>Запись подтверждена</p>
         {% if person.ticket %}<a class="button" href="{% url "ticket" person.ticket.pk %}">Билет участника {{ person.position }}</a>{% endif %}
-        <details><summary>Отменить запись участника {{ person.position }}</summary>
+        {% if booking.admission.occurrence.event.registration_mode == "free" %}<details><summary>Отменить запись участника {{ person.position }}</summary>
           <form method="post" class="account-form">{% csrf_token %}
             <input type="hidden" name="participant" value="{{ person.pk }}">
             <label><input type="checkbox" name="confirm" required> Подтверждаю освобождение места</label>
             <button class="button">Отменить эту запись</button>
           </form>
-        </details>
+        </details>{% else %}<a href="{% url "visit" %}#contacts">Связаться с организатором</a>{% endif %}
       {% endif %}
     </article>
   {% endfor %}

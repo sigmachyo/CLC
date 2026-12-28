@@ -8,7 +8,7 @@
     <p>{% include "components/meeting_time.html" with meeting=meeting %} · Красноярск</p>
     {% if meeting.public_location %}<p>{{ meeting.public_location.name }} · {{ meeting.public_location.public_address }}</p>
     {% elif meeting.event.online_description %}<p>Онлайн</p>{% endif %}
-    <p>Бесплатно · № {{ ticket.number }}</p>
+    <p>{{ ticket.participant.line.title|default:"Бесплатно" }} · № {{ ticket.number }}</p>
     {% if ticket.participant.first_name %}<p>{{ ticket.participant.first_name }} {{ ticket.participant.last_name }}</p>{% endif %}
     {% if ticket.checked_at %}<p>Вход отмечен {{ ticket.checked_at|date:"d.m.Y H:i" }}</p>
     {% elif active %}

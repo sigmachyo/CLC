@@ -38,5 +38,10 @@ def event_detail(request,slug):
     from apps.registration.services import available
     signup = (settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure() and event.registration_mode=="free"
               and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission))
-    return render(request, "event_detail.html", {"event": event, "occurrence": occurrence, "ended": ended,
+    rates=[]
+    if (settings.ENABLE_FINANCE_SANDBOX and request.is_secure() and event.registration_mode=="paid"
+            and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission,paid=True)):
+        from apps.billing.checkout_views import offers
+        rates=offers(occurrence.admission)
+    return render(request, "event_detail.html", {"rates":rates,"event": event, "occurrence": occurrence, "ended": ended,
                                                   "signup":signup})

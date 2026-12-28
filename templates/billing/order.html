@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Тестовый заказ — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Тестовый заказ</h1>
+  <p>№ {{ item.pk }}</p>
+  <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
+  {% if item.state == "confirmed" %}
+    <p>Регистрация подтверждена</p>
+    <a class="button" href="{% url 'guest_receipt' item.booking_id %}">Мои билеты</a>
+  {% elif item.state == "failed" %}<p>Операция завершена без оплаты.</p>
+  {% else %}
+    <p>Ожидается результат симулятора. Реальная оплата недоступна. Не создавайте повторный заказ.</p>
+    <a href="{% url 'order' item.pk %}">Обновить статус</a>
+  {% endif %}
+</section>
+{% endblock %}

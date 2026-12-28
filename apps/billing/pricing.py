@@ -120,6 +120,11 @@ def update(key,admission,kind,pk,data):
     form=FORMS[kind](data,policy=policy,instance=item)
     if not form.is_valid() or form.cleaned_data["revision"]!=previous:
         raise ValidationError("Проверьте значения и текущую версию.")
+    if pk and item.quota is not None:
+        from .checkout import counted
+        field="rate_id" if kind=="rate" else "promotion_id"
+        if counted(policy).filter(**{field:item.pk}).count()>item.quota:
+            raise ValidationError("Квота ниже числа уже оформленных и ожидающих билетов.")
     item.version=previous+1
     try:
         form.save()

@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.db.models import F,Q
 
@@ -70,4 +71,93 @@ class PricingAudit(models.Model):
                 Q(rate__isnull=False,promotion=None),name="price_audit_object"),
             models.UniqueConstraint(fields=["rate","version"],name="price_audit_rate"),
             models.UniqueConstraint(fields=["promotion","version"],name="price_audit_promotion"),
+        ]
+
+
+class Order(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    operation=models.UUIDField(unique=True)
+    admission=models.ForeignKey("registration.Admission",on_delete=models.PROTECT,related_name="orders")
+    booking=models.OneToOneField("registration.Booking",null=True,on_delete=models.PROTECT,related_name="purchase")
+    generation=models.PositiveIntegerField()
+    occurrence_revision=models.PositiveIntegerField()
+    owner_digest=models.CharField(max_length=64)
+    email=models.EmailField(blank=True)
+    verified_at=models.DateTimeField()
+    participants=models.JSONField(default=list)
+    amount=models.PositiveBigIntegerField()
+    currency=models.CharField(max_length=3,default="RUB")
+    state=models.CharField(max_length=12,default="pending")
+    reserved=models.BooleanField(default=False)
+    review_at=models.DateTimeField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    access_until=models.DateTimeField()
+    terms_version=models.CharField(max_length=40)
+
+    class Meta:
+        constraints=[
+            models.CheckConstraint(condition=Q(currency="RUB") & ~Q(terms_version=""),name="sandbox_order_terms"),
+            models.CheckConstraint(condition=Q(state="confirmed",booking__isnull=False,reserved=False,email="") |
+                Q(state__in=["pending","review"],booking=None) | Q(state="failed",booking=None,reserved=False),
+                name="order_fulfillment"),
+        ]
+        indexes=[models.Index(fields=["state","review_at"],name="order_recheck")]
+
+
+class OrderLine(models.Model):
+    order=models.ForeignKey(Order,on_delete=models.PROTECT,related_name="lines")
+    position=models.PositiveSmallIntegerField()
+    rate=models.ForeignKey(Rate,on_delete=models.PROTECT)
+    promotion=models.ForeignKey(Promotion,on_delete=models.PROTECT,null=True)
+    registration=models.OneToOneField("registration.Registration",on_delete=models.PROTECT,null=True,related_name="line")
+    title=models.CharField(max_length=100)
+    terms=models.CharField(max_length=350,blank=True)
+    rate_version=models.PositiveIntegerField()
+    promo_version=models.PositiveIntegerField(null=True)
+    early=models.BooleanField()
+    base=models.PositiveIntegerField()
+    discount=models.PositiveIntegerField()
+    total=models.PositiveIntegerField()
+
+    class Meta:
+        ordering=["position"]
+        constraints=[
+            models.UniqueConstraint(fields=["order","position"],name="order_line_position"),
+            models.CheckConstraint(condition=Q(position__range=(1,10),total=F("base")-F("discount")),
+                                   name="order_line_arithmetic"),
+            models.CheckConstraint(condition=Q(promotion=None,promo_version=None,discount=0) |
+                Q(promotion__isnull=False,promo_version__isnull=False,early=False),name="order_line_promotion"),
+        ]
+
+
+class Attempt(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    order=models.OneToOneField(Order,on_delete=models.PROTECT)
+    external_id=models.UUIDField(unique=True,default=uuid.uuid4)
+    merchant=models.CharField(max_length=32,default="kclc-local")
+    provider=models.CharField(max_length=16,default="sandbox")
+    amount=models.PositiveBigIntegerField()
+    currency=models.CharField(max_length=3,default="RUB")
+    state=models.CharField(max_length=12,default="pending")
+    created_at=models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[
+            models.CheckConstraint(condition=Q(merchant="kclc-local",provider="sandbox",amount__gt=0,currency="RUB"),
+                                   name="sandbox_only"),
+            models.CheckConstraint(condition=Q(state__in=["pending","unknown","success","failed"]),
+                                   name="sandbox_attempt_state"),
+        ]
+
+
+class OrderAudit(models.Model):
+    order=models.ForeignKey(Order,on_delete=models.PROTECT)
+    action=models.CharField(max_length=16)
+    created_at=models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(fields=["order","action"],name="order_milestone"),
+            models.CheckConstraint(condition=Q(action__in=["create","review","confirm","fail","mismatch","unknown"]),
+                                   name="order_action"),
         ]

@@ -60,7 +60,7 @@ def validate_release(event, draft, now):
         raise ValidationError("Режим участия уже настроен для встречи.")
     if draft.registration_mode != "none" and not (settings.ENABLE_REGISTRATION_SANDBOX and
             (draft.registration_mode=="free" or (settings.ENABLE_FINANCE_SANDBOX and draft.registration_mode=="paid")) and event.kind!="recurring" and not draft.interval_weeks):
-        raise ValidationError("До готовности регистрации доступна публикация только со свободным входом.")
+        raise ValidationError("В этом режиме публикация с регистрацией недоступна.")
     if event.occurrences.exists() or event.recurrence_rules.exists():
         if event.kind == "one_off" and not event.occurrences.filter(
                 schedule_state="scheduled", effective_end_at__gt=now).exists():

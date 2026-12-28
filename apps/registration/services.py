@@ -41,10 +41,18 @@ def active_count(admission):
     return Registration.objects.filter(booking__admission=admission,cancelled_at=None).count()
 
 
-def available(admission,quantity=1):
+def available(admission,quantity=1,*,paid=False):
     now = timezone.now()
     row = admission.occurrence
-    return (row.event.status=="published" and row.event.registration_mode=="free" and
+    if paid:
+        if not settings.ENABLE_FINANCE_SANDBOX:
+            return False
+        from apps.billing.checkout import reserved_count
+        if not admission.rates.filter(enabled=True,starts__lte=now,ends__gt=now).exists():
+            return False
+        if admission.capacity is not None and active_count(admission)+reserved_count(admission)+quantity>admission.capacity:
+            return False
+    return (row.event.status=="published" and row.event.registration_mode==("paid" if paid else "free") and
             row.schedule_state=="scheduled" and row.effective_start_at>now and admission.enabled and
             admission.opens_at<=now<admission.closes_at and 1<=quantity<=admission.per_booking and
             (admission.capacity is None or active_count(admission)+quantity<=admission.capacity))
@@ -66,6 +74,8 @@ def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_
         raise ValidationError("Условия изменились. Обновите страницу.")
     if closes_at>row.effective_start_at or opens_at>=closes_at:
         raise ValidationError("Запись должна закончиться не позже начала встречи.")
+    if policy and paid and policy.orders.filter(state__in=["pending","review"]).exists():
+        raise ValidationError("Сначала завершите сверку незакрытых заказов.")
     if policy and policy.bookings.exists():
         if policy.ticketed!=ticketed or policy.named!=named or (capacity is not None and capacity<active_count(policy)):
             raise ValidationError("Учитывайте имеющиеся регистрации и тип анкеты.")
@@ -88,7 +98,7 @@ def request_code(admission,browser,email,quantity):
     email=normalize_email(email)
     if not email.endswith("@example.invalid"):
         raise ValidationError("Для теста используйте адрес в домене example.invalid.")
-    if not available(admission,quantity):
+    if not available(admission,quantity,paid=admission.occurrence.event.registration_mode=="paid"):
         raise ValidationError("Запись закрыта или недостаточно мест.")
     now=timezone.now()
     digest=owner(browser)

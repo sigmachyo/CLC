@@ -45,7 +45,7 @@ class EventForm(forms.Form):
                                                  empty_label="Не выбрано")
     online_description = forms.CharField(label="Как участвовать онлайн", required=False, max_length=300)
     registration_mode = forms.ChoiceField(label="Условия", choices=Event.RegistrationMode.choices,
-        help_text="Запись и платное участие пока можно выбрать только в черновике.")
+        help_text="Для тестовой записи настройте условия конкретной встречи после публикации.")
     show_in_calendar = forms.BooleanField(label="В афише", required=False, initial=True)
     show_on_home = forms.BooleanField(label="На главной", required=False)
 

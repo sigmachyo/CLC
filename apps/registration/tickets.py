@@ -53,12 +53,22 @@ def authorized(browser):
         "participant__booking__admission__occurrence__location_override")
 
 
+def cleared(person,mode):
+    if mode=="free":
+        return True
+    if mode!="paid" or not settings.ENABLE_FINANCE_SANDBOX:
+        return False
+    from apps.billing.models import OrderLine
+    return OrderLine.objects.filter(registration=person,order__booking_id=person.booking_id,
+        order__state="confirmed").exists()
+
+
 def usable(ticket):
     policy=ticket.participant.booking.admission
     meeting=policy.occurrence
     return (not ticket.revoked_at and not ticket.participant.cancelled_at and not ticket.checked_at and
         policy.ticketed and meeting.schedule_state=="scheduled" and meeting.event.status=="published"
-        and meeting.event.registration_mode=="free" and timezone.now()<policy.checkin_end)
+        and cleared(ticket.participant,meeting.event.registration_mode) and timezone.now()<policy.checkin_end)
 
 
 def qr(ticket):
@@ -100,7 +110,7 @@ def scan(key,occurrence,token):
     policy=Admission.objects.select_for_update().filter(occurrence=row,ticketed=True).first()
     now=timezone.now()
     if (not policy or row.event.status!="published" or row.schedule_state!="scheduled" or
-            row.event.registration_mode!="free" or not policy.checkin_start<=now<policy.checkin_end):
+            row.event.registration_mode not in ("free","paid") or not policy.checkin_start<=now<policy.checkin_end):
         return "closed",None
     ticket=Ticket.objects.select_for_update(of=("self",)).select_related("participant").filter(
         token_digest=digest(token)).first()
@@ -108,7 +118,7 @@ def scan(key,occurrence,token):
         return "invalid",None
     if ticket.participant.booking.admission_id!=policy.pk:
         return "other",None
-    if ticket.revoked_at or ticket.participant.cancelled_at:
+    if ticket.revoked_at or ticket.participant.cancelled_at or not cleared(ticket.participant,row.event.registration_mode):
         return "revoked",None
     if ticket.checked_at:
         return "used",ticket
