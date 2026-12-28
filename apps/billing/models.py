@@ -190,6 +190,18 @@ class PaymentCheck(models.Model):
 
 
 class DeliveryIntent(models.Model):
+    job=models.OneToOneField("core.Job",on_delete=models.PROTECT,null=True)
+    contact_binding=models.CharField(max_length=64,blank=True)
+    simulated_at=models.DateTimeField(null=True)
+    suppressed_at=models.DateTimeField(null=True)
+
+    class Meta:
+        constraints=[
+            models.CheckConstraint(condition=Q(simulated_at=None)|Q(suppressed_at=None),name="delivery_one_result"),
+            models.CheckConstraint(condition=Q(job=None,contact_binding="",simulated_at=None,suppressed_at=None)|
+                (Q(job__isnull=False)&~Q(contact_binding="")),name="delivery_contact_binding"),
+        ]
+
     order=models.OneToOneField(Order,on_delete=models.PROTECT)
     created_at=models.DateTimeField(auto_now_add=True)
 

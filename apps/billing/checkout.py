@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.registration.models import Booking,Admission,Registration,RegistrationAudit,GuestProof
 from apps.registration.services import owner,meeting_lock,active_count
 from apps.registration.tickets import issue
-from .models import Order,OrderLine,Attempt,OrderAudit,DeliveryIntent
+from .models import Order,OrderLine,Attempt,OrderAudit
 from .pricing import guard,price
 
 TERMS="sandbox-finance-v1"
@@ -98,7 +98,8 @@ def _fulfill(order,policy):
     order.participants=[]
     order.save()
     OrderAudit.objects.create(order=order,action="confirm")
-    DeliveryIntent.objects.create(order=order)
+    from .notifications import enqueue as notify
+    notify(order)
     return booking
 
 
