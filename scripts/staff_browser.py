@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory

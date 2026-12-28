@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.accounts.editorial import editor
 from .models import Verse, VerseAudit, VerseDay
 
-CAPS = ("content.edit","content.publish")
+CAPS = ("verse.edit","verse.manage")
 DAYS = 7
 
 
@@ -50,7 +50,7 @@ class Citation(forms.ModelForm):
 
 @transaction.atomic
 def create(key,data):
-    session, _ = editor(key,["content.edit"],write=True)
+    session, _ = editor(key,["verse.edit"],write=True)
     form = Citation(data)
     if not form.is_valid():
         raise ValidationError("Проверьте текст и источник.")
@@ -61,7 +61,7 @@ def create(key,data):
 
 @transaction.atomic
 def decide(key,pk,version,action,confirmed):
-    session, _ = editor(key,["content.publish"],write=True)
+    session, _ = editor(key,["verse.manage"],write=True)
     lock_calendar()
     verse = Verse.objects.select_for_update().filter(pk=pk).first()
     transitions = {"approve":("draft","approved"),"disable":("approved","disabled"),
@@ -98,7 +98,7 @@ def _assign(day, current, verse, origin, actor=None):
 
 @transaction.atomic
 def manual(key,day,pk,revision,confirmed):
-    session, _ = editor(key,["content.publish"],write=True)
+    session, _ = editor(key,["verse.manage"],write=True)
     lock_calendar()
     today = timezone.localdate()
     if not confirmed or not today<=day<=today+timedelta(days=DAYS):

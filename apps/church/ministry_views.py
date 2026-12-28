@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from . import ministries
-from .directory import CAPS
+CAPS = ("ministry.edit","ministry.manage")
 from .models import Ministry, MinistryDirection
 
 
@@ -62,7 +62,7 @@ def dashboard(request):
         rows = rows.filter(Q(verified_at__lte=ministries.cutoff()) | Q(contact__approved=False) |
             (Q(event__isnull=False) & ~Q(event__status="published")), status="published")
     return render(request,"cms/ministries.html",dict(form=form,page=Paginator(rows,20).get_page(request.GET.get("page")),
-        review=review,new=uuid4(),edit="content.edit" in grants,publish="content.publish" in grants),
+        review=review,new=uuid4(),edit="ministry.edit" in grants,publish="ministry.manage" in grants),
         status=400 if form.errors else 200)
 
 
@@ -72,7 +72,7 @@ def edit(request, pk):
     key = session_id(request)
     _, grants = editor(key,CAPS)
     item = Ministry.objects.filter(pk=pk).first()
-    if (item and item.status=="withdrawn") or (not item and "content.edit" not in grants):
+    if (item and item.status=="withdrawn") or (not item and "ministry.edit" not in grants):
         raise Http404
     post = request.POST if request.method=="POST" else None
     action = post.get("action") if post is not None else None
@@ -99,5 +99,5 @@ def edit(request, pk):
         except ValidationError as error:
             errors = error.messages
     return render(request,"cms/ministry.html",dict(item=item,form=form,errors=errors,preview=preview,
-        edit="content.edit" in grants,publish="content.publish" in grants,
+        edit="ministry.edit" in grants,publish="ministry.manage" in grants,
         actions=ministries.actions(item) if item else {}),status=400 if post is not None else 200)

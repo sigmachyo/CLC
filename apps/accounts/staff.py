@@ -115,6 +115,7 @@ def home(request):
         "desk": any(g.capability in ("checkin.scan","checkin.lookup","checkin.correct","desk.register") for g in grants),
         "live": any(g.capability.startswith("live.") for g in grants),
         "library": any(g.capability.startswith("media.") for g in grants),
+        "modules": {g.capability.split(".")[0] for g in grants},
         "pages": any(g.capability.startswith("content.") for g in grants),
         "keys": session.method == "webauthn" and now - session.last_activity_at < timezone.timedelta(minutes=15),
         "backup": session.method == "totp" and now - session.last_activity_at < timezone.timedelta(minutes=15) and not session.staff.grants.filter(capability__in=HIGH_RISK, revoked_at=None).exists(),

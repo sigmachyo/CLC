@@ -23,6 +23,9 @@ from .models import Verse, VerseDay, VerseAudit
 class VerseTests(TransactionTestCase):
     def setUp(self):
         test_cms.EditorTests.setUp(self)
+        for capability in ('verse.edit', 'verse.manage'):
+            PermissionGrant.objects.create(staff=self.staff,capability=capability,scope_type="global",
+                                           valid_from=timezone.now())
         self.today = timezone.localdate()
         self.data = dict(text="Вымышленная строка для теста.", reference="Образец 1", passage="sample",
             translation="Тестовый перевод",attribution="Учебный пример",source="Синтетическая запись",
@@ -87,7 +90,7 @@ class VerseTests(TransactionTestCase):
         with patch("django.utils.timezone.localdate",return_value=tomorrow):
             self.assertIsNone(verses.published(tomorrow))
             self.assertIsNotNone(verses.published(self.today))
-        PermissionGrant.objects.filter(capability="content.publish").delete()
+        PermissionGrant.objects.filter(capability="verse.manage").delete()
         with self.assertRaises(PermissionDenied):
             verses.decide(self.key,item.pk,3,"revoke",True)
 

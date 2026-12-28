@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.staff import protected, session_id
 from apps.accounts.editorial import editor
 from apps.events.models import Event, EventOccurrence
-from .directory import FORMS, CAPS, change, projection, sites, due
+from .directory import FORMS, CAPS, CONTACT, PLACES, change, projection, sites, due
 from .models import DirectoryEntry, Location, RegionalChurch
 
 
@@ -44,6 +44,10 @@ def regions(request):
 def directory(request):
     _, grants = editor(session_id(request), CAPS)
     rows = DirectoryEntry.objects.select_related("contact", "location", "region").order_by("pk")
+    if not grants.keys() & set(CONTACT):
+        rows = rows.filter(contact=None)
+    if not grants.keys() & set(PLACES):
+        rows = rows.filter(contact__isnull=False)
     review = request.GET.get("review") == "1"
     if review:
         rows = rows.filter(Q(region__approved=True, region__verified_at__lte=due("region")) |
@@ -56,7 +60,7 @@ def directory(request):
             entry.expired = bool(entry.region_id and (item.verified_at <= due("region", True)
                 or (not item.email and item.website not in sites())))
     return render(request, "cms/directory.html", {"page": page, "review": review, "region_id": uuid4(),
-        "edit": "content.edit" in grants, "contact_id": uuid4(), "location_id": uuid4()})
+        "edit_contact": "contact.edit" in grants, "edit_places":"places.edit" in grants, "contact_id": uuid4(), "location_id": uuid4()})
 
 
 @protected
@@ -65,17 +69,18 @@ def edit(request, kind, pk):
     if kind not in FORMS:
         raise Http404
     key = session_id(request)
-    _, grants = editor(key, CAPS)
+    edit_cap, publish_cap = CONTACT if kind=="contact" else PLACES
+    _, grants = editor(key, [edit_cap,publish_cap])
     entry = DirectoryEntry.objects.select_related("contact", "location", "region").filter(pk=pk).first()
-    if (entry and not getattr(entry, kind+"_id")) or (not entry and "content.edit" not in grants):
+    if (entry and not getattr(entry, kind+"_id")) or (not entry and edit_cap not in grants):
         raise Http404
     item = projection(entry) if entry else None
     post = request.POST if request.method == "POST" else None
     action = post.get("action") if post is not None else None
     form = FORMS[kind](post if action == "save" else None, initial=entry.draft if entry else {},
                        instance=item if action != "save" else None)
-    context = dict(entry=entry, item=item, form=form, kind=kind, edit="content.edit" in grants,
-                   publish="content.publish" in grants)
+    context = dict(entry=entry, item=item, form=form, kind=kind, edit=edit_cap in grants,
+                   publish=publish_cap in grants)
     if entry and entry.region_id and item.approved:
         context["expired"] = not item.verified_at or item.verified_at <= due("region", True) or (
             not item.email and item.website not in sites())

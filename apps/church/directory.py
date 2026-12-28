@@ -9,7 +9,9 @@ from django.utils import timezone
 from apps.accounts.editorial import editor
 from .models import RegionalChurch, ContactPoint, Location, DirectoryEntry, DirectoryAudit
 
-CAPS = ("content.edit", "content.publish")
+CONTACT = ("contact.edit","contact.manage")
+PLACES = ("places.edit","places.manage")
+CAPS = CONTACT + PLACES
 
 
 class ContactForm(forms.ModelForm):
@@ -73,7 +75,8 @@ def projection(entry):
 def change(key, pk, kind, generation, action, data=None, *, confirmed=False):
     if kind not in FORMS or action not in ("save", "publish", "hide", "withdraw"):
         raise ValidationError("Неизвестное действие.")
-    session, _ = editor(key, ["content.edit" if action == "save" else "content.publish"], write=True)
+    edit, publish = CONTACT if kind=="contact" else PLACES
+    session, _ = editor(key, [edit if action=="save" else publish], write=True)
     entry = DirectoryEntry.objects.select_for_update().filter(pk=pk).first()
     if entry is None:
         if action != "save" or generation != 0:

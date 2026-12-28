@@ -4,8 +4,10 @@
 <section class="reading account-panel">
   <h1>Контакты и места</h1>
   <p><a href="?review=1">Требуют проверки</a> · <a href="{% url "cms_directory" %}">Все записи</a></p>
-  {% if edit %}
+  {% if edit_contact %}
     <p><a href="{% url 'cms_directory_item' 'contact' contact_id %}">Добавить контакт</a></p>
+  {% endif %}
+  {% if edit_places %}
     <p><a href="{% url 'cms_directory_item' 'location' location_id %}">Добавить место</a></p>
     <p><a href="{% url "cms_directory_item" "region" region_id %}">Добавить церковь в другом городе</a></p>
   {% endif %}

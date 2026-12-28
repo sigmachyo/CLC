@@ -67,7 +67,7 @@ class Term(forms.Form):
 
 @transaction.atomic
 def add_term(key, data):
-    session, _ = editor(key, ["content.publish"], write=True)
+    session, _ = editor(key, ["groups.manage"], write=True)
     form = Term(data)
     if not form.is_valid():
         raise ValidationError("Проверьте название.")
@@ -93,7 +93,7 @@ def actions(item):
 
 @transaction.atomic
 def change(key, pk, version, action, data=None, *, confirmed=False):
-    session, _ = editor(key, ["content.edit" if action=="save" else "content.publish"], write=True)
+    session, _ = editor(key, ["groups.edit" if action=="save" else "groups.manage"], write=True)
     item = HomeGroup.objects.select_for_update().filter(pk=pk).first()
     if (item and (item.generation != version or item.status=="withdrawn")) or (
             not item and (version or action!="save")):

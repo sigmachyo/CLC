@@ -20,6 +20,9 @@ from .models import ContactPoint, HomeGroup, GroupAudit
 class GroupTests(TransactionTestCase):
     def setUp(self):
         test_cms.EditorTests.setUp(self)
+        for capability in ('groups.edit', 'groups.manage'):
+            PermissionGrant.objects.create(staff=self.staff,capability=capability,scope_type="global",
+                                           valid_from=timezone.now())
         self.pk = uuid4()
         self.url = f"/staff/groups/{self.pk}/"
         self.public = f"/groups/{self.pk}/"
@@ -77,7 +80,7 @@ class GroupTests(TransactionTestCase):
                 groups.change(self.key,self.pk,0,"save",dict(self.data,**invalid))
         self.assertFalse(HomeGroup.objects.exists())
         self.publish()
-        PermissionGrant.objects.filter(capability="content.publish").delete()
+        PermissionGrant.objects.filter(capability="groups.manage").delete()
         with self.assertRaises(PermissionDenied):
             groups.change(self.key,self.pk,2,"withdraw",confirmed=True)
 

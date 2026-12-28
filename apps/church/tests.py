@@ -22,6 +22,9 @@ from .models import DirectoryEntry, DirectoryAudit
 class DirectoryTests(TransactionTestCase):
     def setUp(self):
         test_cms.EditorTests.setUp(self)
+        for capability in ('contact.edit', 'contact.manage', 'places.edit', 'places.manage'):
+            PermissionGrant.objects.create(staff=self.staff,capability=capability,scope_type="global",
+                                           valid_from=timezone.now())
         self.pk = uuid4()
         self.url = f"/staff/directory/contact/{self.pk}/"
         self.data = dict(kind="email", label="Офис", value="office@example.invalid", position=0)
@@ -67,7 +70,7 @@ class DirectoryTests(TransactionTestCase):
             change(self.key, self.pk, "contact", 0, "save", self.data)
         self.assertFalse(DirectoryEntry.objects.exists())
         change(self.key, self.pk, "contact", 0, "save", self.data)
-        PermissionGrant.objects.filter(capability="content.publish").delete()
+        PermissionGrant.objects.filter(capability="contact.manage").delete()
         with self.assertRaises(PermissionDenied):
             change(self.key, self.pk, "contact", 1, "publish", confirmed=True)
 
@@ -119,3 +122,22 @@ class DirectoryTests(TransactionTestCase):
         item.save()
         self.assertContains(self.client.get("/staff/directory/?review=1", secure=True), "Проверьте сведения")
         self.assertContains(self.client.get("/map/"), data["public_address"])
+
+    def test_scoped_editors_do_not_inherit_other_modules(self):
+        entry=change(self.key,self.pk,"contact",0,"save",self.data)
+        change(self.key,self.pk,"contact",1,"publish",confirmed=True)
+        PermissionGrant.objects.filter(capability__startswith="contact.").delete()
+        response=self.client.get("/staff/directory/",secure=True)
+        self.assertNotContains(response,"Добавить контакт")
+        self.assertNotContains(response,entry.contact.label)
+        self.assertContains(response,"Добавить место")
+        self.assertEqual(self.client.get(self.url,secure=True).status_code,403)
+        with self.assertRaises(PermissionDenied):
+            change(self.key,self.pk,"contact",2,"withdraw",confirmed=True)
+        PermissionGrant.objects.filter(capability__startswith="places.").delete()
+        for path in ("directory","groups","ministries","verses"):
+            self.assertEqual(self.client.get(f"/staff/{path}/",secure=True).status_code,403)
+        PermissionGrant.objects.create(staff=self.staff,capability="groups.edit",scope_type="global",
+                                       valid_from=timezone.now())
+        self.assertContains(self.client.get(f"/staff/groups/{uuid4()}/",secure=True),self.data["value"])
+        self.assertEqual(self.client.get(self.url,secure=True).status_code,403)

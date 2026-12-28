@@ -94,4 +94,4 @@ def dashboard(request):
                            small=len({v.passage for v in available})<8))
     page = Paginator(Verse.objects.order_by("-pk"),20).get_page(request.GET.get("page"))
     return render(request,"cms/verses.html",dict(form=form,errors=errors,page=page,window=window,
-        edit="content.edit" in grants,publish="content.publish" in grants),status=400 if post is not None else 200)
+        edit="verse.edit" in grants,publish="verse.manage" in grants),status=400 if post is not None else 200)

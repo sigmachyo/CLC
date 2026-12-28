@@ -21,6 +21,9 @@ from .models import ContactPoint, MinistryAudit
 class MinistryTests(TransactionTestCase):
     def setUp(self):
         test_cms.EditorTests.setUp(self)
+        for capability in ('ministry.edit', 'ministry.manage'):
+            PermissionGrant.objects.create(staff=self.staff,capability=capability,scope_type="global",
+                                           valid_from=timezone.now())
         self.pk = uuid4()
         self.url = f"/staff/ministries/{self.pk}/"
         self.public = f"/ministries/{self.pk}/"
@@ -78,7 +81,7 @@ class MinistryTests(TransactionTestCase):
         self.assertNotContains(self.client.get(self.public),"Хочу помочь")
         with self.assertRaises(ValidationError):
             ministries.change(self.key,self.pk,2,"verify",confirmed=True)
-        PermissionGrant.objects.filter(capability="content.publish").delete()
+        PermissionGrant.objects.filter(capability="ministry.manage").delete()
         with self.assertRaises(PermissionDenied):
             ministries.change(self.key,self.pk,2,"withdraw",confirmed=True)
 
