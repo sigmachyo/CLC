@@ -1,4 +1,4 @@
-"""Persistence boundary only: public signup and signin are not exposed yet."""
+"""Account, verification and scoped authorization persistence. No public sign-in routes yet."""
 import uuid
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models
@@ -11,6 +11,7 @@ class Account(AbstractBaseUser):
     phone = models.CharField(max_length=32, blank=True)
     is_active = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    auth_version = models.PositiveBigIntegerField(default=0)
     USERNAME_FIELD = "public_id"
     objects = BaseUserManager()
 class EmailIdentity(models.Model):
@@ -18,7 +19,10 @@ class EmailIdentity(models.Model):
     email = models.EmailField(max_length=254)
     verified_at = models.DateTimeField(null=True, blank=True)
     class Meta:
-        constraints = [models.UniqueConstraint(Lower("email"), name="accounts_email_case_unique")]
+        constraints = [
+            models.UniqueConstraint(Lower("email"), condition=Q(verified_at__isnull=False), name="accounts_verified_email_unique"),
+            models.UniqueConstraint(fields=["account"], condition=Q(verified_at__isnull=False), name="accounts_one_verified_email"),
+        ]
 class SocialIdentity(models.Model):
     class Provider(models.TextChoices):
         YANDEX = "yandex", "Яндекс ID"
@@ -30,5 +34,110 @@ class SocialIdentity(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["provider","subject"], name="accounts_social_unique"),
+            models.UniqueConstraint(fields=["account","provider"], name="accounts_link_once"),
             models.CheckConstraint(condition=Q(provider__in=["yandex","vk"]), name="accounts_social_provider"),
+        ]
+
+class VerificationChallenge(models.Model):
+    """Short-lived signup proof; never stores the plaintext code."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(max_length=254)
+    flow_digest = models.CharField(max_length=64)
+    verifier = models.CharField(max_length=64, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(attempts__lte=5), name="accounts_proof_max_attempts"),
+        ]
+        indexes = [models.Index(fields=["expires_at"], name="accounts_proof_expiry")]
+
+class ProofRateBucket(models.Model):
+    """Hashed target or global fixed-window counters; purged by maintenance."""
+    key = models.CharField(max_length=64, unique=True)
+    window_start = models.DateTimeField()
+    count = models.PositiveIntegerField(default=0)
+
+class StaffAccess(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Ожидает подтверждения"
+        ACTIVE = "active", "Активен"
+        SUSPENDED = "suspended", "Приостановлен"
+        REVOKED = "revoked", "Отозван"
+    account = models.OneToOneField(Account, on_delete=models.CASCADE, related_name="staff_access")
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    appointed_at = models.DateTimeField(auto_now_add=True)
+    appointed_by = models.ForeignKey(Account, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    access_version = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(status__in=["pending","active","suspended","revoked"]), name="accounts_staff_state")]
+
+# Only explicit permissions, never a business role hierarchy.
+CAPABILITIES = (
+    "content.view","content.edit","content.publish",
+    "event.view","event.manage","event.publish","event.cancel",
+    "registration.view","registration.manage","registration.export",
+    "checkin.scan","checkin.lookup","checkin.correct","desk.register",
+    "finance.view","finance.reconcile","finance.export",
+    "media.library","media.manage","media.publish",
+    "system.status","system.configure","audit.view","access.manage",
+)
+DESK_CAPABILITIES = ("checkin.scan","checkin.lookup","checkin.correct","desk.register")
+EVENT_CAPABILITIES = tuple(c for c in CAPABILITIES if c.startswith(("event.","registration.","finance.")))
+
+class PermissionGrant(models.Model):
+    staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE, related_name="grants")
+    capability = models.CharField(max_length=48, choices=[(x,x) for x in CAPABILITIES])
+    scope_type = models.CharField(max_length=12, choices=[("global","Global"),("event","Event"),("occurrence","Occurrence")])
+    event = models.ForeignKey("events.Event", null=True, blank=True, on_delete=models.PROTECT)
+    occurrence = models.ForeignKey("events.EventOccurrence", null=True, blank=True, on_delete=models.PROTECT)
+    valid_from = models.DateTimeField()
+    valid_until = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    granted_at = models.DateTimeField(auto_now_add=True)
+    granted_by = models.ForeignKey(Account, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(capability__in=CAPABILITIES), name="accounts_grant_capability"),
+            models.CheckConstraint(condition=(
+                Q(scope_type="global",event__isnull=True,occurrence__isnull=True) |
+                Q(scope_type="event",event__isnull=False,occurrence__isnull=True) |
+                Q(scope_type="occurrence",event__isnull=True,occurrence__isnull=False)
+            ), name="accounts_grant_scope"),
+            models.CheckConstraint(condition=(
+                Q(capability__in=DESK_CAPABILITIES,scope_type="occurrence",valid_until__isnull=False) |
+                Q(capability__in=EVENT_CAPABILITIES) |
+                (Q(scope_type="global") & ~Q(capability__in=DESK_CAPABILITIES+EVENT_CAPABILITIES))
+            ), name="accounts_grant_scope_policy"),
+            models.CheckConstraint(condition=Q(valid_until__isnull=True)|Q(valid_until__gt=models.F("valid_from")),name="accounts_grant_time"),
+            models.UniqueConstraint(fields=["staff","capability"],condition=Q(revoked_at__isnull=True,scope_type="global"),name="accounts_global_grant_unique"),
+            models.UniqueConstraint(fields=["staff","capability","event"],condition=Q(revoked_at__isnull=True,scope_type="event"),name="accounts_event_grant_unique"),
+            models.UniqueConstraint(fields=["staff","capability","occurrence"],condition=Q(revoked_at__isnull=True,scope_type="occurrence"),name="accounts_occ_grant_unique"),
+        ]
+
+class StaffSession(models.Model):
+    """Server-side metadata. Only future verified MFA flow may create real sessions."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE, related_name="staff_sessions")
+    auth_version = models.PositiveBigIntegerField()
+    access_version = models.PositiveBigIntegerField()
+    issued_at = models.DateTimeField()
+    mfa_verified_at = models.DateTimeField()
+    last_activity_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(expires_at__gt=models.F("issued_at")),name="accounts_staff_session_time"),
+            models.CheckConstraint(condition=Q(last_activity_at__gte=models.F("issued_at")),name="accounts_staff_activity_time"),
+            models.CheckConstraint(condition=Q(mfa_verified_at__gte=models.F("issued_at")),name="accounts_staff_mfa_time"),
         ]

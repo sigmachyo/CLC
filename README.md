@@ -24,3 +24,13 @@ Windows: активируйте .venv через .venv\Scripts\activate. Адр�
 - AGENTS.md — постоянные инструкции для дальнейшей реализации в Codex.
 
 В production-модуле конфигурации требуется независимо созданный секрет, явный список хостов, PostgreSQL и TLS; это не утверждённая конфигурация Timeweb. Не запускайте на production. Настоящие email, OAuth, оплаты, регистрация, права Staff и CMS ещё не активированы.
+
+## Итерация 02 — проверка PostgreSQL и доменные сервисы
+
+Тестовая PostgreSQL: `docker compose -f compose.test.yml up -d` с переменной KCLC_TEST_DB_PASSWORD; установите DB_NAME=kclc_ci, DB_USER=kclc_ci, DB_HOST=127.0.0.1, DB_PORT=55439 и DB_PASSWORD, соответствующий тестовой БД. Используйте только изолированную тестовую среду. Данные в tmpfs не сохраняются при пересоздании контейнера. Выполните migrate и test. Workflow .github/workflows/tests.yml подготовлен, но удалённый GitHub CI пока не запускался.
+
+После миграций PostgreSQL можно запустить `python manage.py schedule_kclc_jobs`, затем `python manage.py run_kclc_worker --once`; повторное расписание одного часа идемпотентно. Обработчик поддерживает только локальную задачу очистки доказательств, не отправляет реальные письма или платежи. Запуск планировщика по расписанию отдельно конфигурируется в будущей среде.
+
+Email proof, scoped Staff policy и recurrence доступны как доменные сервисы. Публичный вход и CMS **ещё не открыты**, поскольку реальный MFA, права изменения, step-up, аудит, привязка серверных сессий, доставка и юридические гейты ещё не завершены. Email proof включается только в development с KCLC_AUTH_SANDBOX=1 и in-memory email backend; реальные письма не отправляются. Production флаг выключен.
+
+Диагностика итерации и следующий этап — docs/iteration-02.md.

@@ -1,0 +1,12 @@
+# Test only. No production service or public port. Choose a unique temporary password.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: kclc_ci
+      POSTGRES_USER: kclc_ci
+      POSTGRES_PASSWORD: ${KCLC_TEST_DB_PASSWORD:?Set a local test DB password}
+    ports:
+      - "127.0.0.1:55439:5432"
+    tmpfs:
+      - /var/lib/postgresql/data

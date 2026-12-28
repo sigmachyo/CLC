@@ -8,3 +8,6 @@ DATABASES = {"default": postgres_config() if os.getenv("DB_NAME") else {
     "ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3",
 }}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+ENABLE_LOCAL_AUTH_SANDBOX = os.getenv("KCLC_AUTH_SANDBOX") == "1"
+VERIFICATION_HMAC_KEY = os.getenv("VERIFICATION_HMAC_KEY") or secrets.token_urlsafe(48)

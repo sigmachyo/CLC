@@ -62,3 +62,34 @@ class EventOccurrence(models.Model):
     def public_location(self):
         loc = self.location_override or self.event.default_location
         return loc if loc and loc.publicly_permitted else None
+
+class RecurrenceRule(models.Model):
+    """Weekly interval rule; effective_to is exclusive, slots use local church time."""
+    event = models.ForeignKey(Event,on_delete=models.PROTECT,related_name="recurrence_rules")
+    version = models.PositiveIntegerField()
+    effective_from = models.DateField()
+    effective_to = models.DateField(null=True,blank=True)
+    anchor_date = models.DateField()
+    interval_weeks = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event","version"],name="events_rule_version"),
+            models.CheckConstraint(condition=Q(interval_weeks__gte=1,interval_weeks__lte=52),name="events_rule_interval"),
+            models.CheckConstraint(condition=Q(effective_to__isnull=True)|Q(effective_to__gt=F("effective_from")),name="events_rule_span"),
+        ]
+        indexes = [models.Index(fields=["event","effective_from","effective_to"],name="events_rule_window")]
+
+class RecurrenceSlot(models.Model):
+    rule = models.ForeignKey(RecurrenceRule,on_delete=models.PROTECT,related_name="slots")
+    slot_key = models.UUIDField(default=uuid.uuid4,editable=False)
+    weekday = models.PositiveSmallIntegerField()  # ISO 1-7
+    local_start_time = models.TimeField()
+    duration_seconds = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(weekday__gte=1,weekday__lte=7,duration_seconds__gte=1,duration_seconds__lte=604800),name="events_slot_valid"),
+            models.UniqueConstraint(fields=["rule","slot_key"],name="events_rule_slot_key"),
+            models.UniqueConstraint(fields=["rule","weekday","local_start_time"],name="events_rule_slot_time"),
+        ]

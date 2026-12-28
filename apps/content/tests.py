@@ -28,7 +28,7 @@ class PublicBoundaryTests(TestCase):
             self.assertEqual(r["Cache-Control"],"no-store")
             self.assertIn("frame-ancestors 'none'",r["Content-Security-Policy"])
     def test_disabled_modules_not_mounted(self):
-        for url in ["/news/","/prayer/","/library/kids/","/api/push/test/","/api/debug/stream-status/","/admin/","/manage/","/donate/success/","/media/anything"]:
+        for url in ["/news/","/prayer/","/library/kids/","/api/push/test/","/api/debug/stream-status/","/admin/","/accounts/signup/","/accounts/login/","/manage/","/donate/success/","/media/anything"]:
             self.assertEqual(self.client.get(url).status_code,404,url)
     def test_visibility_independent_of_home_calendar(self):
         self.event("draft",show_on_home=True)
