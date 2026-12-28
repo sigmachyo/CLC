@@ -7,6 +7,8 @@ from apps.accounts import views as accounts
 urlpatterns = [
     path("staff/", staff.home, name="staff_home"),
     path("staff/login/", staff.signin, name="staff_login"),
+    path("staff/access/", staff.manage, name="staff_manage"),
+    path("staff/access/confirm/", staff.grant_confirm, name="grant_confirm"),
     path("staff/passkey/", staff.passkey, name="staff_passkey"),
     path("staff/verify/", staff.verify, name="staff_verify"),
     path("staff/logout/", staff.signout, name="staff_logout"),

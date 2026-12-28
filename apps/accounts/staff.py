@@ -104,7 +104,8 @@ def home(request):
     grants = list(grants.order_by("capability", "pk")[:101])
     if not grants:
         return redirect("staff_login")
-    return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100})
+    return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
+        "manage": session.method == "webauthn" and any(g.capability == "access.manage" for g in grants)})
 
 
 @protected
@@ -140,3 +141,62 @@ def passkey(request):
         response = cookie(redirect("staff_home"), SESSION, result, 28800)
     response.delete_cookie(PROOF)
     return response
+
+
+@protected
+@require_http_methods(["GET", "POST"])
+def manage(request):
+    import json
+    from webauthn import options_to_json
+    from . import grants
+
+    now = timezone.now()
+    session = grants.manager(session_id(request), now)
+    if not session:
+        raise Http404
+
+    class GrantForm(forms.Form):
+        target_id = forms.UUIDField(label="Идентификатор назначенного сотрудника")
+        source_id = forms.TypedChoiceField(label="Разрешение и область", coerce=int)
+        revoke = forms.TypedChoiceField(label="Действие", choices=[("0", "Выдать"), ("1", "Отозвать")],
+                                        coerce=lambda value: value == "1")
+        hours = forms.IntegerField(label="Срок в часах при выдаче", min_value=1, max_value=720, initial=8)
+        reason = forms.ChoiceField(label="Основание", choices=list(grants.REASONS.items()))
+        confirmed = forms.BooleanField(label="Полномочия сотрудника проверены")
+
+    form = GrantForm(request.POST if request.method == "POST" else None)
+    choices = []
+    for source in grants.sources(session, now).order_by("capability", "pk")[:100]:
+        scope = "весь сайт"
+        if source.event_id:
+            scope = f"событие №{source.event_id}"
+        if source.occurrence_id:
+            scope = f"проведение №{source.occurrence_id}"
+        choices.append((source.pk, f"{source.capability} · {scope}"))
+    form.fields["source_id"].choices = choices
+    if form.is_valid():
+        data = form.cleaned_data.copy()
+        data.pop("confirmed")
+        result = grants.prepare(session.pk, **data)
+        if result:
+            intent, options = result
+            return render(request, "accounts/passkey.html", {
+                "options": json.loads(options_to_json(options)), "intent": intent,
+                "scope": dict(choices)[intent.source_id], "reason": grants.REASONS[intent.reason]})
+        form.add_error(None, "Проверьте назначение, срок и наличие разрешения. Изменений нет.")
+    return _auth_page(request, "Временные разрешения", form,
+                      "Можно отозвать только выданное вами разрешение. Изменение завершит сеансы сотрудника.",
+                      action="Проверить изменение")
+
+
+@protected
+@sensitive_post_parameters()
+@require_POST
+def grant_confirm(request):
+    from . import grants
+
+    key = grants.apply(session_id(request), request.POST.get("credential"))
+    if not key:
+        return render(request, "accounts/grant_result.html", status=403)
+    rotate_token(request)
+    return cookie(render(request, "accounts/grant_result.html", {"saved": True}), SESSION, key, 28800)

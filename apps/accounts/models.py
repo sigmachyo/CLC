@@ -93,6 +93,7 @@ DESK_CAPABILITIES = ("checkin.scan","checkin.lookup","checkin.correct","desk.reg
 EVENT_CAPABILITIES = tuple(c for c in CAPABILITIES if c.startswith(("event.","registration.","finance.")))
 
 class PermissionGrant(models.Model):
+    delegable = models.BooleanField(default=False)
     staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE, related_name="grants")
     capability = models.CharField(max_length=48, choices=[(x,x) for x in CAPABILITIES])
     scope_type = models.CharField(max_length=12, choices=[("global","Global"),("event","Event"),("occurrence","Occurrence")])
@@ -200,4 +201,39 @@ class StaffPasskey(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(counter__lte=4294967295), name="staff_sign_counter_range")
+        ]
+
+
+class GrantIntent(models.Model):
+    """One server-side operation per session. A new review replaces the old one."""
+    session = models.OneToOneField(StaffSession, on_delete=models.CASCADE)
+    target = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
+    target_version = models.PositiveBigIntegerField()
+    source = models.ForeignKey(PermissionGrant, on_delete=models.CASCADE, related_name="+")
+    revision = models.PositiveIntegerField()
+    revoke = models.ForeignKey(PermissionGrant, on_delete=models.CASCADE, null=True, related_name="+")
+    until = models.DateTimeField()
+    reason = models.CharField(max_length=32)
+    challenge = models.BinaryField()
+    expires_at = models.DateTimeField(db_index=True)
+
+
+class GrantAudit(models.Model):
+    actor = models.UUIDField()
+    recipient = models.UUIDField()
+    occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    grant_ref = models.PositiveBigIntegerField()
+    source_ref = models.PositiveBigIntegerField()
+    capability = models.CharField(max_length=48)
+    scope_type = models.CharField(max_length=12)
+    scope_ref = models.PositiveBigIntegerField(null=True)
+    until = models.DateTimeField()
+    reason = models.CharField(max_length=32)
+    revoked = models.BooleanField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~Q(actor=models.F("recipient")), name="grant_audit_distinct"),
+            models.CheckConstraint(condition=Q(reason__in=["assignment", "shift", "change", "ended"]),
+                                   name="grant_audit_reason"),
         ]

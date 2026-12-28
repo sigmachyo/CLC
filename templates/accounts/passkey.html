@@ -5,11 +5,18 @@
 <section class="reading account-panel">
   <h1>Ключ доступа сотрудника</h1>
   {% if options %}
+    {% if intent %}
+    <h2>{% if intent.revoke_id %}Отозвать разрешение{% else %}Выдать разрешение{% endif %}</h2>
+    <p>{{ scope }} · {{ reason }}</p>
+    <p>Сотрудник <code>{{ intent.target.account.public_id }}</code></p>
+    <p>Срок до {{ intent.until|date:"d.m.Y H:i T" }}. Активные сеансы сотрудника будут завершены.</p>
+    {% else %}
     <p>{% if register %}Создайте тестовый ключ и затем подтвердите вход этим ключом.{% else %}Подтвердите вход своим ключом. Устройство может запросить PIN-код или биометрическую проверку.{% endif %}</p>
-    <form id="passkey" method="post" action="{% url 'staff_passkey' %}">
+    {% endif %}
+    <form id="passkey" method="post" action="{% if intent %}{% url 'grant_confirm' %}{% else %}{% url 'staff_passkey' %}{% endif %}">
       {% csrf_token %}
       <input type="hidden" name="credential">
-      <button class="button" type="button" disabled>{% if register %}Создать ключ{% else %}Подтвердить вход{% endif %}</button>
+      <button class="button" type="button" disabled>{% if intent %}Подтвердить изменение{% elif register %}Создать ключ{% else %}Подтвердить вход{% endif %}</button>
     </form>
     <p role="status" id="key-status">Для ключа доступа нужен браузер с поддержкой WebAuthn и включённым JavaScript.</p>
     {{ options|json_script:"key-options" }}

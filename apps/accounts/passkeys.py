@@ -97,3 +97,12 @@ def finish(token, payload):
         staff.access_version += 1
         staff.save(update_fields=["status", "access_version"])
     return open_session(owner, staff, now)
+
+
+def assertion_options(staff):
+    keys = list(StaffPasskey.objects.filter(staff=staff, revoked_at=None).order_by("pk")[:10])
+    if not keys:
+        return None
+    return generate_authentication_options(
+        rp_id=settings.STAFF_RP_ID, user_verification=UserVerificationRequirement.REQUIRED,
+        allow_credentials=[PublicKeyCredentialDescriptor(id=bytes(k.credential)) for k in keys])

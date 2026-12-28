@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Результат изменения — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  {% if saved %}
+    <h1>Изменение сохранено</h1>
+    <p>Сеансы сотрудника завершены. При новом входе будут действовать обновлённые разрешения.</p>
+  {% else %}
+    <h1>Изменение не выполнено</h1>
+    <p>Проверьте свои права и повторите проверку назначения.</p>
+  {% endif %}
+  <a href="{% url 'staff_home' %}">Мои разрешения</a>
+</section>
+{% endblock %}

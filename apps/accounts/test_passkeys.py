@@ -114,3 +114,94 @@ class PasskeyTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(StaffSession.objects.count(), 1)
+
+    def delegation(self):
+        from datetime import timedelta
+        from apps.events.services import create_one_off
+
+        token, options = self.register()
+        session = passkeys.finish(token, self.answer(options))
+        self.client.cookies[staff.SESSION] = str(session)
+        now = timezone.now()
+        self.manage = PermissionGrant.objects.create(staff=self.staff, capability="access.manage",
+                                                      scope_type="global", valid_from=now)
+        event = create_one_off(slug="sandbox", title="Тест", starts_at=now + timedelta(days=1),
+                               ends_at=now + timedelta(days=2))
+        source = PermissionGrant.objects.create(staff=self.staff, capability="event.view",
+            scope_type="event", event=event.event, valid_from=now, valid_until=now + timedelta(hours=4),
+            delegable=True)
+        other = Account.objects.create(is_active=True)
+        EmailIdentity.objects.create(account=other, email="other@example.invalid", verified_at=now)
+        self.target = StaffAccess.objects.create(account=other)
+        self.data = dict(target_id=str(other.public_id), source_id=source.pk, revoke="0",
+                         hours=2, reason="shift", confirmed="on")
+        return session, source
+
+    def review(self):
+        result = self.client.post("/staff/access/", self.data, secure=True)
+        self.assertContains(result, "Подтвердить изменение")
+        return result.context["options"]
+
+    def test_scoped_grant_and_revoke(self):
+        from .models import GrantAudit
+        session, source = self.delegation()
+        options = self.review()
+        payload = self.answer(options, count=2)
+        response = self.client.post("/staff/access/confirm/", {"credential": payload}, secure=True)
+        self.assertContains(response, "Изменение сохранено")
+        self.assertIsNotNone(StaffSession.objects.get(pk=session).revoked_at)
+        grant = self.target.grants.get()
+        self.assertEqual(grant.event_id, source.event_id)
+        self.assertFalse(grant.delegable)
+        self.assertLess(grant.valid_until, source.valid_until)
+        self.assertEqual(self.client.post("/staff/access/confirm/", {"credential": payload},
+                                          secure=True).status_code, 403)
+        self.data["revoke"] = "1"
+        options = self.review()
+        response = self.client.post("/staff/access/confirm/", {"credential": self.answer(options, count=3)},
+                                    secure=True)
+        self.assertContains(response, "Изменение сохранено")
+        grant.refresh_from_db()
+        self.assertIsNotNone(grant.revoked_at)
+        self.assertEqual(GrantAudit.objects.count(), 2)
+
+    def test_delegation_fences(self):
+        from . import grants
+        session, source = self.delegation()
+        self.assertIsNone(grants.prepare(session, self.owner.public_id, source.pk, 1, "shift"))
+        self.assertIsNone(grants.prepare(session, self.target.account.public_id, source.pk, 5, "shift"))
+        self.assertIsNone(grants.prepare(session, self.target.account.public_id, self.manage.pk, 1, "shift"))
+        options = self.review()
+        self.manage.revoked_at = timezone.now()
+        self.manage.save()
+        self.assertIsNone(grants.apply(session, self.answer(options, count=2)))
+        self.assertFalse(self.target.grants.exists())
+
+    def test_replaced_operation_rejects_old_signature(self):
+        from . import grants
+        session, _ = self.delegation()
+        first = self.review()
+        self.data["hours"] = 1
+        self.review()
+        self.assertIsNone(grants.apply(session, self.answer(first, count=2)))
+        self.assertFalse(self.target.grants.exists())
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_concurrent_grant(self):
+        from . import grants
+        from .models import GrantAudit
+        session, _ = self.delegation()
+        payload = self.answer(self.review(), count=2)
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return grants.apply(session, payload)
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(GrantAudit.objects.count(), 1)
+        self.assertEqual(self.target.grants.count(), 1)
