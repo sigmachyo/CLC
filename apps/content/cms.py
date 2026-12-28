@@ -6,7 +6,7 @@ from django.views.decorators.http import require_http_methods, require_GET
 
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
-from .editorial import change, CAPS, snapshot
+from .editorial import change, CAPS, snapshot, HOME_SECTIONS, home_defaults
 from .models import Page, PageBlock, PageSchedule, PageAudit
 from .views import info_context
 
@@ -19,7 +19,7 @@ class DraftForm(forms.Form):
 
 
 class BlockForm(forms.Form):
-    kind = forms.ChoiceField(label="Вид блока", choices=[("", "Выберите вид"), *PageBlock.Kind.choices])
+    kind = forms.ChoiceField(label="Вид блока", choices=[("", "Выберите вид"), *((k,v) for k,v in PageBlock.Kind.choices if k not in HOME_SECTIONS)])
     heading = forms.CharField(label="Заголовок, вопрос или подпись ссылки", max_length=140)
     text = forms.CharField(label="Текст или ответ", max_length=3000, required=False,
                            widget=forms.Textarea(attrs={"rows": 3}))
@@ -28,6 +28,16 @@ class BlockForm(forms.Form):
 
 Blocks = forms.formset_factory(BlockForm, extra=1, max_num=12, absolute_max=12, validate_max=True,
                               can_order=True, can_delete=True)
+
+
+class HomeBlock(BlockForm):
+    kind=forms.ChoiceField(choices=list(HOME_SECTIONS.items()),widget=forms.HiddenInput)
+    heading=forms.CharField(label="Заголовок раздела",max_length=140)
+    text=forms.CharField(label="Описание",max_length=350,required=False,widget=forms.Textarea(attrs={"rows":3}))
+
+
+HomeBlocks=forms.formset_factory(HomeBlock,extra=0,min_num=5,max_num=5,absolute_max=5,
+    validate_min=True,validate_max=True,can_order=True)
 
 
 class Decision(forms.Form):
@@ -58,14 +68,26 @@ def page(request, code):
     schedule = PageSchedule.objects.select_related("revision").filter(page=item).first() if item else None
     base = draft or (schedule.revision if schedule else item.published_revision if item else None)
     data = snapshot(base) if base else {"title": Page.Code(code).label, "body": "", "blocks": []}
+    if code=="home" and not base:
+        data=home_defaults()
     generation = item.generation if item else 0
     operation = request.POST.get("action") if request.method == "POST" else None
     posted = request.POST if operation == "save" else None
     form = DraftForm(posted, initial={**data, "generation": generation})
-    blocks = Blocks(posted, initial=data["blocks"], prefix="blocks")
+    if code=="home":
+        form.fields["title"].label="Заголовок приглашения (до 100 знаков)"
+        form.fields["body"].label="Приглашение без эфира и баннера (до 350 знаков)"
+        blocks=HomeBlocks(posted,initial=data["blocks"],prefix="blocks")
+    else:
+        blocks=Blocks(posted, initial=data["blocks"], prefix="blocks")
     for block in blocks:
         block.fields["ORDER"].label = "Порядок"
-        block.fields["DELETE"].label = "Удалить из черновика"
+        if code=="home":
+            block.section=HOME_SECTIONS.get(block.initial.get("kind"))
+            if block.initial.get("kind")!="welcome":
+                block.fields["text"].widget=forms.HiddenInput()
+        else:
+            block.fields["DELETE"].label = "Удалить из черновика"
     errors = []
     if request.method == "POST":
         try:
@@ -124,6 +146,10 @@ def preview(request, code, version):
         older, selected = snapshot(previous), snapshot(revision)
         changes = [label for field, label in (("title", "заголовок"), ("body", "вводный текст"), ("blocks", "блоки"))
                    if older[field] != selected[field]]
+    if code=="home":
+        from .views import home_context
+        return render(request,"home.html",dict(home_context(revision),preview=True,revision=revision,
+            phone=request.GET.get("size")=="phone",previous=previous,changes=changes))
     return render(request, "info.html", {**info_context(code, revision), "preview": True,
                                          "previous": previous, "changes": changes,
                                          "phone": request.GET.get("size") == "phone"})

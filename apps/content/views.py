@@ -7,7 +7,24 @@ from .services import homepage_data, active_announcements
 def home(request):
     raw = request.GET.get("notices", "0")
     offset = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 5 else 0
-    return render(request, "home.html", homepage_data(offset=offset))
+    from django.db.models import F
+    from .models import PageBlock
+    from .editorial import FIELDS
+    rows=list(PageBlock.objects.filter(revision__page__code="home",
+        revision__page__published_revision_id=F("revision_id"),revision__published_at__isnull=False)
+        .values(*FIELDS,"revision__title","revision__body"))
+    layout=None
+    if rows:
+        layout=dict(title=rows[0]["revision__title"],body=rows[0]["revision__body"],blocks=rows)
+    return render(request,"home.html",home_context(offset=offset,layout=layout))
+
+
+def home_context(revision=None,offset=0,layout=None):
+    from .editorial import home_defaults,snapshot
+    layout=layout or (snapshot(revision) if revision else home_defaults())
+    return dict(homepage_data(offset=offset),intro=layout,
+        sections=[block for block in layout["blocks"] if not block["hidden"]])
+
 @require_safe
 def simple_page(request,code):
     item = Page.objects.filter(code=code,published_revision__page__code=code,

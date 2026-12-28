@@ -59,7 +59,7 @@ class NoticeTests(TransactionTestCase):
         data = dict(self.data, occurrence_id=meeting.pk, title="", summary="", destination="", show_until=None)
         self.save(data)
         mutate(self.key, "sample", 1, "release", number=1)
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(8):
             page = self.client.get("/")
         self.assertContains(page, "Зал А")
         self.assertRedirects(self.client.get("/announcements/sample/"),

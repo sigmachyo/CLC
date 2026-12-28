@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import Q, F
 class Page(models.Model):
     class Code(models.TextChoices):
+        HOME = "home", "Главная"
         ABOUT = "about", "О церкви"
         VISIT = "visit", "Впервые у нас?"
         ALPHA = "alpha", "Альфа-курс"
@@ -9,7 +10,7 @@ class Page(models.Model):
     generation = models.PositiveBigIntegerField(default=0)
     published_revision = models.ForeignKey("PageRevision", null=True, blank=True, related_name="+", on_delete=models.PROTECT)
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(code__in=["about","visit","alpha"]),name="content_page_code")]
+        constraints = [models.CheckConstraint(condition=Q(code__in=["about","visit","alpha","home"]),name="content_page_code")]
 class PageRevision(models.Model):
     page = models.ForeignKey(Page, on_delete=models.PROTECT, related_name="revisions")
     working = models.BooleanField(default=False)
@@ -77,6 +78,11 @@ class Announcement(models.Model):
 class PageBlock(models.Model):
     class Kind(models.TextChoices):
         TEXT = "text", "Раздел с текстом"
+        SERVICE = "service", "Богослужение"
+        NOTICES = "notices", "Объявления"
+        EVENTS = "events", "Мероприятия"
+        WELCOME = "welcome", "Знакомство"
+        LIFE = "life", "Жизнь церкви"
         FAQ = "faq", "Вопрос и ответ"
         VISIT = "visit", "Приглашение на первый визит"
 
@@ -90,9 +96,11 @@ class PageBlock(models.Model):
     class Meta:
         ordering = ["position"]
         constraints = [
+            models.UniqueConstraint(fields=["revision","kind"],condition=Q(kind__in=["service","notices","events","welcome","life"]),
+                                    name="homepage_section_once"),
             models.UniqueConstraint(fields=["revision", "position"], name="page_block_slot"),
             models.CheckConstraint(condition=Q(position__gte=1, position__lte=12), name="page_block_position"),
-            models.CheckConstraint(condition=(Q(kind="visit", text="") | (Q(kind__in=["text", "faq"]) & ~Q(text="")))
+            models.CheckConstraint(condition=(Q(kind__in=["visit","service","notices","events","life"], text="") | Q(kind="welcome") | (Q(kind__in=["text", "faq"]) & ~Q(text="")))
                                    & ~Q(heading=""), name="page_block_payload"),
         ]
 

@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
+{% if preview %}
+<nav class="account-actions" aria-label="Предпросмотр">
+  <a href="{% url 'cms_page' 'home' %}">К редактору</a>
+  <a href="?size=phone">Телефон</a><a href="?size=desktop">Компьютер</a>
+</nav>
+{% if previous %}<p>Изменения относительно версии №{{ previous.version_number }} · {{ changes|join:", "|default:"различий нет" }}</p>{% endif %}
+<p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
+{% endif %}
+{% if phone %}<div class="preview-phone">{% endif %}
 <section class="hero">
   {% if live %}{% include "components/live.html" %}
   {% elif hero_announcement %}
@@ -7,16 +16,19 @@
   {% elif hero_event %}
   <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% else %}
-  <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>Добро пожаловать<br>в kclc</h1><p>Приглашаем вас познакомиться с нашей церковью.</p><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a></div>
+  <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a></div>
   {% endif %}
 </section>
+{% for block in sections %}
+{% if block.kind == "service" %}
 <section class="section" aria-labelledby="worship-title">
-  <div class="section-heading"><h2 id="worship-title">Ближайшее богослужение</h2></div>
+  <div class="section-heading"><h2 id="worship-title">{{ block.heading }}</h2></div>
   {% if service %}{% include 'components/meeting.html' with meeting=service %}{% else %}<div class="empty"><p>Расписание богослужений пока уточняется.</p><a href="{% url 'visit' %}">Узнать больше о церкви</a></div>{% endif %}
 </section>
+{% elif block.kind == "notices" %}
 {% if announcements or previous_offset != None %}
 <section class="section" id="announcements" aria-labelledby="announcements-title">
-  <div class="section-heading"><h2 id="announcements-title">Актуальные объявления</h2></div>
+  <div class="section-heading"><h2 id="announcements-title">{{ block.heading }}</h2></div>
   <div class="cards">{% for a in announcements %}{% include 'components/announcement.html' %}{% endfor %}</div>
   {% if next_offset or previous_offset != None %}
     <nav class="pagination" aria-label="Объявления">
@@ -26,10 +38,22 @@
   {% endif %}
 </section>
 {% endif %}
+{% elif block.kind == "events" %}
 <section class="section" aria-labelledby="events-title">
-  <div class="section-heading"><h2 id="events-title">Ближайшие мероприятия</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
+  <div class="section-heading"><h2 id="events-title">{{ block.heading }}</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
   {% for meeting in events %}{% include 'components/meeting.html' %}{% empty %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endfor %}
 </section>
-<section class="welcome section"><div><h2>Впервые у нас?</h2><p>Узнайте, как проходит знакомство с церковью и как нас найти.</p></div><a class="button" href="{% url 'visit' %}">Познакомиться</a></section>
-{% comment %}Жизнь церкви появится после реализации M13/M15; не создаём мёртвые ссылки.{% endcomment %}
+{% elif block.kind == "welcome" %}
+<section class="welcome section"><div><h2>{{ block.heading }}</h2><p>{{ block.text }}</p></div><a class="button" href="{% url 'visit' %}">Познакомиться</a></section>
+{% elif block.kind == "life" %}
+<section class="section" aria-labelledby="life-title">
+  <h2 id="life-title">{{ block.heading }}</h2>
+  <div class="account-actions">
+    <a class="button" href="{% url 'groups' %}">Домашние группы</a>
+    <a class="button" href="{% url 'ministries' %}">Служения</a>
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% if phone %}</div>{% endif %}
 {% endblock %}

@@ -15,6 +15,22 @@ CAPS = ("content.view", "content.edit", "content.publish")
 FIELDS = ("position", "kind", "heading", "text", "hidden")
 
 
+HOME_SECTIONS = {
+    "service":"Ближайшее богослужение",
+    "notices":"Актуальные объявления",
+    "events":"Ближайшие мероприятия",
+    "welcome":"Впервые у нас?",
+    "life":"Жизнь церкви",
+}
+
+
+def home_defaults():
+    return dict(title="Добро пожаловать в kclc",body="Приглашаем вас познакомиться с нашей церковью.",
+        blocks=[dict(position=i,kind=k,heading=v,hidden=False,
+            text="Узнайте, как проходит знакомство с церковью и как нас найти." if k=="welcome" else "")
+            for i,(k,v) in enumerate(HOME_SECTIONS.items(),1)])
+
+
 def snapshot(revision):
     return {"title": revision.title, "body": revision.body,
             "blocks": [{k: getattr(block, k) for k in FIELDS} for block in revision.blocks.all()]}
@@ -29,6 +45,11 @@ def validate(code, data, *, publishing=False):
         raise ValidationError("Проверьте заголовок и длину текста.")
     if publishing and not data["body"].strip():
         raise ValidationError("Перед публикацией добавьте вводный текст.")
+    if code=="home":
+        if len(data["blocks"])!=5 or {b["kind"] for b in data["blocks"]}!=set(HOME_SECTIONS):
+            raise ValidationError("Каждый из пяти разделов главной должен присутствовать один раз.")
+        if len(data["title"])>100 or len(data["body"])>350:
+            raise ValidationError("В приглашении допустимо 100 знаков заголовка и 350 знаков текста.")
     if len(data["blocks"]) > 12:
         raise ValidationError("Допустимо до 12 блоков.")
     for pos, item in enumerate(data["blocks"], 1):
@@ -36,6 +57,10 @@ def validate(code, data, *, publishing=False):
         block.full_clean(exclude=["revision"], validate_unique=False)
         if block.position != pos or not block.heading.strip():
             raise ValidationError("Проверьте порядок и заголовки блоков.")
+        if block.kind in HOME_SECTIONS:
+            if code!="home" or len(block.text)>350:
+                raise ValidationError("Проверьте раздел главной и длину описания.")
+            continue
         if block.kind == "visit" and code != "about":
             raise ValidationError("Приглашение доступно на странице «О церкви».")
         if block.kind != "visit" and not block.text.strip():

@@ -10,12 +10,12 @@
     <form class="account-form notice-card" method="post">
       {% csrf_token %}
       <h2>Рабочий черновик</h2>
-      <p>Посетители увидят изменения только после публикации. Чтобы добавить следующий блок, сохраните текущий.</p>
+      <p>Посетители увидят изменения только после публикации. {% if code == "home" %}Задайте порядок числом и скройте ненужные разделы. Первый экран, шапка и подвал защищены.{% else %}Чтобы добавить следующий блок, сохраните текущий.{% endif %}</p>
       {{ form.as_p }}
       {{ blocks.management_form }}{{ blocks.non_form_errors }}
       {% for block in blocks %}
       <fieldset>
-        <legend>{% if block.initial %}Блок {{ forloop.counter }}{% else %}Новый блок · необязательно{% endif %}</legend>
+        <legend>{% if block.section %}{{ block.section }}{% elif block.initial %}Блок {{ forloop.counter }}{% else %}Новый блок · необязательно{% endif %}</legend>
         {{ block.as_p }}
       </fieldset>
       {% endfor %}
@@ -30,7 +30,7 @@
           {% if publish %}
             <form method="post" class="account-form">{% csrf_token %}
               <input type="hidden" name="generation" value="{{ generation }}">
-              <label><input type="checkbox" name="confirm" required> Убрать текст с сайта и отменить планирование</label>
+              <label><input type="checkbox" name="confirm" required> {% if code == "home" %}Вернуть исходную главную и отменить планирование{% else %}Убрать текст с сайта и отменить планирование{% endif %}</label>
               <button class="button" name="action" value="hide">Скрыть</button>
             </form>
           {% endif %}
