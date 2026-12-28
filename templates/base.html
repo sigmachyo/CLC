@@ -13,6 +13,7 @@
   <div class="shell header-inner">
     <a class="wordmark" href="{% url 'home' %}" aria-label="kclc — главная">kclc<span>Красноярск</span></a>
     <nav aria-label="Основная навигация" class="main-nav">
+      <a href="{% url "search" %}" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></a>
       <a href="{% url "groups" %}">Домашние группы</a>
       <a href="{% url "ministries" %}">Служения</a>
       <a href="{% url 'events' %}">Мероприятия</a>

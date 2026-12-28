@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Поиск — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Поиск</h1>
+  <form class="account-form" method="post" action="{% url 'search' %}" role="search">
+    {% csrf_token %}
+    {{ form.q.as_field_group }}
+    {{ form.section.as_field_group }}
+    {{ form.page.errors }}
+    <button class="button">Найти</button>
+    <a rel="noreferrer" href="{% url 'search' %}">Очистить</a>
+  </form>
+  {% if busy %}<p role="alert">Поиск временно недоступен. Повторите попытку через минуту.</p>
+  {% elif searched %}
+    {% for hit in items %}
+      <article class="notice-card">
+        <small>{{ hit.label }}</small>
+        <h2><a rel="noreferrer" href="{{ hit.url }}">{{ hit.title }}</a></h2>
+        {% if hit.meeting %}
+          <p>{% include "components/meeting_time.html" with meeting=hit.meeting %}
+          {% if hit.meeting.public_location %} · {{ hit.meeting.public_location.name }}{% endif %}
+          · {{ hit.meeting.event.get_registration_mode_display }}</p>
+        {% endif %}
+        {% if hit.excerpt %}<p>{{ hit.excerpt }}</p>{% endif %}
+      </article>
+    {% empty %}<p>Ничего не найдено. Попробуйте другое слово или раздел.</p>{% endfor %}
+    {% if previous or following %}
+      <form class="account-form" method="post" action="{% url 'search' %}">
+        {% csrf_token %}{{ form.q.as_hidden }}{{ form.section.as_hidden }}
+        {% if previous %}<button class="button" name="page" value="{{ previous }}">Назад</button>{% endif %}
+        {% if following %}<button class="button" name="page" value="{{ following }}">Дальше</button>{% endif %}
+      </form>
+    {% endif %}
+  {% else %}<p>Введите название или тему. Не вводите личные данные.</p>{% endif %}
+  <p><a rel="noreferrer" href="{% url 'events' %}">Мероприятия</a> · <a rel="noreferrer" href="{% url 'ministries' %}">Служения</a> · <a rel="noreferrer" href="{% url 'groups' %}">Домашние группы</a></p>
+</section>
+{% endblock %}

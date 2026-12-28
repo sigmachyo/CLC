@@ -1,3 +1,4 @@
+from apps.core.search import search
 from apps.church import ministry_views
 from apps.church import group_views
 from apps.church import views as church
@@ -15,6 +16,7 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("search/", search, name="search"),
     path("ministries/", ministry_views.listing, name="ministries"),
     path("ministries/<uuid:pk>/", ministry_views.listing, name="ministry"),
     path("staff/ministries/", ministry_views.dashboard, name="cms_ministries"),

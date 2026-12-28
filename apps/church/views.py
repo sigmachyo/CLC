@@ -14,11 +14,20 @@ from .directory import FORMS, CAPS, change, projection, sites, due
 from .models import DirectoryEntry, Location, RegionalChurch
 
 
+def selection(request, rows):
+    raw = request.GET.get("item")
+    if raw is None:
+        return rows
+    if not raw.isascii() or not raw.isdigit() or len(raw)>18:
+        raise Http404
+    return rows.filter(pk=int(raw))
+
+
 @require_GET
 def places(request):
     locations = Location.objects.filter(approved=True, withdrawn_at=None, verified_at__isnull=False,
                                         catalog_visible=True).order_by("name", "pk")
-    return render(request, "places.html", {"page": Paginator(locations, 20).get_page(request.GET.get("page"))})
+    return render(request, "places.html", {"page": Paginator(selection(request, locations), 20).get_page(request.GET.get("page"))})
 
 
 @require_GET
@@ -27,7 +36,7 @@ def regions(request):
     rows = RegionalChurch.objects.filter(approved=True, withdrawn_at=None, verified_at__gt=due("region", True)
         ).filter(~Q(email="") | Q(website__in=allowed)).order_by("city", "name", "pk")
     return render(request, "regions.html", {"sites": allowed,
-        "page": Paginator(rows, 20).get_page(request.GET.get("page"))})
+        "page": Paginator(selection(request, rows), 20).get_page(request.GET.get("page"))})
 
 
 @protected
