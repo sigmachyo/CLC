@@ -4,6 +4,7 @@ from datetime import timedelta, timezone as utc_timezone
 from django.db import connection, transaction
 from django.db.models import Case, IntegerField, Q, F, Value, When
 from django.utils import timezone
+from apps.accounts.maintenance import cleanup_sessions
 from apps.accounts.verification import cleanup_expired_proofs
 from .models import Job
 
@@ -73,6 +74,7 @@ def execute_claim(claim,now=None):
     if job.kind!=Job.Kind.AUTH_CLEANUP:
         raise ValueError("Unsupported job kind")
     cleanup_expired_proofs(now=now,limit=200)
+    cleanup_sessions(now)
     job.state=Job.State.DONE
     job.lease_until=None
     job.failure_code=""

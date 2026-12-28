@@ -101,3 +101,71 @@ class StaffTests(TransactionTestCase):
             self.assertEqual(sum(bool(x) for x in pool.map(run, pairs)), 1)
         self.assertEqual(StaffSession.objects.count(), 1)
         self.assertEqual(StaffFactor.objects.count(), 1)
+
+    def test_device_controls(self):
+        from .models import SecurityEvent
+        secret, now = self.enroll()
+        first = StaffSession.objects.get()
+        later = now + timezone.timedelta(seconds=30)
+        otp = pyotp.TOTP(secret)
+        token, _ = mfa.begin(self.address, PASS, "local")
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            other = mfa.confirm(token, otp.at(later))
+        later += timezone.timedelta(seconds=30)
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            page = self.client.get("/staff/sessions/", secure=True)
+            self.assertNotContains(page, str(first.pk))
+            self.assertNotContains(page, str(other))
+            review = "/staff/sessions/review/"
+            confirm = "/staff/sessions/confirm/"
+            self.assertEqual(self.client.post(review, {"device": str(other)}, secure=True).status_code, 404)
+            target = page.context["rows"][0]["selector"]
+            operation = self.client.post(review, {"device": target}, secure=True).context["operation"]
+            data = {"operation": operation, "code": otp.at(later)}
+            self.assertEqual(self.client.post(confirm, data, secure=True).status_code, 302)
+            self.assertEqual(StaffSession.objects.filter(revoked_at=None).count(), 1)
+            self.assertIsNotNone(StaffSession.objects.get(pk=other).revoked_at)
+            self.assertEqual(StaffSession.objects.get(revoked_at=None).expires_at, first.expires_at)
+            self.assertEqual(self.client.post(confirm, data, secure=True).status_code, 403)
+            data["operation"] = self.client.post(review, {"device": "all"}, secure=True).context["operation"]
+            self.assertEqual(self.client.post(confirm, data, secure=True).status_code, 403)
+        later += timezone.timedelta(seconds=30)
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            data["operation"] = self.client.post(review, {"device": "all"}, secure=True).context["operation"]
+            data["code"] = otp.at(later)
+            self.assertEqual(self.client.post(confirm, data, secure=True).status_code, 302)
+            self.assertFalse(StaffSession.objects.filter(revoked_at=None).exists())
+            self.assertTrue(SecurityEvent.objects.filter(action="staff.session.all").exists())
+
+    def test_totp_cannot_view_audit(self):
+        self.enroll()
+        PermissionGrant.objects.create(staff=self.staff, capability="audit.view",
+                                       scope_type="global", valid_from=timezone.now())
+        self.assertEqual(self.client.get("/staff/audit/", secure=True).status_code, 404)
+
+    @skipUnless(connection.vendor == "postgresql", "worker maintenance")
+    def test_expired_session_cleanup(self):
+        from django.contrib.sessions.models import Session
+        from apps.core.jobs import schedule_auth_cleanup, claim_job, execute_claim
+        from .maintenance import cleanup_sessions
+        from .models import SecurityEvent, StaffChallenge, SessionIntent
+
+        self.enroll()
+        mfa.begin(self.address, PASS, "local")
+        self.client.post("/staff/sessions/review/", {"device": "all"}, secure=True)
+        self.assertTrue(SessionIntent.objects.exists())
+        self.assertTrue(StaffChallenge.objects.exists())
+        now = timezone.now()
+        for i in range(3):
+            Session.objects.create(session_key=f"synthetic{i}", session_data="", expire_date=now)
+        Session.objects.create(session_key="future", session_data="", expire_date=now + timezone.timedelta(days=2))
+        self.assertEqual(cleanup_sessions(now, limit=1), 1)
+        self.assertTrue(StaffSession.objects.exists())
+        later = now + timezone.timedelta(hours=9)
+        schedule_auth_cleanup(later)
+        self.assertTrue(execute_claim(claim_job(later), later))
+        self.assertFalse(StaffSession.objects.exists())
+        self.assertFalse(SessionIntent.objects.exists())
+        self.assertFalse(StaffChallenge.objects.exists())
+        self.assertTrue(SecurityEvent.objects.filter(action="staff.login").exists())
+        self.assertEqual(Session.objects.get().session_key, "future")

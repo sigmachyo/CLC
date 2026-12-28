@@ -135,7 +135,7 @@ class StaffSession(models.Model):
     issued_at = models.DateTimeField()
     mfa_verified_at = models.DateTimeField()
     last_activity_at = models.DateTimeField()
-    expires_at = models.DateTimeField()
+    expires_at = models.DateTimeField(db_index=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -240,4 +240,18 @@ class GrantAudit(models.Model):
             models.CheckConstraint(condition=~Q(actor=models.F("recipient")), name="grant_audit_distinct"),
             models.CheckConstraint(condition=Q(reason__in=["assignment", "shift", "change", "ended"]),
                                    name="grant_audit_reason"),
+        ]
+
+
+class SessionIntent(models.Model):
+    session = models.OneToOneField(StaffSession, on_delete=models.CASCADE, related_name="+")
+    target = models.ForeignKey(StaffSession, null=True, on_delete=models.CASCADE, related_name="+")
+    all_sessions = models.BooleanField()
+    challenge = models.BinaryField()
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(all_sessions=True, target=None) |
+                                   Q(all_sessions=False, target__isnull=False), name="session_intent_scope")
         ]

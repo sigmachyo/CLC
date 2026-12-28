@@ -1,3 +1,4 @@
+from apps.accounts import devices
 from apps.accounts.audit import journal
 from apps.accounts import staff
 from django.urls import path
@@ -6,6 +7,9 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/sessions/", devices.listing, name="staff_devices"),
+    path("staff/sessions/review/", devices.review, name="device_review"),
+    path("staff/sessions/confirm/", devices.confirm, name="device_confirm"),
     path("staff/audit/", journal, name="staff_audit"),
     path("staff/", staff.home, name="staff_home"),
     path("staff/login/", staff.signin, name="staff_login"),

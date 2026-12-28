@@ -25,6 +25,7 @@ ACTIONS = {
     "staff.passkey.start": "Начало проверки ключа", "staff.primary": "Проверка пароля",
     "staff.setup.start": "Начало подключения TOTP", "staff.logout": "Выход сотрудника",
     "staff.session.revoke": "Завершение сеанса", "staff.session.all": "Завершение всех сеансов",
+    "staff.session.denied": "Отказ в завершении сеанса",
     "audit.read": "Просмотр журнала",
 }
 FAILURES = {name for name in ACTIONS if name.endswith((".denied", ".unavailable"))}

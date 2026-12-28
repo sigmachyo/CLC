@@ -247,3 +247,36 @@ class PasskeyTests(TransactionTestCase):
         result = self.client.post("/staff/audit/", {"journal": "access", "days": 1, "scope": "global"},
                                   secure=True)
         self.assertNotContains(result, "event.view")
+
+    def test_close_all_signed(self):
+        session, _ = self.delegation()
+        result = self.client.post("/staff/sessions/review/", {"device": "all"}, secure=True)
+        self.assertContains(result, "Подтвердить ключом")
+        data = {"operation": result.context["operation"], "credential": self.answer(result.context["options"], count=2)}
+        self.assertEqual(self.client.post("/staff/sessions/confirm/", data, secure=True).status_code, 302)
+        self.assertIsNotNone(StaffSession.objects.get(pk=session).revoked_at)
+        self.assertEqual(self.client.get("/staff/", secure=True).status_code, 302)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_close_all_race(self):
+        from .devices import close
+        from .models import SecurityEvent
+        from django.http import Http404
+        session, _ = self.delegation()
+        result = self.client.post("/staff/sessions/review/", {"device": "all"}, secure=True)
+        payload = self.answer(result.context["options"], count=2)
+        operation = result.context["operation"]
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return close(session, operation, payload)
+            except Http404:
+                return False
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(SecurityEvent.objects.filter(action="staff.session.all").count(), 1)

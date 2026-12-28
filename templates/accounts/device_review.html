@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Завершение сеансов — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  {% if failed %}
+    <h1>Сеансы не изменены</h1>
+    <p>Проверка не пройдена или время подтверждения истекло. Начните заново.</p>
+  {% else %}
+    <h1>{% if started %}Завершить сеанс от {{ started|date:"d.m.Y H:i:s" }}?{% else %}Завершить все сеансы, включая текущий?{% endif %}</h1>
+    <p>На затронутых устройствах потребуется повторный вход сотрудника.</p>
+    <form class="account-form" method="post" action="{% url 'device_confirm' %}" {% if options %}id="passkey"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="operation" value="{{ operation }}">
+      {% if options %}
+        <input type="hidden" name="credential">
+        <button class="button" type="button" disabled>Подтвердить ключом</button>
+        <p role="status" id="key-status">Нужна поддержка WebAuthn и JavaScript.</p>
+        {{ options|json_script:"key-options" }}
+        <script defer src="{% static 'kclc/js/passkey.js' %}"></script>
+      {% else %}
+        <p>Введите новый код в течение 90 секунд. Код, использованный для входа, уже недействителен.</p>
+        {{ form.as_p }}
+        <button class="button">Подтвердить завершение</button>
+      {% endif %}
+    </form>
+  {% endif %}
+  <p><a href="{% url 'staff_devices' %}">Вернуться к сеансам</a></p>
+</section>
+{% endblock %}

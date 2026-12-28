@@ -4,6 +4,7 @@ from uuid import UUID
 from django import forms
 from django.core.exceptions import ValidationError
 from django.http import Http404
+from django.db import transaction
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -48,8 +49,13 @@ def session_id(request):
         return None
 
 
+@transaction.atomic
 def revoke(request):
-    StaffSession.objects.filter(pk=session_id(request), revoked_at=None).update(revoked_at=timezone.now())
+    session = StaffSession.objects.select_for_update().filter(pk=session_id(request), revoked_at=None).first()
+    if session:
+        session.revoked_at = timezone.now()
+        session.save(update_fields=["revoked_at"])
+        mfa.audit(session.staff.account, "staff.logout")
 
 
 @protected

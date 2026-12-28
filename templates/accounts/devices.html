@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Активные сеансы — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'staff_home' %}">Мои разрешения</a>
+  <h1>Активные сеансы сотрудника</h1>
+  <p>Время Красноярска. Выход из этого раздела не завершает вход в личный кабинет.</p>
+  <h2>Этот сеанс</h2>
+  <p>Вход {{ started|date:"d.m.Y H:i:s" }} · последнее действие {{ last|date:"H:i:s" }}</p>
+  <p>При бездействии вход потребуется снова в {{ deadline|date:"H:i" }}. Для управления доступами и просмотра журнала действует ограничение в 15 минут.</p>
+  <form method="post" action="{% url 'staff_logout' %}">{% csrf_token %}
+    <button class="button">Выйти на этом устройстве</button>
+  </form>
+  <h2>Другие сеансы</h2>
+  {% if limited %}<p>Показаны 50 последних сеансов.</p>{% endif %}
+  {% for row in rows %}
+    <p>Вход {{ row.started|date:"d.m.Y H:i:s" }} · последнее действие {{ row.last|date:"H:i:s" }}</p>
+    <form method="post" action="{% url 'device_review' %}">{% csrf_token %}
+      <button class="button" name="device" value="{{ row.selector }}">Завершить сеанс от {{ row.started|date:"H:i:s" }}</button>
+    </form>
+  {% empty %}<p>Других активных сеансов нет.</p>{% endfor %}
+  <h2>Выход на всех устройствах</h2>
+  <form method="post" action="{% url 'device_review' %}">{% csrf_token %}
+    <button class="button" name="device" value="all">Завершить все сеансы</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,108 @@
+"""Optional local-only test: python manage.py test scripts.staff_browser."""
+import datetime
+import os
+import secrets
+import ssl
+import threading
+from contextlib import contextmanager
+from wsgiref.simple_server import make_server, WSGIRequestHandler
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from django.contrib.staticfiles.handlers import StaticFilesHandler
+from django.core.wsgi import get_wsgi_application
+from django.test import TransactionTestCase, override_settings
+from django.utils import timezone
+from playwright.sync_api import sync_playwright
+
+from apps.accounts.models import Account, EmailIdentity, PermissionGrant, StaffAccess, StaffSession
+from apps.accounts.tests import SANDBOX
+
+
+class Quiet(WSGIRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@contextmanager
+def local_https():
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+    now = timezone.now()
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(minutes=1))
+            .not_valid_after(now + datetime.timedelta(hours=1))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+            .sign(key, hashes.SHA256()))
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    with os.fdopen(os.memfd_create("sandbox"), "wb") as pem:
+        pem.write(cert.public_bytes(serialization.Encoding.PEM))
+        pem.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                    serialization.NoEncryption()))
+        pem.flush()
+        tls.load_cert_chain(f"/proc/self/fd/{pem.fileno()}")
+    handler = StaticFilesHandler(get_wsgi_application())
+    def app(environ, start):
+        environ["HTTPS"] = "on"
+        environ["wsgi.url_scheme"] = "https"
+        return handler(environ, start)
+    with make_server("127.0.0.1", 0, app, handler_class=Quiet) as server:
+        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        origin = f"https://localhost:{server.server_port}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with override_settings(STAFF_ORIGIN=origin):
+                yield origin
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+@override_settings(**SANDBOX)
+class BrowserTests(TransactionTestCase):
+    def test_staff(self):
+        password = secrets.token_urlsafe(32)
+        owner = Account.objects.create(is_active=True)
+        owner.set_password(password)
+        owner.save()
+        email = "browser@example.invalid"
+        EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
+        staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
+        for cap in ("audit.view", "access.manage", "content.edit"):
+            PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
+                                            valid_from=timezone.now(), delegable=cap == "content.edit")
+        with local_https() as origin, sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH", "/usr/bin/chromium"))
+            page = browser.new_page(ignore_https_errors=True, viewport={"width": 390, "height": 844})
+            page.set_default_timeout(5000)
+            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/")
+                       else route.abort())
+            cdp = page.context.new_cdp_session(page)
+            cdp.send("WebAuthn.enable")
+            cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+                "protocol": "ctap2", "transport": "usb", "hasUserVerification": True,
+                "isUserVerified": True, "automaticPresenceSimulation": True}})
+            page.goto(origin + "/staff/login/")
+            page.fill("[name=email]", email)
+            page.fill("[name=password]", password)
+            page.locator("main button").click()
+            page.get_by_text("Создать ключ", exact=True).click()
+            page.get_by_text("Подтвердить вход", exact=True).click()
+            page.wait_for_url(origin + "/staff/")
+            for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
+                page.set_viewport_size({"width":width, "height":height})
+                for path in ("/", "/events/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/sessions/"):
+                    response = page.goto(origin + path)
+                    self.assertEqual(response.status, 200, (width, path))
+                    self.assertEqual(page.url, origin + path)
+                    self.assertEqual(page.locator("main h1").count(), 1)
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"),
+                                    (width, path))
+            page.get_by_text("Завершить все сеансы", exact=True).click()
+            page.get_by_text("Подтвердить ключом", exact=True).click()
+            page.wait_for_url(origin + "/staff/login/")
+            browser.close()
+        self.assertIsNotNone(StaffSession.objects.get().revoked_at)
