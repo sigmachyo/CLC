@@ -105,6 +105,7 @@ def home(request):
     if not grants:
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
+        "journal": session.method == "webauthn" and any(g.capability == "audit.view" for g in grants),
         "manage": session.method == "webauthn" and any(g.capability == "access.manage" for g in grants)})
 
 

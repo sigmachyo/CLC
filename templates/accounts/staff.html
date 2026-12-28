@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Мои разрешения</h1>
+  {% if journal %}<p><a href="{% url "staff_audit" %}">Журнал действий</a></p>{% endif %}
   {% if manage %}<p><a href="{% url "staff_manage" %}">Управление разрешениями</a></p>{% endif %}
   {% if limited %}<p>Показаны первые 100 разрешений.</p>{% endif %}
   <ul>{% for grant in grants %}

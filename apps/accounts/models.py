@@ -161,6 +161,9 @@ class ResetProof(models.Model):
 
 
 class SecurityEvent(models.Model):
+    class Meta:
+        indexes = [models.Index(fields=["-occurred_at", "-id"], name="security_time_cursor")]
+
     occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
     subject = models.UUIDField()
     action = models.CharField(max_length=48)
@@ -232,6 +235,7 @@ class GrantAudit(models.Model):
     revoked = models.BooleanField()
 
     class Meta:
+        indexes = [models.Index(fields=["-occurred_at", "-id"], name="grant_time_cursor")]
         constraints = [
             models.CheckConstraint(condition=~Q(actor=models.F("recipient")), name="grant_audit_distinct"),
             models.CheckConstraint(condition=Q(reason__in=["assignment", "shift", "change", "ended"]),

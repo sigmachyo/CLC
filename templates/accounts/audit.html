@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Журнал действий — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'staff_home' %}">Мои разрешения</a>
+  <h1>Журнал действий</h1>
+  <p>Время Красноярска. Журнал разрешений показывает выполненные изменения. Отказы ищите в журнале безопасности.</p>
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="button">Показать</button>
+  </form>
+  {% if not form.errors %}
+  <ol>
+  {% for row in rows %}
+    <li>
+      <h2>{{ row.label }}</h2>
+      <p>{{ row.when|date:"d.m.Y H:i:s" }} · {% if row.failed %}Отказ или ошибка{% else %}Выполнено{% endif %}</p>
+      <p>Аккаунт <code>{{ row.actor }}</code></p>
+      {% if row.grant %}
+        <p>Получатель <code>{{ row.recipient }}</code></p>
+        <p>Разрешение №{{ row.grant }} · {{ row.capability }} · {{ row.scope }} {% if row.ref %}№{{ row.ref }}{% endif %}</p>
+        <p>{{ row.reason }} · срок до {{ row.until|date:"d.m.Y H:i" }}</p>
+      {% endif %}
+    </li>
+  {% empty %}<li>За этот период подходящих записей нет.</li>{% endfor %}
+  </ol>
+  {% if cursor %}
+  <form method="post">{% csrf_token %}
+    {% for field in form %}{{ field.as_hidden }}{% endfor %}
+    <button name="cursor" value="{{ cursor }}" class="button">Показать более ранние записи</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

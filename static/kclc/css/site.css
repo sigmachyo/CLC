@@ -4,3 +4,6 @@
 @media(max-width:350px){.meeting{grid-template-columns:50px minmax(0,1fr);gap:.65rem}.arrow{display:none}.main-nav{gap:.15rem .65rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .account-panel{max-width:560px;margin:0 auto}.account-form{display:grid;gap:.45rem}.account-form label{display:block;font-weight:650;margin-bottom:.3rem}.account-form input:not([type=checkbox]){width:100%;min-height:44px;background:white;border:1px solid #8a8b91;border-radius:10px;font:inherit;padding:.6rem .8rem;color:var(--ink)}.account-form input:focus-visible,.button:focus-visible{outline:3px solid #956f13;outline-offset:3px}.account-form input[type=checkbox]{width:20px;height:20px;vertical-align:middle}.account-form .helptext{display:block;color:var(--muted);font-size:.875rem}.errorlist{padding:.75rem 1rem;margin:0;color:#7a1d1d;background:#fbe7e7;border-radius:10px;list-style-position:inside}.account-form button,.account-actions button{border:0;font:inherit;font-weight:650;cursor:pointer}.account-actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.75rem}
+
+.account-panel code, .account-panel li { overflow-wrap: anywhere; }
+.account-form select { width: 100%; max-width: 100%; min-height: 44px; font: inherit; }

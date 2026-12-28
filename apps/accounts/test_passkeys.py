@@ -205,3 +205,45 @@ class PasskeyTests(TransactionTestCase):
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(GrantAudit.objects.count(), 1)
         self.assertEqual(self.target.grants.count(), 1)
+
+    def test_journal_scope_pagination_and_revocation(self):
+        from .models import SecurityEvent
+        session, _ = self.delegation()
+        url = "/staff/audit/"
+        self.assertEqual(self.client.get(url, secure=True).status_code, 404)
+        grant = PermissionGrant.objects.create(staff=self.staff, scope_type="global",
+            capability="audit.view", valid_from=timezone.now())
+        SecurityEvent.objects.bulk_create([SecurityEvent(subject=self.owner.public_id,
+            action="staff.mfa.denied") for _ in range(28)])
+        SecurityEvent.objects.create(subject=self.owner.public_id, action="unlisted")
+        filters = {"journal": "security", "days": 7, "outcome": "failed", "actor": str(self.owner.public_id)}
+        with self.assertNumQueries(5):
+            first = self.client.post(url, filters, secure=True)
+        self.assertEqual(len(first.context["rows"]), 25)
+        self.assertNotContains(first, self.address)
+        self.assertNotContains(first, str(session))
+        self.assertNotContains(first, "unlisted")
+        self.assertIn("no-store", first["Cache-Control"])
+        filters["cursor"] = first.context["cursor"]
+        second = self.client.post(url, filters, secure=True)
+        self.assertEqual(len(second.context["rows"]), 3)
+        self.assertFalse(second.context["cursor"])
+        self.assertEqual(self.client.post(url, dict(filters, days=30), secure=True).status_code, 404)
+        self.assertTrue(SecurityEvent.objects.filter(action="audit.read").exists())
+        grant.revoked_at = timezone.now()
+        grant.save()
+        self.assertEqual(self.client.post(url, filters, secure=True).status_code, 404)
+
+    def test_grant_journal(self):
+        self.delegation()
+        self.client.post("/staff/access/confirm/", {"credential": self.answer(self.review(), count=2)},
+                         secure=True)
+        PermissionGrant.objects.create(staff=self.staff, scope_type="global", capability="audit.view",
+                                       valid_from=timezone.now())
+        result = self.client.get("/staff/audit/", secure=True)
+        self.assertContains(result, "event.view")
+        self.assertContains(result, str(self.target.account.public_id))
+        self.assertNotContains(result, self.address)
+        result = self.client.post("/staff/audit/", {"journal": "access", "days": 1, "scope": "global"},
+                                  secure=True)
+        self.assertNotContains(result, "event.view")
