@@ -22,11 +22,12 @@ from apps.church.models import Location, RegionalChurch
 from apps.content.models import Page
 from apps.content.services import active_announcements
 from apps.events.models import Event
+from apps.library.services import visible as materials
 from apps.events.services import upcoming
 from apps.events.resolver import upcoming_virtual, order
 
 SECTIONS = [("", "Все"), ("events", "Мероприятия и объявления"), ("ministries", "Служения"),
-            ("groups", "Домашние группы"), ("info", "Информация и места")]
+            ("library", "Медиатека"), ("groups", "Домашние группы"), ("info", "Информация и места")]
 SIZE = 15
 DEPTH = 5
 SLOTS = BoundedSemaphore(4)
@@ -91,6 +92,9 @@ def results(query,section):
             ).filter(~Q(email="")|Q(website__in=sites()))
         for row in matches(regions,query,"name","city","description","public_address"):
             add(row,"Другой город",row.name,row.city,"regions",anchor=f"?item={row.pk}")
+    if section in ("","library"):
+        for row in matches(materials(),query,"title","speaker","summary"):
+            add(row,row.get_kind_display(),row.title,row.summary,"material",row.pk)
     if section in ("","ministries"):
         for row in matches(ministries(),query,"title","direction__title","summary"):
             add(row,"Служение",row.title,row.summary,"ministry",row.pk)

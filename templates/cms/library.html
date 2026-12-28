@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Редактор медиатеки — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Редактор медиатеки</h1>
+  <a href="{% url 'cms_library' %}">Все материалы</a> · <a href="?review=1">Не видны на сайте</a>
+  {% if edit %}<p><a href="{% url 'cms_material' new %}">Добавить материал</a></p>{% endif %}
+  {% for item in page %}<p><a href="{% url 'cms_material' item.pk %}">{{ item.title }}</a> · {{ item.get_kind_display }}{% if item.draft %} · Есть черновик{% endif %}</p>
+  {% empty %}<p>Материалов нет.</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Материал — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_library' %}">Медиатека</a>
+  <h1>{{ item.title|default:"Новый материал" }}</h1>
+  {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
+  {% if item.status == "published" %}<p><a href="{% url 'material' item.pk %}">Проверить видимость</a></p>{% endif %}
+  {% if edit %}
+    <form class="account-form" method="post">{% csrf_token %}
+      <input type="hidden" name="generation" value="{{ item.generation|default:0 }}">
+      {{ form.as_div }}
+      <button class="button" name="action" value="save">Сохранить черновик</button>
+    </form>
+  {% endif %}
+  {% if item %}
+    <h2>Источники</h2>
+    {% for s,url in sources %}
+      <article class="notice-card">
+        <h3>{{ s.get_provider_display }} · Приоритет {{ s.priority }}</h3>
+        <p>{{ url }}</p>
+        <p>{% if s.state == "revoked" %}Отозван{% elif s.state == "approved" %}Подтверждён до {{ s.expires_at }}{% else %}Нужна проверка до {{ s.expires_at }}{% endif %}</p>
+        {% if publish and s.state != "revoked" %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ item.generation }}"><input type="hidden" name="source" value="{{ s.pk }}">
+            <label><input type="checkbox" name="confirm" required> Подтверждаю действие. Для допуска проверены официальный канал, запись и права.</label>
+            {% if s.state == "pending" %}<button class="button" name="action" value="approve">Разрешить источник</button>{% endif %}
+            <button name="action" value="block">Отозвать источник</button>
+          </form>
+        {% endif %}
+      </article>
+    {% empty %}<p>Нет источников.</p>{% endfor %}
+    {% if edit %}
+      <form class="account-form" method="post">{% csrf_token %}
+        <input type="hidden" name="generation" value="{{ item.generation }}">
+        {{ attachment.as_div }}
+        <button class="button" name="action" value="attach">Добавить источник</button>
+      </form>
+    {% endif %}
+    {% if item.draft %}
+      <h2>Сохранённый черновик</h2>
+      <p>{{ item.draft.title }} · {{ item.draft.kind }} · {{ item.draft.recorded|default:"Дата не указана" }}</p>
+      <p>{{ item.draft.speaker }} {{ item.draft.summary }}</p>
+    {% endif %}
+    {% if publish %}
+      <form class="account-form" method="post">{% csrf_token %}
+        <input type="hidden" name="generation" value="{{ item.generation }}">
+        <label><input type="checkbox" name="confirm" required> Подтверждаю действие и проверку разрешений на публикацию.</label>
+        {% if item.draft %}<button class="button" name="action" value="publish">Опубликовать черновик</button>{% endif %}
+        {% if item.status == "published" %}<button name="action" value="hide">Скрыть</button>{% endif %}
+        <button name="action" value="archive">В архив</button>
+        <details><summary>Отзыв без восстановления</summary><button name="action" value="revoke">Отозвать все права</button></details>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

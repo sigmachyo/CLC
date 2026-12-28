@@ -36,3 +36,5 @@
 .verse-card time,.verse-card strong { color:#efbf80; }
 .verse-card blockquote { margin:2rem 0; font:clamp(1.35rem,3vw,2.4rem)/1.45 Georgia,serif; white-space:pre-line; }
 .verse-page [hidden] { display:none; }
+.library-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1rem; margin-block:1.5rem; overflow-wrap:anywhere; }
+.main-nav [aria-current] { text-decoration:underline; font-weight:bold; }

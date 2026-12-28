@@ -5,7 +5,7 @@ DEBUG = False
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.staticfiles",
-    "apps.core", "apps.accounts", "apps.church", "apps.events", "apps.content",
+    "apps.core", "apps.accounts", "apps.church", "apps.events", "apps.content", "apps.library",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -1,0 +1,75 @@
+from uuid import uuid4
+
+from django.db import models
+from django.db.models import Q, F
+
+
+class Material(models.Model):
+    class Kind(models.TextChoices):
+        SERVICE = "service","Богослужения"
+        SERMON = "sermon","Проповеди"
+        WORSHIP = "worship","Прославление"
+        PODCAST = "podcast","Подкасты"
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    title = models.CharField(max_length=180)
+    kind = models.CharField(max_length=12,choices=Kind.choices)
+    summary = models.CharField(max_length=1200,blank=True)
+    speaker = models.CharField(max_length=100,blank=True)
+    recorded = models.DateField(null=True,blank=True)
+    duration = models.PositiveIntegerField(null=True,blank=True)
+    status = models.CharField(max_length=12,default="draft")
+    published_at = models.DateTimeField(null=True)
+    generation = models.PositiveIntegerField(default=0)
+    draft = models.JSONField(default=dict,blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(kind__in=["service","sermon","worship","podcast"]),name="library_kind"),
+            models.CheckConstraint(condition=Q(status__in=["draft","hidden","archived","revoked"]) |
+                (Q(status="published",published_at__isnull=False) & ~Q(title="")),name="library_publication"),
+            models.CheckConstraint(condition=Q(duration=None)|Q(duration__range=(1,86400)),name="library_duration"),
+        ]
+        indexes = [models.Index(fields=["-published_at","id"],condition=Q(status="published"),name="library_latest")]
+
+
+class Source(models.Model):
+    class Provider(models.TextChoices):
+        RUTUBE = "rutube","RUTUBE"
+        YOUTUBE = "youtube","YouTube"
+        PODSTER = "podster","Podster"
+
+    material = models.ForeignKey(Material,on_delete=models.PROTECT,related_name="sources")
+    provider = models.CharField(max_length=12,choices=Provider.choices)
+    external_id = models.CharField(max_length=180)
+    priority = models.PositiveSmallIntegerField(default=10)
+    checked_at = models.DateTimeField(null=True)
+    expires_at = models.DateTimeField()
+    state = models.CharField(max_length=12,default="pending")
+
+    class Meta:
+        ordering = ["priority","pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["provider","external_id"],name="library_source_identity"),
+            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster"]) & ~Q(external_id=""),
+                                   name="library_provider"),
+            models.CheckConstraint(condition=Q(state__in=["pending","revoked"]) |
+                Q(state="approved",checked_at__isnull=False,expires_at__gt=F("checked_at")),name="library_rights"),
+        ]
+        indexes = [models.Index(fields=["material","state","expires_at"],name="library_sources")]
+
+
+class LibraryAudit(models.Model):
+    material = models.ForeignKey(Material,on_delete=models.PROTECT)
+    generation = models.PositiveIntegerField()
+    source = models.ForeignKey(Source,on_delete=models.PROTECT,null=True)
+    actor = models.UUIDField()
+    action = models.CharField(max_length=12)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["material","generation"],name="library_revision"),
+            models.CheckConstraint(condition=Q(action__in=["save","publish","hide","archive","revoke"],source=None) |
+                Q(action__in=["attach","approve","block"],source__isnull=False),name="library_action"),
+        ]

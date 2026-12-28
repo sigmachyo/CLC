@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -283,10 +283,27 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Вымышленная тестовая строка").wait_for()
             page.get_by_text("Ссылка на этот день").click()
             verse_path = page.url.removeprefix(origin)
+            page.goto(origin + "/staff/library/")
+            page.get_by_text("Добавить материал",exact=True).click()
+            material_path = page.url.removeprefix(origin)
+            page.fill("[name=title]","Тестовая запись")
+            page.select_option("[name=kind]", "sermon")
+            page.get_by_text("Сохранить черновик",exact=True).click()
+            page.fill("[name=url]","https://youtu.be/test0000000")
+            page.fill("[name=expires_at]",first.strftime("%Y-%m-%dT%H:%M"))
+            page.get_by_text("Добавить источник",exact=True).click()
+            page.locator("[name=confirm]").first.check()
+            page.get_by_text("Разрешить источник",exact=True).click()
+            page.get_by_text("Отозвать источник",exact=True).wait_for()
+            page.locator("[name=confirm]").last.check()
+            page.get_by_text("Опубликовать черновик",exact=True).click()
+            page.get_by_text("Проверить видимость").click()
+            page.get_by_text("Смотреть на YouTube",exact=True).wait_for()
+            material_public = page.url.removeprefix(origin)
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

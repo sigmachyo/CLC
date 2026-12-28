@@ -1,3 +1,4 @@
+from apps.library import views as library
 from apps.content import verse_views
 from apps.core.search import search
 from apps.church import ministry_views
@@ -17,6 +18,13 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("library/", library.listing, name="library"),
+    path("library/videos/", library.listing),
+    path("library/worship/", library.listing, {"kind":"worship"}),
+    path("worship/", library.listing, {"kind":"worship"}),
+    path("library/item/<uuid:pk>/", library.detail, name="material"),
+    path("staff/library/", library.dashboard, name="cms_library"),
+    path("staff/library/<uuid:pk>/", library.edit, name="cms_material"),
     path("verse/", verse_views.daily, name="verse"),
     path("verse/<str:day>/", verse_views.daily, name="verse_day"),
     path("verse/<str:day>/<int:revision>.jpg", verse_views.download, name="verse_image"),
