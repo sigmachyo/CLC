@@ -77,7 +77,7 @@ def signin(request):
             response = render(request, "accounts/factor.html", {"secret": secret, "form": FactorForm()})
             return cookie(response, PROOF, token, 300)
         form.add_error(None, "Вход недоступен. Проверьте данные или повторите попытку позже.")
-    return _auth_page(request, "Вход для сотрудников", form)
+    return _auth_page(request, "Вход для сотрудников", form, staff_login=True)
 
 
 @protected
@@ -111,6 +111,7 @@ def home(request):
     if not grants:
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
+        "backup": session.method == "totp" and now - session.last_activity_at < timezone.timedelta(minutes=15) and not session.staff.grants.filter(capability__in=HIGH_RISK, revoked_at=None).exists(),
         "journal": session.method == "webauthn" and any(g.capability == "audit.view" for g in grants),
         "manage": session.method == "webauthn" and any(g.capability == "access.manage" for g in grants)})
 

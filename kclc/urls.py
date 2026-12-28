@@ -1,3 +1,4 @@
+from apps.accounts import backup_views
 from apps.accounts import devices
 from apps.accounts.audit import journal
 from apps.accounts import staff
@@ -7,6 +8,9 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/codes/", backup_views.codes, name="staff_codes"),
+    path("staff/recover/", backup_views.recover, name="staff_recover"),
+    path("staff/replace/", backup_views.replace, name="staff_replace"),
     path("staff/sessions/", devices.listing, name="staff_devices"),
     path("staff/sessions/review/", devices.review, name="device_review"),
     path("staff/sessions/confirm/", devices.confirm, name="device_confirm"),

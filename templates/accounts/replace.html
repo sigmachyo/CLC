@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Замена TOTP — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  {% if done %}
+    <h1>Приложение подключено</h1>
+    <p>Прежние резервные коды отозваны. Дождитесь следующего кода в приложении и войдите заново. Затем создайте новые резервные коды.</p>
+    <a href="{% url 'staff_login' %}">Войти</a>
+  {% else %}
+    <h1>Подключение нового приложения</h1>
+    {% if secret %}
+      <p>Добавьте ключ вручную в режиме по времени. Не передавайте ключ другим людям. На подтверждение есть пять минут.</p>
+      <p><code>{{ secret }}</code></p>
+    {% endif %}
+    <form method="post" class="account-form" action="{% url 'staff_replace' %}">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="button">Подтвердить замену</button>
+    </form>
+    <p><a href="{% url 'staff_recover' %}">Начать восстановление заново</a></p>
+  {% endif %}
+</section>
+{% endblock %}

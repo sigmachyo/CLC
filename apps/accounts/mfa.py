@@ -14,7 +14,7 @@ from .verification import _digest, _require_sandbox, _take_bucket, normalize_ema
 
 
 def audit(account, action):
-    SecurityEvent.objects.create(subject=account.public_id, action=action)
+    return SecurityEvent.objects.create(subject=account.public_id, action=action)
 
 
 def current_grants(staff, now):

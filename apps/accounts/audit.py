@@ -26,6 +26,10 @@ ACTIONS = {
     "staff.setup.start": "Начало подключения TOTP", "staff.logout": "Выход сотрудника",
     "staff.session.revoke": "Завершение сеанса", "staff.session.all": "Завершение всех сеансов",
     "staff.session.denied": "Отказ в завершении сеанса",
+    "staff.codes.generate": "Выпуск резервных кодов", "staff.codes.revoke": "Отзыв резервных кодов",
+    "staff.codes.denied": "Отказ в управлении резервными кодами",
+    "staff.recovery.denied": "Отказ при восстановлении TOTP",
+    "staff.recovery.started": "Начало замены TOTP", "staff.recovery.completed": "Замена TOTP",
     "audit.read": "Просмотр журнала",
 }
 FAILURES = {name for name in ACTIONS if name.endswith((".denied", ".unavailable"))}

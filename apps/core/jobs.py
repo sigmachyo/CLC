@@ -71,10 +71,14 @@ def execute_claim(claim,now=None):
     now=now or timezone.now()
     job=Job.objects.select_for_update().get(pk=claim.job_id)
     if not _owned(job,claim,now): return False
-    if job.kind!=Job.Kind.AUTH_CLEANUP:
+    if job.kind == Job.Kind.SECURITY_NOTICE:
+        from .notices import simulate
+        simulate(job, now)
+    elif job.kind == Job.Kind.AUTH_CLEANUP:
+        cleanup_expired_proofs(now=now, limit=200)
+        cleanup_sessions(now)
+    else:
         raise ValueError("Unsupported job kind")
-    cleanup_expired_proofs(now=now,limit=200)
-    cleanup_sessions(now)
     job.state=Job.State.DONE
     job.lease_until=None
     job.failure_code=""

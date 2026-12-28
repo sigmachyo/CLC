@@ -5,6 +5,7 @@ class Job(models.Model):
     """Durable local queue foundation. No external I/O job types enabled."""
     class Kind(models.TextChoices):
         AUTH_CLEANUP = "auth.cleanup", "Очистка проверочных операций"
+        SECURITY_NOTICE = "security.notice", "Событие безопасности"
     class State(models.TextChoices):
         QUEUED = "queued", "Ожидает"
         RUNNING = "running", "В работе"
@@ -27,7 +28,7 @@ class Job(models.Model):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=Q(kind="auth.cleanup"),name="core_job_kind_allowed"),
+            models.CheckConstraint(condition=Q(kind__in=["auth.cleanup", "security.notice"]),name="core_job_kind_allowed"),
             models.CheckConstraint(condition=Q(state__in=["queued","running","done","failed","expired"]),name="core_job_state_allowed"),
             models.CheckConstraint(condition=Q(priority__lte=3,max_attempts__gte=1,max_attempts__lte=10,attempts__lte=F("max_attempts")),name="core_job_attempt_bounds"),
             models.CheckConstraint(condition=Q(expires_at__gt=F("available_at")),name="core_job_deadline"),
@@ -37,4 +38,19 @@ class Job(models.Model):
             models.Index(fields=["priority","available_at","id"],condition=Q(state="queued"),name="core_job_due"),
             models.Index(fields=["lease_until"],condition=Q(state="running"),name="core_job_lease"),
             models.Index(fields=["expires_at"],name="core_job_expiry"),
+        ]
+
+
+class SecurityNotice(models.Model):
+    """Restricted outbox. Only contact references, no message bodies or credentials."""
+    job = models.OneToOneField(Job, on_delete=models.CASCADE)
+    identity = models.ForeignKey("accounts.EmailIdentity", null=True, on_delete=models.SET_NULL)
+    contact_binding = models.CharField(max_length=64)
+    simulated_at = models.DateTimeField(null=True)
+    suppressed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(simulated_at=None) | Q(suppressed_at=None),
+                                   name="notice_single_outcome"),
         ]

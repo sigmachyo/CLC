@@ -255,3 +255,35 @@ class SessionIntent(models.Model):
             models.CheckConstraint(condition=Q(all_sessions=True, target=None) |
                                    Q(all_sessions=False, target__isnull=False), name="session_intent_scope")
         ]
+
+
+class StaffRecoveryCode(models.Model):
+    staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
+    verifier = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    used_at = models.DateTimeField(null=True)
+    revoked_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(used_at=None) | Q(revoked_at=None),
+                                   name="staff_code_single_outcome"),
+            models.CheckConstraint(condition=Q(expires_at__gt=models.F("created_at")),
+                                   name="staff_code_deadline"),
+        ]
+
+
+class FactorReplacement(models.Model):
+    staff = models.OneToOneField(StaffAccess, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64, unique=True)
+    auth_version = models.PositiveBigIntegerField()
+    access_version = models.PositiveBigIntegerField()
+    ciphertext = models.BinaryField()
+    expires_at = models.DateTimeField(db_index=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(failures__lt=5), name="factor_replacement_limit")
+        ]

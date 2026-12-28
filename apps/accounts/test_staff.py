@@ -47,7 +47,7 @@ class StaffTests(TransactionTestCase):
         self.enroll()
         cookie = self.client.cookies[staff.SESSION]
         self.assertTrue(cookie["secure"] and cookie["httponly"])
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(6):
             self.assertContains(self.client.get("/staff/", secure=True), "content.view")
         self.grant.revoked_at = timezone.now()
         self.grant.save()
@@ -169,3 +169,101 @@ class StaffTests(TransactionTestCase):
         self.assertFalse(StaffChallenge.objects.exists())
         self.assertTrue(SecurityEvent.objects.filter(action="staff.login").exists())
         self.assertEqual(Session.objects.get().session_key, "future")
+
+    def backup(self):
+        secret, now = self.enroll()
+        later = now + timezone.timedelta(seconds=30)
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            response = self.client.post("/staff/codes/", {
+                "code": pyotp.TOTP(secret).at(later), "operation": "generate", "confirm": "on"
+            }, secure=True)
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertFalse(StaffSession.objects.filter(revoked_at=None).exists())
+        codes = response.context["values"]
+        self.assertEqual(len(set(codes)), 10)
+        return codes
+
+    def test_backup_is_limited(self):
+        from .models import StaffRecoveryCode, FactorReplacement
+        from . import staff_recovery
+        codes = self.backup()
+        self.assertFalse(StaffRecoveryCode.objects.filter(verifier__in=codes).exists())
+        result = self.client.post("/staff/recover/", dict(self.data, backup=codes[0]), secure=True)
+        secret = result.context["secret"]
+        self.assertNotContains(result, codes[0])
+        self.assertFalse(StaffFactor.objects.exists())
+        self.assertIsNone(mfa.begin(self.address, PASS, "local"))
+        self.assertEqual(self.client.get("/staff/", secure=True).status_code, 302)
+        self.assertIsNone(staff_recovery.begin(self.address, PASS, codes[0], "local"))
+        now = timezone.now()
+        with patch("apps.accounts.mfa.timezone.now", return_value=now):
+            code = pyotp.TOTP(secret).at(now)
+            self.assertTrue(self.client.post("/staff/replace/", {"code": code}, secure=True).context["done"])
+            self.assertFalse(FactorReplacement.objects.exists())
+            self.assertFalse(StaffRecoveryCode.objects.filter(used_at=None, revoked_at=None).exists())
+            self.assertFalse(StaffSession.objects.filter(revoked_at=None).exists())
+            token, _ = mfa.begin(self.address, PASS, "local")
+            self.assertIsNone(mfa.confirm(token, code))
+        later = now + timezone.timedelta(seconds=30)
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            self.assertTrue(mfa.confirm(token, pyotp.TOTP(secret).at(later)))
+
+    def test_backup_denials(self):
+        from . import staff_recovery
+        from .models import StaffRecoveryCode
+        codes = self.backup()
+        self.assertIsNone(staff_recovery.begin(self.address, "invalid", codes[0], "local"))
+        grant = PermissionGrant.objects.create(staff=self.staff, scope_type="global",
+            capability="access.manage", valid_from=timezone.now())
+        self.assertIsNone(staff_recovery.begin(self.address, PASS, codes[0], "local"))
+        grant.delete()
+        token, secret = staff_recovery.begin(self.address, PASS, codes[0], "local")
+        later = timezone.now() + timezone.timedelta(minutes=6)
+        with patch("apps.accounts.mfa.timezone.now", return_value=later):
+            self.assertFalse(staff_recovery.finish(token, pyotp.TOTP(secret).at(later)))
+        self.assertEqual(StaffRecoveryCode.objects.filter(used_at__isnull=False).count(), 1)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_concurrent_backup(self):
+        from . import staff_recovery
+        from .models import StaffRecoveryCode
+        code = self.backup()[0]
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return staff_recovery.begin(self.address, PASS, code, "local")
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(StaffRecoveryCode.objects.filter(used_at__isnull=False).count(), 1)
+
+    @skipUnless(connection.vendor == "postgresql", "worker")
+    def test_notice_worker_and_contact_change(self):
+        from apps.core.jobs import claim_job, execute_claim
+        from apps.core.notices import enqueue
+        from apps.core.models import SecurityNotice
+        from .models import SecurityEvent
+        from django.db import transaction
+        self.backup()
+        identity = self.owner.emails.get()
+        event = SecurityEvent.objects.get(action="staff.codes.generate")
+        enqueue(event, identity)
+        self.assertEqual(SecurityNotice.objects.count(), 1)
+        later = timezone.now() + timezone.timedelta(minutes=1)
+        claim = claim_job(later)
+        self.assertTrue(execute_claim(claim, later))
+        self.assertFalse(execute_claim(claim, later))
+        self.assertIsNotNone(SecurityNotice.objects.get().simulated_at)
+        with self.assertRaises(RuntimeError), transaction.atomic():
+            enqueue(mfa.audit(self.owner, "staff.codes.revoke"), identity)
+            raise RuntimeError
+        self.assertEqual(SecurityNotice.objects.count(), 1)
+        enqueue(mfa.audit(self.owner, "staff.codes.revoke"), identity)
+        identity.email = "changed@example.invalid"
+        identity.save()
+        self.assertTrue(execute_claim(claim_job(later), later))
+        self.assertEqual(SecurityNotice.objects.filter(suppressed_at__isnull=False).count(), 1)
