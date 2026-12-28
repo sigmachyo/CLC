@@ -62,6 +62,7 @@ class Booking(models.Model):
     terms_version = models.CharField(max_length=32)
 
     class Meta:
+        indexes = [models.Index(fields=["email","-created_at"],name="guest_recovery_email")]
         constraints = [
             models.CheckConstraint(condition=~Q(email="") & ~Q(terms_version=""),name="remote_booking_contact"),
         ]
@@ -139,3 +140,29 @@ class TicketAudit(models.Model):
                 Q(action="enter",actor__isnull=False),name="ticket_action"),
             models.UniqueConstraint(fields=["ticket","generation","action"],name="ticket_audit_once"),
         ]
+
+
+class Recovery(models.Model):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    email = models.EmailField()
+    operation = models.UUIDField(null=True)
+    owner_digest = models.CharField(max_length=64)
+    verifier = models.CharField(max_length=64)
+    failures = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)
+    verified_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(failures__lte=5),name="recovery_attempts"),
+            models.CheckConstraint(condition=Q(verified_at=None) | Q(verifier="",email=""),
+                                   name="recovery_clear_contact"),
+        ]
+
+
+class BookingAccess(models.Model):
+    recovery = models.ForeignKey(Recovery,on_delete=models.CASCADE)
+    booking = models.ForeignKey(Booking,on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["recovery","booking"],name="guest_access_once")]

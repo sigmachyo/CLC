@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Тестовая запись</h1>
+  <p><a href="{% url "guest_find" %}">Найти мои билеты</a></p>
   <h2>{{ booking.admission.occurrence.event.title }}</h2>
   <p>{% include "components/meeting_time.html" with meeting=booking.admission.occurrence %} · Красноярск</p>
   <p>Номер операции {{ booking.pk }}</p>

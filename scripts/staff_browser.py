@@ -391,10 +391,24 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Проверить и отметить вход",exact=True).click()
             page.get_by_text("Вход отмечен",exact=True).wait_for()
             desk_path = page.url.removeprefix(origin)
+            guest = browser.new_page(ignore_https_errors=True, viewport={"width":320,"height":640})
+            guest.set_default_timeout(5000)
+            guest.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+            self.assertEqual(guest.goto(origin + receipt_path).status,404)
+            guest.goto(origin + "/tickets/find/")
+            guest.fill("[name=email]","guest@example.invalid")
+            guest.get_by_text("Получить код для поиска").click()
+            guest.locator("[name=code]").wait_for()
+            guest.fill("[name=code]",mail.outbox[-1].body.split()[-1])
+            guest.get_by_text("Проверить код",exact=True).click()
+            guest.get_by_text("Открыть запись №",exact=False).click()
+            guest.get_by_text("Билет участника 2",exact=True).click()
+            guest.get_by_text("Вход отмечен",exact=False).wait_for()
+            guest.close()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, "/tickets/find/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

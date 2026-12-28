@@ -2,6 +2,7 @@
 {% block title %}Бесплатная запись — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
+  <a href="{% url "guest_find" %}">Найти мои билеты</a>
   <p>Шаг 1 из 3 · Бесплатно</p>
   <h1>{{ policy.occurrence.event.title }}</h1>
   <p>{% include "components/meeting_time.html" with meeting=policy.occurrence %} · Красноярск</p>

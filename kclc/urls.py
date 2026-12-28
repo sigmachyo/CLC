@@ -20,6 +20,8 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("tickets/find/", registration.find, name="guest_find"),
+    path("tickets/find/<uuid:pk>/", registration.find, name="guest_recover"),
     path("tickets/<uuid:pk>/", registration.ticket, name="ticket"),
     path("tickets/<uuid:pk>/<int:version>.png", registration.file, {"kind":"png"}, name="ticket_qr"),
     path("tickets/<uuid:pk>/<int:version>.pdf", registration.file, {"kind":"pdf"}, name="ticket_pdf"),

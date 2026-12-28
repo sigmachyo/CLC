@@ -13,7 +13,8 @@ import qrcode
 
 from apps.accounts.editorial import editor
 from .models import Ticket, TicketAudit, Admission
-from .services import guard, owner, meeting_lock
+from .services import guard, meeting_lock
+from .recovery import owned
 
 
 def digest(token):
@@ -47,8 +48,7 @@ def revoke(person):
 
 def authorized(browser):
     guard()
-    return Ticket.objects.filter(participant__booking__owner_digest=owner(browser),
-        participant__booking__access_until__gt=timezone.now()).select_related(
+    return Ticket.objects.filter(participant__booking__in=owned(browser)).select_related(
         "participant__booking__admission__occurrence__event__default_location",
         "participant__booking__admission__occurrence__location_override")
 

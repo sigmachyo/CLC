@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.events.models import EventOccurrence
-from . import services
+from . import services,recovery
 from .models import Admission, GuestProof, Booking
 
 
@@ -155,8 +155,12 @@ def finish(request,pk):
 @require_http_methods(["GET","POST"])
 def receipt(request,pk):
     client=browser(request)
-    booking=get_object_or_404(Booking.objects.select_related("admission__occurrence__event").prefetch_related("participants__ticket"),
-        pk=pk,owner_digest=services.owner(client),access_until__gt=timezone.now())
+    booking=get_object_or_404(recovery.owned(client).select_related("admission__occurrence__event").prefetch_related("participants__ticket"),
+        pk=pk)
+    renewed=booking.bookingaccess_set.filter(recovery__owner_digest=services.owner(client),
+        recovery__verified_at__isnull=False).order_by("-recovery__expires_at").values_list("recovery__expires_at",flat=True).first()
+    if renewed and (booking.owner_digest!=services.owner(client) or renewed>booking.access_until):
+        booking.access_until=renewed
     errors=[]
     if request.method=="POST":
         try:
@@ -246,3 +250,41 @@ def desk(request,uid):
         status,item=tickets.scan(key,row,request.POST.get("code","").strip())
     return render(request,"registration/desk.html",dict(meeting=row,result=SCAN_RESULTS.get(status),
         success=status=="entered",ticket=item))
+
+
+class Find(forms.Form):
+    email=forms.EmailField(label="Тестовая почта оформителя",max_length=254)
+    operation=forms.UUIDField(label="Номер операции, если сохранился",required=False)
+
+
+@sensitive_post_parameters()
+@gated
+@require_http_methods(["GET","POST"])
+def find(request,pk=None):
+    client=browser(request)
+    post=request.POST if request.method=="POST" else None
+    if not pk:
+        form=Find(post)
+        if form.is_valid():
+            try:
+                challenge=recovery.start(client,**form.cleaned_data)
+                if challenge:
+                    return redirect("guest_recover",pk=challenge)
+                form.add_error(None,"Слишком много попыток. Повторите позже.")
+            except ValidationError as error:
+                form.add_error(None,error)
+        return render(request,"registration/find.html",dict(form=form),status=400 if form.errors else 200)
+    item=get_object_or_404(recovery.Recovery,pk=pk,owner_digest=services.owner(client),
+                           expires_at__gt=timezone.now())
+    if item.verified_at:
+        if post is not None:
+            return redirect("guest_recover",pk=pk)
+        rows=Booking.objects.filter(bookingaccess__recovery=item).select_related(
+            "admission__occurrence__event").order_by("-created_at")
+        return render(request,"registration/find.html",dict(verified=True,rows=rows))
+    form=Code(post)
+    if form.is_valid():
+        if recovery.verify(pk,client,form.cleaned_data["code"]):
+            return redirect("guest_recover",pk=pk)
+        form.add_error(None,"Код не подошёл или истёк.")
+    return render(request,"registration/find.html",dict(form=form,challenge=True),status=400 if form.errors else 200)
