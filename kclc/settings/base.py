@@ -26,6 +26,7 @@ TEMPLATES = [{
     "OPTIONS": {"context_processors": [
         "django.template.context_processors.request",
         "apps.church.directory.public_directory",
+        "apps.registration.context.guest_navigation",
         "django.contrib.auth.context_processors.auth",
     ]},
 }]

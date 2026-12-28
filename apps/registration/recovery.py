@@ -3,6 +3,7 @@ from datetime import timedelta
 import hmac
 import secrets
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import transaction
@@ -57,9 +58,22 @@ def verify(pk,browser,code):
             item.email=item.verifier=""
         item.save()
         return False
-    rows=Booking.objects.filter(email=item.email,created_at__lte=now)
+    # Lock pending purchases before looking up bookings. A concurrent settlement
+    # either inherits this grant or commits its booking before the next query.
+    if settings.ENABLE_FINANCE_SANDBOX:
+        from apps.billing.models import Order, OrderAccess
+        orders=Order.objects.select_for_update().filter(
+            email=item.email,state__in=["pending","review"],created_at__lte=now)
+        if item.operation:
+            orders=orders.filter(pk=item.operation)
+        keys=list(orders.order_by("-created_at","pk").values_list("pk",flat=True)[:50])
+        OrderAccess.objects.bulk_create([OrderAccess(order_id=key,recovery=item) for key in keys])
+    rows=Booking.objects.filter(email=item.email,created_at__lte=timezone.now())
     if item.operation:
-        rows=rows.filter(pk=item.operation)
+        match=Q(pk=item.operation)
+        if settings.ENABLE_FINANCE_SANDBOX:
+            match |= Q(purchase__pk=item.operation)
+        rows=rows.filter(match)
     BookingAccess.objects.bulk_create([BookingAccess(booking_id=key,recovery=item)
         for key in rows.order_by("-created_at","pk").values_list("pk",flat=True)[:50]])
     item.email=item.verifier=""

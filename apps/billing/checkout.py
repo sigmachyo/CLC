@@ -79,6 +79,11 @@ def _fulfill(order,policy):
     booking=Booking.objects.create(operation=order.operation,admission=policy,email=order.email,
         verified_at=order.verified_at,owner_digest=order.owner_digest,access_until=order.access_until,
         terms_version=order.terms_version)
+    from apps.registration.models import BookingAccess
+    grants=order.orderaccess_set.filter(recovery__verified_at__isnull=False,
+        recovery__expires_at__gt=timezone.now())
+    BookingAccess.objects.bulk_create([BookingAccess(booking=booking,recovery_id=key)
+        for key in grants.values_list("recovery_id",flat=True)])
     rows=Registration.objects.bulk_create([Registration(booking=booking,position=i,first_name=person["first_name"],
         last_name=person["last_name"]) for i,person in enumerate(order.participants,1)])
     for line,person in zip(lines,rows):

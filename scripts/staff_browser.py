@@ -472,6 +472,18 @@ class BrowserTests(TransactionTestCase):
             payer.locator("[name=consent]").check()
             payer.get_by_text("Создать тестовый заказ").click()
             payer.get_by_text("Ожидается результат симулятора",exact=False).wait_for()
+            order_url=payer.url
+            payer.context.clear_cookies()
+            self.assertEqual(payer.goto(order_url).status,404)
+            payer.goto(origin+"/tickets/find/")
+            payer.fill("[name=email]","payer@example.invalid")
+            payer.get_by_text("Получить код для поиска").click()
+            payer.locator("[name=code]").wait_for()
+            payer.fill("[name=code]",mail.outbox[-1].body.split()[-1])
+            payer.get_by_text("Проверить код").click()
+            payer.get_by_text("Открыть заказ №",exact=False).click()
+            payer.wait_for_url(order_url)
+            payer.get_by_text("Ожидается результат симулятора",exact=False).wait_for()
             from apps.billing.models import Attempt
             from apps.billing.settlement import check,simulate
             from concurrent.futures import ThreadPoolExecutor

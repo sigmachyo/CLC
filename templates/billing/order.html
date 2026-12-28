@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Тестовый заказ</h1>
+  <a href="{% url "guest_find" %}">Найти мои билеты и заказы</a>
   <p>№ {{ item.pk }}</p>
   <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
   {% if item.state == "confirmed" %}

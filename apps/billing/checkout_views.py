@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404,redirect,render
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
@@ -67,6 +68,10 @@ def select(request,pk):
 @require_GET
 def order(request,pk):
     pricing.guard()
-    item=get_object_or_404(Order.objects.select_related("admission__occurrence__event"),pk=pk,
-        owner_digest=owner(browser(request)),access_until__gt=timezone.now())
+    digest=owner(browser(request))
+    now=timezone.now()
+    renewed=Order.objects.filter(pk=pk,orderaccess__recovery__owner_digest=digest,
+        orderaccess__recovery__verified_at__isnull=False,orderaccess__recovery__expires_at__gt=now)
+    item=get_object_or_404(Order.objects.select_related("admission__occurrence__event"),
+        Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=renewed),pk=pk)
     return render(request,"billing/order.html",dict(item=item,total=pricing.rubles(item.amount)))

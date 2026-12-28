@@ -260,7 +260,7 @@ def desk(request,uid):
 
 class Find(forms.Form):
     email=forms.EmailField(label="Тестовая почта оформителя",max_length=254)
-    operation=forms.UUIDField(label="Номер операции, если сохранился",required=False)
+    operation=forms.UUIDField(label="Номер заказа или операции, если сохранился",required=False)
 
 
 @sensitive_post_parameters()
@@ -287,7 +287,12 @@ def find(request,pk=None):
             return redirect("guest_recover",pk=pk)
         rows=Booking.objects.filter(bookingaccess__recovery=item).select_related(
             "admission__occurrence__event").order_by("-created_at")
-        return render(request,"registration/find.html",dict(verified=True,rows=rows))
+        orders=[]
+        if settings.ENABLE_FINANCE_SANDBOX:
+            from apps.billing.models import Order
+            orders=list(Order.objects.filter(orderaccess__recovery=item,booking=None)
+                .select_related("admission__occurrence__event").order_by("-created_at"))
+        return render(request,"registration/find.html",dict(verified=True,rows=rows,orders=orders))
     form=Code(post)
     if form.is_valid():
         if recovery.verify(pk,client,form.cleaned_data["code"]):

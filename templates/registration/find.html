@@ -4,14 +4,22 @@
 <section class="reading account-panel">
   <h1>Найти мои билеты</h1>
   {% if verified %}
+    {% for order in orders %}
+      <article class="notice-card">
+        <h2>{{ order.admission.occurrence.event.title }}</h2>
+        <p>{% if order.state == "review" %}Платёж проверяется{% elif order.state == "failed" %}Операция завершена{% else %}Ожидается результат оплаты{% endif %}</p>
+        <a href="{% url 'order' order.pk %}">Открыть заказ № {{ order.pk }}</a>
+      </article>
+    {% endfor %}
     {% for row in rows %}
       <article class="notice-card">
         <h2>{{ row.admission.occurrence.event.title }}</h2>
         <p>Оформлено {{ row.created_at|date:"d.m.Y H:i" }}</p>
         <a href="{% url 'guest_receipt' row.pk %}">Открыть запись № {{ row.pk }}</a>
       </article>
-    {% empty %}<p>Подходящих записей нет.</p>{% endfor %}
-    <p>Показано до 50 последних операций. Для более ранней записи укажите её номер.</p>
+    {% endfor %}
+    {% if not orders and not rows %}<p>Подходящих записей нет.</p>{% endif %}
+    <p>Показано до 50 последних записей и до 50 незавершённых заказов. Для более ранней записи укажите её номер.</p>
     <a href="{% url 'guest_find' %}">Начать новый поиск</a>
   {% else %}
     {% if challenge %}

@@ -101,7 +101,9 @@ class Order(models.Model):
                 Q(state__in=["pending","review"],booking=None) | Q(state="failed",booking=None,reserved=False),
                 name="order_fulfillment"),
         ]
-        indexes=[models.Index(fields=["state","review_at"],name="order_recheck")]
+        indexes=[models.Index(fields=["state","review_at"],name="order_recheck"),
+            models.Index(fields=["email","-created_at","id"],condition=Q(state__in=["pending","review"]),
+                         name="open_order_recovery")]
 
 
 class OrderLine(models.Model):
@@ -222,3 +224,13 @@ class SandboxStatement(models.Model):
 
     class Meta:
         constraints=[models.CheckConstraint(condition=Q(amount__gt=0),name="positive_statement")]
+
+
+class OrderAccess(models.Model):
+    recovery = models.ForeignKey("registration.Recovery", on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["recovery", "order"], name="guest_order_access_once")
+        ]

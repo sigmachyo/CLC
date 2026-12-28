@@ -34,6 +34,7 @@ urlpatterns = [
     path("staff/desk/<uuid:uid>/lookup/", desk_views.lookup, name="desk_lookup"),
     path("staff/desk/<uuid:uid>/print/<uuid:pk>/", desk_views.output, name="desk_print"),
     path("staff/desk/<uuid:uid>/print/<uuid:pk>/<uuid:ticket>.pdf", desk_views.output, name="desk_pdf"),
+    path("tickets/", registration.find, name="guest_tickets"),
     path("tickets/find/", registration.find, name="guest_find"),
     path("tickets/find/<uuid:pk>/", registration.find, name="guest_recover"),
     path("tickets/<uuid:pk>/", registration.ticket, name="ticket"),
