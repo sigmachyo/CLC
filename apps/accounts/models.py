@@ -1,4 +1,4 @@
-"""Account, verification and scoped authorization persistence. No public sign-in routes yet."""
+"""Account, verification and scoped authorization persistence. Authentication routes are local-sandbox only."""
 import uuid
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models

@@ -14,6 +14,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.SandboxSessionBoundary",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "kclc.urls"
@@ -32,8 +33,12 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
-# Auth endpoints remain absent. Sandbox services are disabled unless explicitly enabled.
+# Sandbox routes return 404 unless explicitly enabled in development.
 ENABLE_LOCAL_AUTH_SANDBOX = False
+AUTHENTICATION_BACKENDS = ["apps.accounts.backends.SandboxEmailBackend"]
+SESSION_COOKIE_AGE = 86400
+SESSION_SAVE_EVERY_REQUEST = False
+LOGIN_URL = "/accounts/login/"
 VERIFICATION_HMAC_KEY = ""
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

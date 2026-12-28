@@ -1,4 +1,4 @@
-"""Sandbox email signup proof (no HTTP endpoints, no real provider).
+"""Sandbox email signup proof (no real provider).
 All callers must carry an unguessable server-side flow ID; never accept it
 directly from an untrusted request body. Delivery is intentionally locmem only.
 """
@@ -106,7 +106,7 @@ def complete_signup(challenge_id, *, flow_id, password):
     validate_password(password)
     flow = _flow_digest(flow_id)
     # Check verified proof before computing an expensive hash; authoritative
-    # challenge validity is then rechecked under lock. No public caller exists.
+    # challenge validity is then rechecked under lock.
     if not VerificationChallenge.objects.filter(pk=challenge_id,flow_digest=flow,
             verified_at__isnull=False,revoked_at__isnull=True,consumed_at__isnull=True,
             expires_at__gt=timezone.now()).exists():
@@ -136,8 +136,19 @@ def complete_signup(challenge_id, *, flow_id, password):
         # A concurrent verified owner won the uniqueness race. Do not merge accounts.
         return None
 
+@transaction.atomic
+def take_login_budget(email):
+    """Count attempts in PostgreSQL before an expensive password hash."""
+    _require_sandbox()
+    now = timezone.now()
+    try: normalized = normalize_email(email)
+    except ValidationError: normalized = "invalid"
+    if not _take_bucket(_digest("login-rate","global"),now,30,timedelta(minutes=1)):
+        return False
+    return _take_bucket(_digest("login-rate","target",normalized),now,5,timedelta(minutes=15))
+
 def password_account(email, password):
-    """Sandbox only; real entrypoint still needs distributed login rate limits/session policy."""
+    """Explicit local sandbox only. Real provider/production remain disabled."""
     _require_sandbox()
     try:
         email = normalize_email(email)

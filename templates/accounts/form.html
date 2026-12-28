@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>{{ title }}</h1>
+  <p class="notice">Тестовый режим. Используйте только вымышленные данные. Письма не отправляются в интернет.</p>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="button">{{ action }}</button>
+  </form>
+  {% if register %}<p>Нет аккаунта? <a href="{% url 'account_signup' %}">Создать аккаунт</a></p>{% endif %}
+  {% if resend %}<p><a href="{% url 'account_signup' %}">Получить новый код</a></p>{% endif %}
+</section>
+{% endblock %}

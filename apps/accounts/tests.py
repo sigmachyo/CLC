@@ -167,3 +167,102 @@ class PasswordHashConfigurationTests(TestCase):
         self.assertTrue(encoded.startswith("argon2$argon2id$"))
         self.assertTrue(check_password("Synthetic long passphrase for test only 123!",encoded))
         self.assertFalse(check_password("different",encoded))
+
+@override_settings(**SANDBOX)
+class SandboxBrowserFlowTests(TestCase):
+    def start(self,email="browser@example.invalid"):
+        with self.captureOnCommitCallbacks(execute=True):
+            response=self.client.post("/accounts/signup/",{"email":email})
+        self.assertRedirects(response,"/accounts/verify/",fetch_redirect_response=False)
+        return re.search(r"\b[0-9]{6}\b",mail.outbox[-1].body).group()
+
+    def register(self):
+        code=self.start()
+        self.assertRedirects(self.client.post("/accounts/verify/",{"code":code}),
+            "/accounts/set-password/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.post("/accounts/set-password/",{"password":PASS,"repeat":PASS}),
+            "/profile/",fetch_redirect_response=False)
+        return Account.objects.get()
+
+    def test_account_full_browser_flow(self):
+        account=self.register()
+        response=self.client.get("/profile/")
+        self.assertContains(response,"browser@example.invalid")
+        self.assertEqual(response.headers["Cache-Control"],"no-store")
+        self.assertRedirects(self.client.post("/profile/",{"first_name":"Тест","last_name":"","phone":"+79990000000"}),
+            "/profile/",fetch_redirect_response=False)
+        account.refresh_from_db()
+        self.assertEqual(account.first_name,"Тест")
+        self.assertEqual(account.phone,"+79990000000")
+        self.assertNotContains(self.client.get("/"),"browser@example.invalid")
+        self.assertRedirects(self.client.post("/profile/",{"first_name":"","last_name":"","phone":""}),
+            "/profile/",fetch_redirect_response=False)
+        account.refresh_from_db()
+        self.assertEqual(account.phone,"")
+        self.assertEqual(account.first_name,"")
+        self.assertEqual(self.client.get("/accounts/logout/").status_code,405)
+        self.assertRedirects(self.client.post("/accounts/logout/"),"/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+        self.assertContains(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":"wrong"}),
+            "Не удалось войти")
+        self.assertRedirects(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":PASS}),
+            "/profile/",fetch_redirect_response=False)
+        account.auth_version+=1
+        account.save(update_fields=["auth_version"])
+        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+
+    def test_proof_cannot_be_bypassed_or_reused_in_other_session(self):
+        from django.test import Client
+        code=self.start()
+        outsider=Client()
+        self.assertRedirects(outsider.post("/accounts/verify/",{"code":code}),
+            "/accounts/signup/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.post("/accounts/set-password/",{"password":PASS,"repeat":PASS}),
+            "/accounts/signup/",fetch_redirect_response=False)
+        self.assertEqual(Account.objects.count(),0)
+        self.client.post("/accounts/verify/",{"code":code})
+        self.assertContains(self.client.post("/accounts/set-password/",{"password":PASS,"repeat":"different-long-password"}),
+            "Пароли не совпадают.")
+        self.assertEqual(Account.objects.count(),0)
+
+    def test_deletion_requires_reauthentication_and_clears_account(self):
+        account=self.register()
+        self.assertContains(self.client.post("/profile/delete/",{"password":"wrong","confirm":"on"}),
+            "Не удалось подтвердить действие.")
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
+        self.assertRedirects(self.client.post("/profile/delete/",{"password":PASS,"confirm":"on"}),"/",
+            fetch_redirect_response=False)
+        self.assertFalse(Account.objects.filter(pk=account.pk).exists())
+        self.assertFalse(EmailIdentity.objects.filter(account_id=account.pk).exists())
+        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+
+    def test_staff_deletion_blocked(self):
+        account=self.register()
+        StaffAccess.objects.create(account=account)
+        self.assertContains(self.client.post("/profile/delete/",{"password":PASS,"confirm":"on"}),
+            "Удаление сейчас недоступно.")
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
+
+    def test_login_budget(self):
+        self.register()
+        self.client.post("/accounts/logout/")
+        for _ in range(5):
+            self.assertContains(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":"wrong"}),
+                "Не удалось войти")
+        self.assertContains(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":PASS}),
+            "Не удалось войти")
+
+    def test_csrf(self):
+        from django.test import Client
+        c=Client(enforce_csrf_checks=True)
+        self.assertEqual(c.get("/accounts/signup/").status_code,200)
+        self.assertEqual(c.post("/accounts/signup/",{"email":"browser@example.invalid"}).status_code,403)
+        token=c.cookies["kclc_csrf"].value
+        with self.captureOnCommitCallbacks(execute=True):
+            response=c.post("/accounts/signup/",{"email":"browser@example.invalid","csrfmiddlewaretoken":token})
+        self.assertEqual(response.status_code,302)
+
+    @override_settings(ENABLE_LOCAL_AUTH_SANDBOX=False)
+    def test_public_production_gate(self):
+        for path in ("/accounts/signup/","/accounts/login/","/accounts/verify/","/accounts/set-password/","/profile/","/profile/delete/"):
+            self.assertEqual(self.client.get(path).status_code,404)

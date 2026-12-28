@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Мой аккаунт — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+<h1>Мой аккаунт</h1>
+<p class="notice">Локальный тестовый аккаунт. Не вводите реальные персональные данные.</p>
+{% if email %}<p>Подтверждённая почта: {{ email }}</p>{% endif %}
+<p>Все указанные ниже поля необязательны. Они не видны другим посетителям.</p>
+<form method="post" class="account-form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Сохранить</button></form>
+<div class="account-actions">
+<form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="button" type="submit">Выйти</button></form>
+<a href="{% url 'account_delete' %}">Удалить аккаунт</a>
+</div>
+</section>
+{% endblock %}

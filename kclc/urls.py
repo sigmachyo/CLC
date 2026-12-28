@@ -2,6 +2,7 @@ from django.urls import path
 from apps.core.views import health
 from apps.content import views as content
 from apps.events import views as events
+from apps.accounts import views as accounts
 urlpatterns = [
     path("",content.home,name="home"),
     path("about/",content.simple_page,{"code":"about"},name="about"),
@@ -13,5 +14,12 @@ urlpatterns = [
     path("calendar/",content.legacy_events),
     path("library/events/",content.legacy_events),
     path("healthz/",health),
+    path("accounts/signup/",accounts.signup,name="account_signup"),
+    path("accounts/verify/",accounts.verify,name="account_verify"),
+    path("accounts/set-password/",accounts.set_password,name="account_set_password"),
+    path("accounts/login/",accounts.signin,name="account_login"),
+    path("accounts/logout/",accounts.signout,name="account_logout"),
+    path("profile/",accounts.profile,name="account_profile"),
+    path("profile/delete/",accounts.delete_profile,name="account_delete"),
 ]
-# Excluded/deferred features, unverified login and staff routes are not registered.
+# Account routes fail closed unless local sandbox explicitly enabled. Staff is not mounted.
