@@ -1,0 +1,9 @@
+<article class="meeting">
+  <div class="date"><span>{{ meeting.effective_start_at|date:"j" }}</span><small>{{ meeting.effective_start_at|date:"E" }}</small></div>
+  <div class="meeting-body"><h3><a href="{% url 'event_detail' meeting.event.slug %}?occurrence={{ meeting.public_id }}">{{ meeting.event.title }}</a></h3>
+    {% if meeting.schedule_state != 'scheduled' %}<p class="notice">{{ meeting.get_schedule_state_display }}</p>{% endif %}
+    <p>{{ meeting.effective_start_at|date:"H:i" }} · {% if meeting.public_location %}{{ meeting.public_location.name }}{% else %}Место уточняется{% endif %}</p>
+    {% if meeting.event.summary %}<p>{{ meeting.event.summary }}</p>{% endif %}
+  </div>
+  <a class="arrow" href="{% url 'event_detail' meeting.event.slug %}?occurrence={{ meeting.public_id }}" aria-label="Подробнее: {{ meeting.event.title }}">→</a>
+</article>

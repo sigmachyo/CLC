@@ -1,0 +1,49 @@
+from django.db import models
+from django.db.models import Q, F
+class Page(models.Model):
+    class Code(models.TextChoices):
+        ABOUT = "about", "О церкви"
+        VISIT = "visit", "Впервые у нас?"
+        ALPHA = "alpha", "Альфа-курс"
+    code = models.CharField(max_length=10, choices=Code.choices, unique=True)
+    published_revision = models.ForeignKey("PageRevision", null=True, blank=True, related_name="+", on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(code__in=["about","visit","alpha"]),name="content_page_code")]
+class PageRevision(models.Model):
+    page = models.ForeignKey(Page, on_delete=models.PROTECT, related_name="revisions")
+    version_number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    body = models.TextField(blank=True, max_length=30000)
+    published_at = models.DateTimeField(null=True,blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["page","version_number"],name="content_page_version")]
+class Announcement(models.Model):
+    class Kind(models.TextChoices):
+        INFORMATION = "information", "Информация"
+        EVENT = "event", "Мероприятие"
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Черновик"
+        PUBLISHED = "published", "Опубликовано"
+        HIDDEN = "hidden", "Скрыто"
+        ARCHIVED = "archived", "Архив"
+    slug = models.SlugField(max_length=160,unique=True)
+    kind = models.CharField(max_length=12,choices=Kind.choices)
+    status = models.CharField(max_length=12,choices=Status.choices,default=Status.DRAFT)
+    title = models.CharField(max_length=200,blank=True)
+    summary = models.TextField(blank=True,max_length=3000)
+    event = models.ForeignKey("events.Event", null=True,blank=True,on_delete=models.PROTECT)
+    show_from = models.DateTimeField()
+    show_until = models.DateTimeField()
+    featured = models.BooleanField(default=False)
+    position = models.PositiveIntegerField(default=0)
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(show_until__gt=F("show_from")),name="content_announcement_period"),
+            models.CheckConstraint(condition=(Q(kind="information",event__isnull=True)&~Q(title=""))|Q(kind="event",event__isnull=False),name="content_announcement_target"),
+            models.CheckConstraint(condition=Q(status__in=["draft","published","hidden","archived"]),name="content_announcement_status"),
+        ]
+        indexes = [models.Index(fields=["status","show_from","show_until"],name="content_announcement_window")]
+    @property
+    def display_title(self):
+        return self.title or (self.event.title if self.event_id else "")

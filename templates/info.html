@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — kclc{% endblock %}
+{% block content %}
+<article class="reading"><h1>{{ title }}</h1>
+{% if revision %}{{ revision.body|linebreaks }}{% else %}<p>Информация уточняется. Проверенные сведения будут опубликованы после согласования.</p>{% endif %}
+{% if service %}<h2>Ближайшее богослужение</h2>{% include 'components/meeting.html' with meeting=service %}{% endif %}
+{% if title == 'Впервые у нас?' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}<p><strong>{{ point.label }}:</strong> {{ point.value }}</p>{% empty %}<p>Официальные контакты уточняются.</p>{% endfor %}</section>{% endif %}
+</article>
+{% endblock %}

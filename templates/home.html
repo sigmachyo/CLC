@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  {% if hero_announcement %}
+  <div class="hero-copy"><h1>{{ hero_announcement.display_title }}</h1><p>{{ hero_announcement.summary }}</p><a class="button gold" href="{% url 'announcement_detail' hero_announcement.slug %}">Подробнее</a></div>
+  {% elif hero_event %}
+  <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?occurrence={{ hero_event.public_id }}">О мероприятии</a></div>
+  {% else %}
+  <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>Добро пожаловать<br>в kclc</h1><p>Приглашаем вас познакомиться с нашей церковью.</p><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a></div>
+  {% endif %}
+</section>
+<section class="section" aria-labelledby="worship-title">
+  <div class="section-heading"><h2 id="worship-title">Ближайшее богослужение</h2></div>
+  {% if service %}{% include 'components/meeting.html' with meeting=service %}{% else %}<div class="empty"><p>Расписание богослужений пока уточняется.</p><a href="{% url 'visit' %}">Узнать больше о церкви</a></div>{% endif %}
+</section>
+{% if announcements %}
+<section class="section" id="announcements" aria-labelledby="announcements-title">
+  <div class="section-heading"><h2 id="announcements-title">Актуальные объявления</h2></div>
+  <div class="cards">{% for a in announcements %}{% include 'components/announcement.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+<section class="section" aria-labelledby="events-title">
+  <div class="section-heading"><h2 id="events-title">Ближайшие мероприятия</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
+  {% for meeting in events %}{% include 'components/meeting.html' %}{% empty %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endfor %}
+</section>
+<section class="welcome section"><div><h2>Впервые у нас?</h2><p>Узнайте, как проходит знакомство с церковью и как нас найти.</p></div><a class="button" href="{% url 'visit' %}">Познакомиться</a></section>
+{% comment %}Жизнь церкви появится после реализации M13/M15; не создаём мёртвые ссылки.{% endcomment %}
+{% endblock %}

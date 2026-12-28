@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ item.display_title }} — kclc{% endblock %}
+{% block content %}<article class="reading"><a href="{% url 'home' %}#announcements">← Объявления</a><h1>{{ item.display_title }}</h1>{{ item.summary|linebreaks }}</article>{% endblock %}

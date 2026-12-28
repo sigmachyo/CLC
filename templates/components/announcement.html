@@ -1,0 +1,5 @@
+<article class="notice-card">
+  <h3>{% if a.event_id %}<a href="{% url 'event_detail' a.event.slug %}">{{ a.display_title }}</a>{% else %}<a href="{% url 'announcement_detail' a.slug %}">{{ a.display_title }}</a>{% endif %}</h3>
+  {% if a.summary %}<p>{{ a.summary }}</p>{% endif %}
+  {% if a.event_id %}<a href="{% url 'event_detail' a.event.slug %}">Подробнее →</a>{% else %}<a href="{% url 'announcement_detail' a.slug %}">Подробнее →</a>{% endif %}
+</article>
