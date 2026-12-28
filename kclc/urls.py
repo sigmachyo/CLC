@@ -1,9 +1,14 @@
+from apps.accounts import staff
 from django.urls import path
 from apps.core.views import health
 from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/", staff.home, name="staff_home"),
+    path("staff/login/", staff.signin, name="staff_login"),
+    path("staff/verify/", staff.verify, name="staff_verify"),
+    path("staff/logout/", staff.signout, name="staff_logout"),
     path("",content.home,name="home"),
     path("about/",content.simple_page,{"code":"about"},name="about"),
     path("visit/",content.simple_page,{"code":"visit"},name="visit"),

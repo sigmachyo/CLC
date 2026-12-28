@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение входа — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Подтверждение входа</h1>
+  {% if secret %}
+    <p>Добавьте тестовую запись в приложение для одноразовых кодов. Введите ключ вручную и выберите режим по времени. Ключ показывается один раз. Никому его не передавайте.</p>
+    <p><code>{{ secret|slice:":16" }}<wbr>{{ secret|slice:"16:" }}</code></p>
+  {% endif %}
+  <p>Введите шесть цифр в течение пяти минут после входа.</p>
+  <form class="account-form" method="post" action="{% url 'staff_verify' %}">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="button">Подтвердить</button>
+  </form>
+  <a href="{% url 'staff_login' %}">Начать заново</a>
+</section>
+{% endblock %}

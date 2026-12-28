@@ -90,7 +90,7 @@ class StaffPolicyTests(TestCase):
         self.staff_account=Account.objects.create(is_active=True)
         EmailIdentity.objects.create(account=self.staff_account,email="staff@example.invalid",verified_at=self.now)
         self.staff=StaffAccess.objects.create(account=self.staff_account,status="active")
-        self.session=StaffSession.objects.create(staff=self.staff,auth_version=0,access_version=0,
+        self.session=StaffSession.objects.create(method="totp",staff=self.staff,auth_version=0,access_version=0,
             issued_at=self.now, mfa_verified_at=self.now,last_activity_at=self.now,expires_at=self.now+timedelta(hours=8))
         self.one=create_one_off(slug="one",title="One",starts_at=self.now+timedelta(hours=1),ends_at=self.now+timedelta(hours=2))
         self.two=create_one_off(slug="two",title="Two",starts_at=self.now+timedelta(hours=1),ends_at=self.now+timedelta(hours=2))

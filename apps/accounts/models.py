@@ -124,7 +124,8 @@ class PermissionGrant(models.Model):
         ]
 
 class StaffSession(models.Model):
-    """Server-side metadata. Only future verified MFA flow may create real sessions."""
+    method = models.CharField(max_length=16, default="unverified")
+    """Server-side metadata. Only a verified MFA flow may create sessions."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE, related_name="staff_sessions")
     auth_version = models.PositiveBigIntegerField()
@@ -161,3 +162,25 @@ class SecurityEvent(models.Model):
     occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
     subject = models.UUIDField()
     action = models.CharField(max_length=48)
+
+
+class StaffFactor(models.Model):
+    staff = models.OneToOneField(StaffAccess, on_delete=models.CASCADE)
+    ciphertext = models.BinaryField()
+    last_step = models.PositiveBigIntegerField()
+    confirmed_at = models.DateTimeField()
+
+
+class StaffChallenge(models.Model):
+    digest = models.CharField(max_length=64, primary_key=True)
+    staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
+    auth_version = models.PositiveBigIntegerField()
+    access_version = models.PositiveBigIntegerField()
+    enrollment = models.BinaryField(blank=True)
+    expires_at = models.DateTimeField(db_index=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(failures__lt=5), name="staff_challenge_failures")
+        ]

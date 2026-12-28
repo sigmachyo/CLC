@@ -11,3 +11,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 ENABLE_LOCAL_AUTH_SANDBOX = os.getenv("KCLC_AUTH_SANDBOX") == "1"
 VERIFICATION_HMAC_KEY = os.getenv("VERIFICATION_HMAC_KEY") or secrets.token_urlsafe(48)
+
+# Ephemeral, separate encryption key for isolated MFA tests only.
+from cryptography.fernet import Fernet
+STAFF_FACTOR_KEY = Fernet.generate_key()

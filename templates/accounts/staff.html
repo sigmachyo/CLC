@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Доступы сотрудника — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Мои разрешения</h1>
+  {% if limited %}<p>Показаны первые 100 разрешений.</p>{% endif %}
+  <ul>{% for grant in grants %}
+    <li>{{ grant.capability }} · {% if grant.occurrence_id %}проведение №{{ grant.occurrence_id }}{% elif grant.event_id %}событие №{{ grant.event_id }}{% else %}весь сайт{% endif %}
+      {% if grant.valid_until %} до {{ grant.valid_until|date:"d.m.Y H:i T" }}{% endif %}</li>
+  {% endfor %}</ul>
+  <form method="post" action="{% url 'staff_logout' %}">{% csrf_token %}
+    <button class="button">Выйти из раздела сотрудников</button>
+  </form>
+</section>
+{% endblock %}
