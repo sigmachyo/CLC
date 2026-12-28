@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Условия цены — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'pricing' policy.occurrence.public_id %}">К тарифам</a>
+  <h1>{% if kind == "rate" %}Тариф{% else %}Промокод{% endif %}</h1>
+  <p>Только тестовые цены. Время Красноярска. Пустой лимит означает отсутствие квоты.</p>
+  {% if kind == "promo" %}<p>Выберите фиксированную или процентную скидку. Она не суммируется с ранней ценой.</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_div }}
+    <button class="button">Сохранить условия цены</button>
+  </form>
+</section>
+{% endblock %}

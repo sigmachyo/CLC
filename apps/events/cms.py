@@ -168,7 +168,7 @@ def edit(request, slug=None):
         meetings = sorted([*dated, *computed], key=order) + list(meetings.filter(schedule_state="postponed"))
     from django.conf import settings
     admission_access = False
-    if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode=="free":
+    if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode in ("free","paid"):
         _,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
         admission_access = "registration.manage" in rights or "registration.view" in rights
     history = event.versions.exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []

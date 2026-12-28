@@ -53,9 +53,9 @@ class Conditions(forms.ModelForm):
 @gated
 @require_http_methods(["GET","POST"])
 def manage(request,uid):
-    row=get_object_or_404(EventOccurrence.objects.select_related("event"),public_id=uid,event__registration_mode="free")
+    row=get_object_or_404(EventOccurrence.objects.select_related("event"),public_id=uid,event__registration_mode__in=["free","paid"] if settings.ENABLE_FINANCE_SANDBOX else ["free"])
     key=session_id(request)
-    _,grants=editor(key,["registration.view","registration.manage"],event_id=row.event_id)
+    _,grants=editor(key,["registration.view","registration.manage","pricing.manage"],event_id=row.event_id)
     policy=Admission.objects.filter(occurrence=row).first()
     form=Conditions(request.POST if request.method=="POST" else None,instance=policy,
         initial={"version":policy.generation} if policy else dict(version=0,opens_at=timezone.now(),
@@ -69,6 +69,7 @@ def manage(request,uid):
         except ValidationError as error:
             form.add_error(None,error)
     return render(request,"registration/manage.html",dict(meeting=row,form=form,edit="registration.manage" in grants,
+        pricing="pricing.manage" in grants and policy and row.event.registration_mode=="paid",
         count=services.active_count(policy) if policy else 0),status=400 if request.method=="POST" else 200)
 
 

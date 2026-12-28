@@ -56,8 +56,11 @@ def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_
     guard()
     session,_ = editor(key,["registration.manage"],write=True,event_id=occurrence.event_id)
     row = meeting_lock(occurrence)
-    if row.event.status!="published" or row.schedule_state!="scheduled" or row.event.registration_mode!="free":
-        raise ValidationError("Выберите опубликованную встречу с бесплатной регистрацией.")
+    paid=row.event.registration_mode=="paid" and settings.ENABLE_FINANCE_SANDBOX
+    if row.event.status!="published" or row.schedule_state!="scheduled" or (row.event.registration_mode!="free" and not paid):
+        raise ValidationError("Выберите опубликованную встречу с регистрацией.")
+    if paid and (not named or not ticketed or on_site):
+        raise ValidationError("В платном тесте нужна именная запись с билетами, без расчёта на стойке.")
     policy = Admission.objects.select_for_update().filter(occurrence=row).first()
     if (policy.generation if policy else 0)!=version:
         raise ValidationError("Условия изменились. Обновите страницу.")

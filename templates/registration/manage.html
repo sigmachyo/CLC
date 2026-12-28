@@ -2,7 +2,8 @@
 {% block title %}Регистрация — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
-  <h1>Условия бесплатной записи</h1>
+  <h1>{% if meeting.event.registration_mode == "free" %}Условия бесплатной записи{% else %}Условия платной записи{% endif %}</h1>
+  {% if pricing %}<a href="{% url "pricing" meeting.public_id %}">Тарифы и промокоды</a>{% endif %}
   <h2>{{ meeting.event.title }}</h2>
   <p>{% include "components/meeting_time.html" with meeting=meeting %} · Красноярск</p>
   <p>Действующих регистраций — {{ count }}</p>

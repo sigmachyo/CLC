@@ -1,3 +1,4 @@
+from apps.billing import views as billing
 from apps.registration import desk_views
 from apps.registration import views as registration
 from apps.library import live_views
@@ -21,6 +22,8 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/pricing/<uuid:uid>/", billing.manage, name="pricing"),
+    path("staff/pricing/<uuid:uid>/<slug:kind>/<int:pk>/", billing.manage, name="pricing_edit"),
     path("staff/desk/<uuid:uid>/new/", desk_views.register, name="desk_register"),
     path("staff/desk/<uuid:uid>/lookup/", desk_views.lookup, name="desk_lookup"),
     path("staff/desk/<uuid:uid>/print/<uuid:pk>/", desk_views.output, name="desk_print"),

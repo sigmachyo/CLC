@@ -60,7 +60,7 @@ def local_https():
             thread.join()
 
 
-@override_settings(**SANDBOX, ENABLE_REGISTRATION_SANDBOX=True)
+@override_settings(**SANDBOX, ENABLE_REGISTRATION_SANDBOX=True, ENABLE_FINANCE_SANDBOX=True)
 class BrowserTests(TransactionTestCase):
     def test_staff(self):
         password = secrets.token_urlsafe(32)
@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -426,10 +426,36 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Оформить билеты",exact=True).click()
             page.get_by_text("Билеты оформлены").wait_for()
             print_path=page.url.removeprefix(origin)
+            page.goto(origin+"/staff/events/new/")
+            page.fill("[name=title]","Тест тарифов")
+            page.fill("[name=description]","Только локальная проверка")
+            page.fill("[name=online_description]","Тест")
+            page.fill("[name=starts_at]", first.strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=ends_at]", (first + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
+            page.select_option("[name=registration_mode]","paid")
+            page.get_by_text("Сохранить черновик",exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Утвердить публикацию").click()
+            page.get_by_text("Настроить регистрацию").click()
+            page.locator("[name=enabled]").check()
+            page.locator("[name=ticketed]").check()
+            page.fill("[name=checkin_start]",(first-datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=checkin_end]",(first+datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Сохранить условия").click()
+            page.get_by_text("Тарифы и промокоды",exact=True).click()
+            pricing_path=page.url.removeprefix(origin)
+            page.get_by_text("Добавить тариф",exact=True).click()
+            page.fill("[name=title]","Основной")
+            page.fill("[name=amount]","100.05")
+            page.locator("[name=enabled]").check()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Сохранить условия цены").click()
+            page.get_by_text("Основной",exact=True).wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, "/tickets/find/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, pricing_path, pricing_path+"rate/0/", pricing_path+"promo/0/", "/tickets/find/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

@@ -85,14 +85,14 @@ CAPABILITIES = (
     "event.view","event.manage","event.publish","event.cancel",
     "registration.view","registration.manage","registration.export",
     "checkin.scan","checkin.lookup","checkin.correct","desk.register",
-    "finance.view","finance.reconcile","finance.export",
+    "pricing.manage","finance.view","finance.reconcile","finance.export",
     "media.library","media.manage","media.publish",
     "groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage",
     "live.view","live.configure","live.override",
     "system.status","system.configure","audit.view","access.manage",
 )
 DESK_CAPABILITIES = ("checkin.scan","checkin.lookup","checkin.correct","desk.register")
-EVENT_CAPABILITIES = tuple(c for c in CAPABILITIES if c.startswith(("event.","registration.","finance.")))
+EVENT_CAPABILITIES = tuple(c for c in CAPABILITIES if c.startswith(("event.","registration.","finance.","pricing.")))
 
 class PermissionGrant(models.Model):
     delegable = models.BooleanField(default=False)

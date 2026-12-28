@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Тарифы — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Тарифы и промокоды</h1>
+  <h2>{{ policy.occurrence.event.title }}</h2>
+  <p>{% include "components/meeting_time.html" with meeting=policy.occurrence %}</p>
+  <a href="{% url 'pricing_edit' policy.occurrence.public_id 'rate' 0 %}">Добавить тариф</a>
+  {% for rate in rates %}
+    <p><a href="{% url 'pricing_edit' policy.occurrence.public_id 'rate' rate.pk %}">{{ rate.title }}</a> · {{ rate.label }}{% if not rate.enabled %} · Выключен{% endif %}</p>
+  {% endfor %}
+  <h2>Промокоды</h2>
+  <a href="{% url 'pricing_edit' policy.occurrence.public_id 'promo' 0 %}">Добавить промокод</a>
+  {% for promo in promos %}
+    <p><a href="{% url 'pricing_edit' policy.occurrence.public_id 'promo' promo.pk %}">{{ promo.code }}</a>{% if not promo.enabled %} · Выключен{% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}
