@@ -42,7 +42,7 @@ def dashboard(request):
     if request.GET.get("review")=="1":
         rows = rows.exclude(pk__in=visible().values("pk"))
     return render(request,"cms/library.html",dict(page=Paginator(rows,20).get_page(request.GET.get("page")),
-        edit="media.manage" in grants,new=uuid4(),review=request.GET.get("review")=="1"))
+        publish="media.publish" in grants, edit="media.manage" in grants,new=uuid4(),review=request.GET.get("review")=="1"))
 
 
 class Decision(forms.Form):
@@ -81,3 +81,43 @@ def edit(request,pk):
     return render(request,"cms/material.html",dict(form=form,attachment=attachment,item=item,sources=sources,
         edit="media.manage" in grants,publish="media.publish" in grants,errors=errors),
         status=400 if post is not None else 200)
+
+
+@protected
+@require_http_methods(["GET","POST"])
+def channels(request, pk=None):
+    from . import ingest
+    key = session_id(request)
+    editor(key,["media.publish"])
+    post = request.POST if request.method=="POST" else None
+    if pk is None:
+        form = ingest.Configuration(post)
+        if form.is_valid():
+            try:
+                item = ingest.configure(key,post)
+                return redirect("cms_channel",pk=item.pk)
+            except ValidationError as error:
+                form.add_error(None,error)
+        rows = ingest.Channel.objects.order_by("provider","identifier")
+        return render(request,"cms/channels.html",dict(form=form,page=Paginator(rows,20).get_page(request.GET.get("page"))),
+                      status=400 if post is not None else 200)
+    if pk>2**63-1:
+        raise Http404
+    item = get_object_or_404(ingest.Channel,pk=pk)
+    action = post.get("action") if post is not None else None
+    form = ingest.Batch(post if action=="preview" else None)
+    context = dict(item=item,form=form,last=item.channelaudit_set.order_by("-version").first())
+    try:
+        if form.is_valid():
+            report,token = ingest.preview(key,item,form.cleaned_data["payload"])
+            context.update(report=report,token=token)
+        elif post is not None and action!="preview":
+            decision = Decision(post)
+            if not decision.is_valid():
+                raise ValidationError("Проверьте версию канала.")
+            ingest.commit(key,pk,decision.cleaned_data["generation"],action,decision.cleaned_data["confirm"],
+                          post.get("token",""))
+            return redirect("cms_channel",pk=pk)
+    except ValidationError as error:
+        context["errors"] = error.messages
+    return render(request,"cms/channel.html",context,status=400 if form.errors or context.get("errors") else 200)

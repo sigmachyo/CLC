@@ -24,6 +24,8 @@ urlpatterns = [
     path("worship/", library.listing, {"kind":"worship"}),
     path("library/item/<uuid:pk>/", library.detail, name="material"),
     path("staff/library/", library.dashboard, name="cms_library"),
+    path("staff/library/channels/", library.channels, name="cms_channels"),
+    path("staff/library/channels/<int:pk>/", library.channels, name="cms_channel"),
     path("staff/library/<uuid:pk>/", library.edit, name="cms_material"),
     path("verse/", verse_views.daily, name="verse"),
     path("verse/<str:day>/", verse_views.daily, name="verse_day"),

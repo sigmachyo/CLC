@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Проверка канала — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_channels' %}">Каналы</a>
+  <h1>{{ item.get_provider_display }} · {{ item.identifier }}</h1>
+  <p>{{ item.owner }} · {{ item.get_kind_display }} · Разрешение до {{ item.expires_at }}</p>
+  <p>{% if item.enabled %}Правило подтверждено{% else %}Канал выключен{% endif %} · Версия {{ item.version }}</p>
+  {% if last %}<p>Последняя операция · Добавлено {{ last.imported }}, пропущено {{ last.skipped }}</p>{% endif %}
+  {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
+  {% if token %}
+    <h2>Проверка перед импортом</h2>
+    {% for row in report %}
+      <p>{{ row.code }} · {{ row.title }} · {{ row.recorded }} ·
+        {% if row.reason == "new" %}Будет опубликовано{% elif row.reason == "duplicate" %}Повтор, без изменений{% else %}Не допускается{% endif %}</p>
+    {% endfor %}
+    <form method="post" class="account-form">{% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="generation" value="{{ item.version }}">
+      <label><input type="checkbox" name="confirm" required> Подтверждаю источник, права и публикацию новых тестовых записей в локальном каталоге</label>
+      <button class="button" name="action" value="import">Применить проверенный пакет</button>
+    </form>
+  {% else %}
+    <p>Только вымышленные метаданные. От 1 до 30 записей, без токенов, файлов и личных данных.</p>
+    <p><code>[{"id":"test0000000","channel":"demo","title":"Образец","date":"2020-01-01","public":true,"rights":true}]</code></p>
+    <form method="post" class="account-form">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="button" name="action" value="preview">Проверить без публикации</button>
+    </form>
+    {% if item.enabled %}
+      <details><summary>Отключить канал</summary>
+        <form method="post" class="account-form">{% csrf_token %}
+          <input type="hidden" name="generation" value="{{ item.version }}">
+          <label><input type="checkbox" name="confirm" required> Отзываю разрешение для всех источников этого канала без восстановления</label>
+          <button name="action" value="stop">Отключить и отозвать</button>
+        </form>
+      </details>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

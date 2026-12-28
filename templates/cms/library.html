@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Редактор медиатеки</h1>
+  {% if publish %}<p><a href="{% url "cms_channels" %}">Каналы и пробный импорт</a></p>{% endif %}
   <a href="{% url 'cms_library' %}">Все материалы</a> · <a href="?review=1">Не видны на сайте</a>
   {% if edit %}<p><a href="{% url 'cms_material' new %}">Добавить материал</a></p>{% endif %}
   {% for item in page %}<p><a href="{% url 'cms_material' item.pk %}">{{ item.title }}</a> · {{ item.get_kind_display }}{% if item.draft %} · Есть черновик{% endif %}</p>

@@ -34,6 +34,7 @@ class Material(models.Model):
 
 
 class Source(models.Model):
+    channel = models.ForeignKey("Channel",on_delete=models.PROTECT,null=True)
     class Provider(models.TextChoices):
         RUTUBE = "rutube","RUTUBE"
         YOUTUBE = "youtube","YouTube"
@@ -72,4 +73,40 @@ class LibraryAudit(models.Model):
             models.UniqueConstraint(fields=["material","generation"],name="library_revision"),
             models.CheckConstraint(condition=Q(action__in=["save","publish","hide","archive","revoke"],source=None) |
                 Q(action__in=["attach","approve","block"],source__isnull=False),name="library_action"),
+        ]
+
+
+class Channel(models.Model):
+    provider = models.CharField(max_length=12,choices=Source.Provider.choices)
+    identifier = models.SlugField(max_length=100)
+    owner = models.CharField(max_length=100)
+    kind = models.CharField(max_length=12,choices=Material.Kind.choices)
+    priority = models.PositiveSmallIntegerField(default=10)
+    enabled = models.BooleanField(default=False)
+    expires_at = models.DateTimeField()
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider","identifier"],name="library_channel_identity"),
+            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster"]) &
+                Q(kind__in=["service","sermon","worship","podcast"]) & ~Q(identifier="") & ~Q(owner=""),
+                name="library_channel_scope"),
+        ]
+
+
+class ChannelAudit(models.Model):
+    channel = models.ForeignKey(Channel,on_delete=models.PROTECT)
+    actor = models.UUIDField()
+    version = models.PositiveIntegerField()
+    action = models.CharField(max_length=12)
+    imported = models.PositiveSmallIntegerField(default=0)
+    skipped = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["channel","version"],name="library_channel_version"),
+            models.CheckConstraint(condition=Q(action__in=["create","approve","import","stop"]),
+                                   name="library_channel_action"),
         ]

@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, parse_qs
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from apps.accounts.editorial import editor
@@ -50,7 +50,9 @@ def link(source):
 
 
 def current():
-    return Source.objects.filter(state="approved",checked_at__lte=timezone.now(),expires_at__gt=timezone.now())
+    now = timezone.now()
+    return Source.objects.filter(state="approved",checked_at__lte=now,expires_at__gt=now).filter(
+        Q(channel=None) | Q(channel__enabled=True,channel__expires_at__gt=now))
 
 
 def visible():

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Каналы медиатеки — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_library' %}">Медиатека</a>
+  <h1>Каналы и пробный импорт</h1>
+  <p>Изолированная проверка на вымышленных данных. Подключение к провайдерам отключено.</p>
+  {% for item in page %}<p><a href="{% url 'cms_channel' item.pk %}">{{ item.get_provider_display }} · {{ item.identifier }}</a> · {{ item.get_kind_display }}</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+  <h2>Новый канал</h2>
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_div }}
+    <button class="button">Создать канал</button>
+  </form>
+</section>
+{% endblock %}
