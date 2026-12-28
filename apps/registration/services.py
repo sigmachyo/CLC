@@ -52,7 +52,7 @@ def available(admission,quantity=1):
 
 @transaction.atomic
 def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_at,closes_at,
-              ticketed=False,checkin_start=None,checkin_end=None):
+              ticketed=False,checkin_start=None,checkin_end=None,on_site=False):
     guard()
     session,_ = editor(key,["registration.manage"],write=True,event_id=occurrence.event_id)
     row = meeting_lock(occurrence)
@@ -70,6 +70,7 @@ def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_
     policy.generation=version+1
     policy.enabled,policy.named,policy.capacity = enabled,named,capacity
     policy.per_booking,policy.opens_at,policy.closes_at = per_booking,opens_at,closes_at
+    policy.on_site=on_site
     policy.ticketed,policy.checkin_start,policy.checkin_end=ticketed,checkin_start,checkin_end
     policy.full_clean()
     policy.save()

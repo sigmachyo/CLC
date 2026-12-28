@@ -13,6 +13,9 @@
       <p>{{ ticket.participant.first_name }} {{ ticket.participant.last_name }}</p>{% endif %}
     </article>
   {% endif %}
+  {% if lookup %}<p><a href="{% url "desk_lookup" meeting.public_id %}">Найти участника</a></p>{% endif %}
+  {% if onsite %}<p><a href="{% url "desk_register" meeting.public_id %}">Оформить на стойке</a></p>{% endif %}
+  {% if scan %}
   <div id="camera" hidden>
     <button type="button" class="button" id="start-camera">Сканировать камерой</button>
     <video id="feed" playsinline muted hidden></video>
@@ -25,5 +28,6 @@
     <button class="button">Проверить и отметить вход</button>
   </form>
   <p>Допускайте только после ответа «Вход отмечен». Если связь прервалась, проверьте результат повторно.</p>
+  {% endif %}
 </section>
 {% endblock %}

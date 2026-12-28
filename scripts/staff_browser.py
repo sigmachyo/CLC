@@ -342,6 +342,7 @@ class BrowserTests(TransactionTestCase):
             page.locator("[name=enabled]").check()
             page.fill("[name=capacity]","5")
             page.locator("[name=ticketed]").check()
+            page.locator("[name=on_site]").check()
             page.fill("[name=checkin_start]",(first-datetime.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"))
             page.fill("[name=checkin_end]",(first+datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
             page.locator("[name=confirm]").check()
@@ -377,9 +378,10 @@ class BrowserTests(TransactionTestCase):
                 from cryptography.fernet import Fernet
                 try:
                     ticket = Ticket.objects.get(participant__position=2)
-                    PermissionGrant.objects.create(staff=staff,capability="checkin.scan",
-                        scope_type="occurrence",occurrence=ticket.participant.booking.admission.occurrence,
-                        valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
+                    for cap in ("checkin.scan","checkin.lookup","checkin.correct","desk.register"):
+                        PermissionGrant.objects.create(staff=staff,capability=cap,
+                            scope_type="occurrence",occurrence=ticket.participant.booking.admission.occurrence,
+                            valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
                     return Fernet(settings.TICKET_KEY).decrypt(bytes(ticket.encrypted_token)).decode()
                 finally:
                     close_old_connections()
@@ -405,10 +407,29 @@ class BrowserTests(TransactionTestCase):
             guest.get_by_text("Билет участника 2",exact=True).click()
             guest.get_by_text("Вход отмечен",exact=False).wait_for()
             guest.close()
+            page.get_by_text("Найти участника",exact=True).click()
+            lookup_path = page.url.removeprefix(origin)
+            page.fill("[name=text]","Пример")
+            page.get_by_text("Искать на этой встрече").click()
+            page.get_by_text("Исправить отметку",exact=True).click()
+            page.select_option("[name=reason]","test_scan")
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Отменить отметку",exact=True).click()
+            page.get_by_text("Ошибочная отметка отменена").wait_for()
+            page.goto(origin+desk_path)
+            page.get_by_text("Оформить на стойке").click()
+            onsite_path=page.url.removeprefix(origin)
+            page.get_by_text("Проверить количество",exact=True).click()
+            page.fill("[name=person-0-first_name]","Тест")
+            page.fill("[name=person-0-last_name]","Стойка")
+            page.locator("[name=consent]").check()
+            page.get_by_text("Оформить билеты",exact=True).click()
+            page.get_by_text("Билеты оформлены").wait_for()
+            print_path=page.url.removeprefix(origin)
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, "/tickets/find/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, "/tickets/find/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

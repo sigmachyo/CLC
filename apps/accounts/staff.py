@@ -112,7 +112,7 @@ def home(request):
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
         "events": any(g.capability.startswith("event.") and g.scope_type != "occurrence" for g in grants),
-        "desk": any(g.capability=="checkin.scan" for g in grants),
+        "desk": any(g.capability in ("checkin.scan","checkin.lookup","checkin.correct","desk.register") for g in grants),
         "live": any(g.capability.startswith("live.") for g in grants),
         "library": any(g.capability.startswith("media.") for g in grants),
         "pages": any(g.capability.startswith("content.") for g in grants),

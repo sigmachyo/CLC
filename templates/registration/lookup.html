@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Поиск на стойке — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'desk' meeting.public_id %}">К стойке</a>
+  <h1>Найти участника</h1>
+  <h2>{{ meeting.event.title }}</h2>
+  <p>Имя и номер билета не подтверждают право на вход. Для допуска проверьте QR.</p>
+  {% if corrected %}<p role="status">Ошибочная отметка отменена</p>{% endif %}
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <form method="post" class="account-form" autocomplete="off">{% csrf_token %}
+    {{ form.as_div }}<button class="button">Искать на этой встрече</button>
+  </form>
+  {% if searched %}
+    {% for row in rows %}
+      <article class="notice-card">
+        <h3>{{ row.number }}</h3>
+        <p>{{ row.participant__first_name }} {{ row.participant__last_name }}</p>
+        {% if row.revoked_at %}<p>Билет отозван</p>
+        {% elif row.checked_at %}<p>Вход отмечен {{ row.checked_at|date:"d.m.Y H:i:s" }}</p>
+          {% if correct %}
+            <details><summary>Исправить отметку</summary>
+              <form class="account-form" method="post">{% csrf_token %}
+                <input type="hidden" name="ticket" value="{{ row.id }}"><input type="hidden" name="version" value="{{ row.generation }}">
+                <label>Основание<select name="reason" required><option value="">Выберите</option><option value="wrong_person">Ошибочно отмечен другой человек</option><option value="test_scan">Тестовое сканирование</option></select></label>
+                <label><input type="checkbox" name="confirm" required> Подтверждаю отмену ошибочной отметки</label>
+                <button class="button">Отменить отметку</button>
+              </form>
+            </details>
+          {% endif %}
+        {% else %}<p>Вход не отмечен</p>{% endif %}
+      </article>
+    {% empty %}<p>Совпадений нет.</p>{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

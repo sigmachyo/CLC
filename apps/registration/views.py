@@ -40,8 +40,8 @@ class Conditions(forms.ModelForm):
 
     class Meta:
         model=Admission
-        fields=("enabled","named","capacity","per_booking","opens_at","closes_at","ticketed","checkin_start","checkin_end")
-        labels=dict(ticketed="Выдавать индивидуальные билеты",checkin_start="Начало допуска по билетам",
+        fields=("enabled","named","capacity","per_booking","opens_at","closes_at","ticketed","checkin_start","checkin_end","on_site")
+        labels=dict(on_site="Разрешить бесплатное оформление на стойке в окне входа",ticketed="Выдавать индивидуальные билеты",checkin_start="Начало допуска по билетам",
                     checkin_end="Окончание допуска по билетам",enabled="Открыть запись в указанный период",named="Именная запись",
                     capacity="Вместимость (пусто — без технического лимита)",per_booking="За одну операцию",
                     opens_at="Начало регистрации",closes_at="Конец регистрации")
@@ -230,7 +230,8 @@ def desks(request):
     session=valid_session(session_id(request),timezone.now())
     if not session:
         raise PermissionDenied
-    allowed=current_grants(session.staff,timezone.now()).filter(capability="checkin.scan",scope_type="occurrence")
+    from .desk import CAPS
+    allowed=current_grants(session.staff,timezone.now()).filter(capability__in=CAPS,scope_type="occurrence")
     rows=EventOccurrence.objects.filter(pk__in=allowed.values("occurrence_id"),admission__ticketed=True,
         admission__checkin_end__gt=timezone.now()).select_related("event").order_by("effective_start_at")[:50]
     return render(request,"registration/desks.html",dict(rows=rows))
@@ -244,12 +245,14 @@ def desk(request,uid):
     from . import tickets
     key=session_id(request)
     row=get_object_or_404(EventOccurrence.objects.select_related("event"),public_id=uid,admission__ticketed=True)
-    editor(key,["checkin.scan"],event_id=row.event_id,occurrence_id=row.pk)
+    from .desk import CAPS
+    _,grants=editor(key,CAPS,event_id=row.event_id,occurrence_id=row.pk)
     status=item=None
     if request.method=="POST":
         status,item=tickets.scan(key,row,request.POST.get("code","").strip())
     return render(request,"registration/desk.html",dict(meeting=row,result=SCAN_RESULTS.get(status),
-        success=status=="entered",ticket=item))
+        success=status=="entered",ticket=item,scan="checkin.scan" in grants,
+        lookup="checkin.lookup" in grants,onsite="desk.register" in grants and row.admission.on_site))
 
 
 class Find(forms.Form):

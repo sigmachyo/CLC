@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Оформление на стойке — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'desk' meeting.public_id %}">К стойке</a>
+  <h1>Оформление на стойке</h1>
+  <h2>{{ meeting.event.title }}</h2>
+  <p>{% include "components/meeting_time.html" %} · Бесплатно · Без почты и телефона</p>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+    {% if quantity %}
+      {{ form.operation }}{{ form.version }}{{ form.quantity.as_hidden }}
+      <p>Участников — {{ quantity }}</p>
+      {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
+      <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю оформление с вымышленными данными</label>
+      <button class="button" name="step" value="confirm">Оформить билеты</button>
+    {% else %}
+      {{ form.as_div }}
+      <button class="button">Проверить количество</button>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

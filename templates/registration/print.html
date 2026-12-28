@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Печать на стойке — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Билеты оформлены</h1>
+  <p>Распечатайте каждый билет отдельно. Вход ещё не отмечен.</p>
+  {% for person in participants %}
+    <p><a href="{% url 'desk_pdf' meeting.public_id booking.pk person.ticket.pk %}">PDF · {{ person.position }} · {{ person.first_name }} {{ person.last_name }} · {{ person.ticket.number }}</a></p>
+  {% endfor %}
+  <p><a href="{% url 'desk' meeting.public_id %}">К стойке</a></p>
+</section>
+{% endblock %}
