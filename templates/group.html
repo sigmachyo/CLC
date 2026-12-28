@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ card.title|default:"Домашние группы" }} — kclc{% endblock %}
+{% block content %}
+<section class="reading">
+  <a href="{% url 'groups' %}">Все домашние группы</a>
+  <h1>{{ card.title|default:"Группа сейчас недоступна" }}</h1>
+  {% if card %}{% include "components/group.html" %}{% else %}<p><a href="{% url 'visit' %}#contacts">Уточнить в церкви</a></p>{% endif %}
+</section>
+{% endblock %}

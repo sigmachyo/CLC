@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Редактор групп — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Карточки домашних групп</h1>
+  <p><a href="{% url 'cms_groups' %}">Все записи</a> · <a href="?review=1">Требуют проверки</a></p>
+  {% if edit %}<p><a href="{% url 'cms_group' new %}">Добавить группу</a></p>{% endif %}
+  {% if publish %}
+    <details {% if form.errors %}open{% endif %}><summary>Добавить район или формат</summary>
+      <form class="account-form" method="post">{% csrf_token %}{{ form.as_div }}<button class="button">Добавить значение</button></form>
+    </details>
+  {% endif %}
+  {% for item in page %}
+    <p><a href="{% url 'cms_group' item.pk %}">{{ item.title }}</a>
+      {% if item.status == "published" %} · {{ item.get_availability_display }} · Проверено {{ item.verified_at|date:"d.m.Y" }}
+      {% elif item.status == "archived" %} · Архив{% else %} · Не опубликовано{% endif %}
+      {% if item.draft %} · Есть черновик{% endif %}
+      {% if not item.fallback.approved %} · Нет общего контакта{% endif %}</p>
+  {% empty %}<p>Записей нет.</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}

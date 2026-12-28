@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Карточка группы — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_groups' %}">К списку групп</a>
+  <h1>Карточка группы</h1>
+  {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
+  {% if item.status == "published" %}<p>{{ item.get_availability_display }} · <a href="{% url 'group' item.pk %}">Проверить видимость</a></p>{% endif %}
+  {% if edit %}
+    <p>Не указывайте домашний адрес, личные контакты или данные участников. Для молодёжного формата проверьте безопасный способ обращения через взрослого.</p>
+    <form class="account-form" method="post">{% csrf_token %}
+      <input type="hidden" name="generation" value="{{ item.generation|default:0 }}">
+      {{ form.as_div }}
+      <button class="button" name="action" value="save">Сохранить черновик</button>
+    </form>
+  {% endif %}
+  {% if preview %}
+    <h2>Сохранённый черновик</h2>
+    <h3>{{ preview.title }}</h3>
+    {% include "components/group.html" with card=preview %}
+    {% if item.availability == "paused" %}<p>Приём останется на паузе до явного возобновления.</p>{% endif %}
+  {% elif item.draft %}<p role="alert">Проверьте контакты и пересохраните черновик.</p>{% endif %}
+  {% if publish and item %}
+    <form class="account-form" method="post">{% csrf_token %}
+      <input type="hidden" name="generation" value="{{ item.generation }}">
+      <label><input type="checkbox" name="confirm" required> Подтверждаю действие. Для публикации, перепроверки или возобновления проверены сведения, разрешения и контакты.</label>
+      {% for action,label in actions.items %}
+        {% if action == "withdraw" %}<details><summary>Отзыв без восстановления</summary><button name="action" value="withdraw">{{ label }}</button></details>
+        {% elif action != "publish" or preview %}<button class="button" name="action" value="{{ action }}">{{ label }}</button>{% endif %}
+      {% endfor %}
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

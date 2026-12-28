@@ -10,7 +10,7 @@
       <p>{{ item.label }} {{ item.value }} {{ item.city }} {{ item.name }} {{ item.email }} {{ item.website }} {{ item.description }} {{ item.public_address }}</p>
     {% endif %}
     {% if edit %}
-      <form method="post">{% csrf_token %}
+      <form class="account-form" method="post">{% csrf_token %}
         <input type="hidden" name="generation" value="{{ entry.generation|default:0 }}">
         {{ form.as_div }}
         <button class="button" name="action" value="save">Сохранить черновик</button>
@@ -25,7 +25,7 @@
         {% elif kind == "region" %}<p>{{ entry.draft.city }} · {{ entry.draft.name }} · {{ entry.draft.public_address }} {{ entry.draft.description }} {{ entry.draft.email }} {{ entry.draft.website }}</p>{% else %}<p>{{ entry.draft.name }} · {{ entry.draft.public_address }} · В каталоге — {{ entry.draft.catalog_visible|yesno:"да,нет" }}</p>{% endif %}
       {% endif %}
       {% if publish %}
-        <form method="post">{% csrf_token %}
+        <form class="account-form" method="post">{% csrf_token %}
           <input type="hidden" name="generation" value="{{ entry.generation }}">
           <label><input type="checkbox" name="confirm" required> Подтверждаю действие. Для публикации проверены сведения и разрешение на показ.</label>
           {% if entry.draft %}<button class="button" name="action" value="publish">Опубликовать черновик</button>{% endif %}

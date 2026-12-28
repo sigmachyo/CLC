@@ -28,3 +28,6 @@
 @media(min-width:700px){.calendar-filter {grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 .cms-grid fieldset > label {margin-top:.85rem}
 .cms-grid fieldset > .helptext {margin:.3rem 0}
+.account-form textarea { width:100%; min-width:0; max-width:100%; padding:.65rem; font:inherit; border:1px solid #8a8b91; border-radius:10px; resize:vertical; }
+.account-form select, .account-form input { min-width:0; max-width:100%; }
+.account-panel p, .site-footer a { overflow-wrap:anywhere; }

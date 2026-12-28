@@ -1,3 +1,4 @@
+from apps.church import group_views
 from apps.church import views as church
 from apps.events import cms as event_cms
 from apps.content import notice_views
@@ -13,6 +14,10 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("groups/", group_views.listing, name="groups"),
+    path("groups/<uuid:pk>/", group_views.listing, name="group"),
+    path("staff/groups/", group_views.dashboard, name="cms_groups"),
+    path("staff/groups/<uuid:pk>/", group_views.edit, name="cms_group"),
     path("regional-churches/", church.regions, name="regions"),
     path("map/", church.places, name="places"),
     path("staff/directory/", church.directory, name="cms_directory"),

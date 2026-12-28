@@ -1,0 +1,11 @@
+<article class="notice-card">
+  {% if compact %}<h2><a href="{% url 'group' card.pk %}">{{ card.title }}</a></h2>{% endif %}
+  <p>{{ card.district }}{% if card.category %} · {{ card.category }}{% endif %}</p>
+  {% if card.summary %}<p>{{ card.summary }}</p>{% endif %}
+  {% if card.accepting %}
+    <p>Принимает новых · {% if card.weekday %}{{ card.weekday }}, {{ card.clock|time:"H:i" }} по Красноярску{% else %}Время по договорённости{% endif %}</p>
+  {% else %}<p>Уточните возможность участия и время в церкви.</p>{% endif %}
+  {% if card.youth %}<p>По вопросам участия несовершеннолетних обращается взрослый законный представитель.</p>{% endif %}
+  {% if card.contact %}{% include "components/contact.html" with point=card.contact %}{% endif %}
+  {% include "components/contact.html" with point=card.fallback %}
+</article>

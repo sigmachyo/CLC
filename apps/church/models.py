@@ -83,3 +83,65 @@ class DirectoryAudit(models.Model):
             models.CheckConstraint(condition=Q(action__in=["save","publish","hide","withdraw"]),
                                    name="directory_action"),
         ]
+
+
+class GroupTerm(models.Model):
+    kind = models.CharField(max_length=10)
+    name = models.CharField(max_length=70)
+    created_by = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(kind__in=["district", "format"]) & ~Q(name=""), name="group_term_kind"),
+            models.UniqueConstraint(fields=["kind", "name"], name="group_term_name"),
+        ]
+
+
+class HomeGroup(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=100)
+    district = models.ForeignKey(GroupTerm, on_delete=models.PROTECT, related_name="local_groups")
+    category = models.ForeignKey(GroupTerm, on_delete=models.PROTECT, related_name="groups", null=True, blank=True)
+    summary = models.CharField(max_length=350, blank=True)
+    weekday = models.PositiveSmallIntegerField(null=True, blank=True)
+    clock = models.TimeField(null=True, blank=True)
+    fallback = models.ForeignKey(ContactPoint, on_delete=models.PROTECT, related_name="fallback_groups")
+    contact = models.ForeignKey(ContactPoint, on_delete=models.PROTECT, related_name="direct_groups", null=True, blank=True)
+    youth = models.BooleanField(default=False)
+    availability = models.CharField(max_length=10, choices=[("open","Принимает новых"),("check","Уточнить возможность"),
+                                                         ("paused","Приём приостановлен")], default="check")
+    status = models.CharField(max_length=12, default="draft")
+    verified_at = models.DateTimeField(null=True)
+    generation = models.PositiveIntegerField(default=0)
+    draft = models.JSONField(default=dict)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(status__in=["draft","hidden","archived","withdrawn"]) |
+                (Q(status="published", verified_at__isnull=False) & ~Q(title="")), name="group_visibility"),
+            models.CheckConstraint(condition=Q(availability__in=["open","check","paused"]), name="group_availability"),
+            models.CheckConstraint(condition=Q(weekday=None, clock=None) |
+                Q(weekday__isnull=False, weekday__range=(1,7), clock__isnull=False), name="group_time"),
+        ]
+        indexes = [models.Index(fields=["district","category","id"], condition=Q(status="published"),
+                                name="group_directory")]
+
+
+class GroupAudit(models.Model):
+    group = models.ForeignKey(HomeGroup, on_delete=models.PROTECT)
+    generation = models.PositiveIntegerField()
+    actor = models.UUIDField()
+    action = models.CharField(max_length=12)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group","generation"], name="group_action_unique"),
+            models.CheckConstraint(condition=Q(action__in=["save","publish","pause","resume","verify",
+                "hide","archive","withdraw"]), name="group_action"),
+        ]
