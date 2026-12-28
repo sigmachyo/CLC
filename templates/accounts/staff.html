@@ -10,6 +10,7 @@
   {% if pages %}<p><a href="{% url "cms_verses" %}">Стих дня</a></p>{% endif %}
   {% if library %}<p><a href="{% url "cms_library" %}">Медиатека</a></p>{% endif %}
   {% if live %}<p><a href="{% url "cms_live" %}">Управление эфиром</a></p>{% endif %}
+  {% if desk %}<p><a href="{% url "desks" %}">Стойка регистрации</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_ministries" %}">Служения</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_notices" %}">Объявления</a></p>{% endif %}
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}

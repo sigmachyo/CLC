@@ -14,4 +14,6 @@ class SecurityBoundaryMiddleware:
             "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
         response["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        if getattr(request.resolver_match, "url_name", None) == "desk" and response.status_code == 200:
+            response["Permissions-Policy"] = "geolocation=(), camera=(self), microphone=()"
         return response

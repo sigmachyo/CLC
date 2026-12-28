@@ -18,3 +18,4 @@ STAFF_FACTOR_KEY = Fernet.generate_key()
 STAFF_RP_ID = "localhost"
 STAFF_ORIGIN = "https://localhost"
 ENABLE_REGISTRATION_SANDBOX = ENABLE_LOCAL_AUTH_SANDBOX and os.getenv("KCLC_REGISTRATION_SANDBOX") == "1"
+TICKET_KEY = Fernet.generate_key()

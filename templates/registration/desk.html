@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Проверка входа — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'desks' %}">Выбрать встречу</a>
+  <h1>{{ meeting.event.title }}</h1>
+  <p>{% include "components/meeting_time.html" %} · Красноярск</p>
+  {% if result %}
+    <article role="status" class="scan-result {% if success %}scan-success{% endif %}">
+      <h2>{{ result }}</h2>
+      {% if ticket %}<p>№ {{ ticket.number }} · {{ ticket.checked_at|date:"H:i:s" }}</p>
+      <p>{{ ticket.participant.first_name }} {{ ticket.participant.last_name }}</p>{% endif %}
+    </article>
+  {% endif %}
+  <div id="camera" hidden>
+    <button type="button" class="button" id="start-camera">Сканировать камерой</button>
+    <video id="feed" playsinline muted hidden></video>
+    <p id="camera-message" role="status"></p>
+  </div>
+  <script defer src="{% static "kclc/scan.js" %}"></script>
+  <form method="post" class="account-form" autocomplete="off">{% csrf_token %}
+    <label for="scan">Код из QR со сканера</label>
+    <input id="scan" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="46" autofocus required>
+    <button class="button">Проверить и отметить вход</button>
+  </form>
+  <p>Допускайте только после ответа «Вход отмечен». Если связь прервалась, проверьте результат повторно.</p>
+</section>
+{% endblock %}

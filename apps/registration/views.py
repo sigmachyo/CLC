@@ -40,12 +40,13 @@ class Conditions(forms.ModelForm):
 
     class Meta:
         model=Admission
-        fields=("enabled","named","capacity","per_booking","opens_at","closes_at")
-        labels=dict(enabled="Открыть запись в указанный период",named="Именная запись",
+        fields=("enabled","named","capacity","per_booking","opens_at","closes_at","ticketed","checkin_start","checkin_end")
+        labels=dict(ticketed="Выдавать индивидуальные билеты",checkin_start="Начало допуска по билетам",
+                    checkin_end="Окончание допуска по билетам",enabled="Открыть запись в указанный период",named="Именная запись",
                     capacity="Вместимость (пусто — без технического лимита)",per_booking="За одну операцию",
                     opens_at="Начало регистрации",closes_at="Конец регистрации")
         widgets={field:forms.DateTimeInput(format="%Y-%m-%dT%H:%M",attrs={"type":"datetime-local"})
-                 for field in ("opens_at","closes_at")}
+                 for field in ("opens_at","closes_at","checkin_start","checkin_end")}
 
 
 @protected
@@ -154,7 +155,7 @@ def finish(request,pk):
 @require_http_methods(["GET","POST"])
 def receipt(request,pk):
     client=browser(request)
-    booking=get_object_or_404(Booking.objects.select_related("admission__occurrence__event"),
+    booking=get_object_or_404(Booking.objects.select_related("admission__occurrence__event").prefetch_related("participants__ticket"),
         pk=pk,owner_digest=services.owner(client),access_until__gt=timezone.now())
     errors=[]
     if request.method=="POST":
@@ -169,3 +170,79 @@ def receipt(request,pk):
             errors=error.messages
     return render(request,"registration/receipt.html",dict(booking=booking,errors=errors),
                   status=400 if errors else 200)
+
+
+@gated
+@require_http_methods(["GET","POST"])
+def ticket(request,pk):
+    from . import tickets
+    client=browser(request)
+    item=get_object_or_404(tickets.authorized(client),pk=pk)
+    errors=[]
+    if request.method=="POST":
+        try:
+            raw=request.POST.get("version","")
+            if not request.POST.get("confirm") or not raw.isdigit() or not raw.isascii() or len(raw)>10:
+                raise ValidationError("Подтвердите замену QR.")
+            tickets.rotate(pk,client,int(raw))
+            return redirect("ticket",pk=pk)
+        except ValidationError as error:
+            errors=error.messages
+    return render(request,"registration/ticket.html",dict(ticket=item,meeting=item.participant.booking.admission.occurrence,
+        active=tickets.usable(item),errors=errors),status=400 if errors else 200)
+
+
+@gated
+@require_http_methods(["GET"])
+def file(request,pk,version,kind):
+    from django.http import HttpResponse
+    from . import tickets,printing
+    if version>2**31-1:
+        raise Http404
+    item=get_object_or_404(tickets.authorized(browser(request)),pk=pk,generation=version)
+    if not tickets.usable(item):
+        raise Http404
+    try:
+        if kind=="pdf":
+            response=HttpResponse(printing.pdf(item),content_type="application/pdf")
+            response["Content-Disposition"]=f'attachment; filename="kclc-{item.number}.pdf"'
+            return response
+        return HttpResponse(tickets.qr(item),content_type="image/png")
+    except (ValidationError,OSError):
+        raise Http404
+
+
+SCAN_RESULTS={"entered":"Вход отмечен","used":"Вход уже отмечен","closed":"Вход закрыт",
+              "invalid":"Код не найден или заменён","other":"Билет на другую встречу","revoked":"Билет отозван"}
+
+
+@protected
+@gated
+@require_http_methods(["GET"])
+def desks(request):
+    from apps.accounts.policy import valid_session
+    from apps.accounts.mfa import current_grants
+    from django.core.exceptions import PermissionDenied
+    session=valid_session(session_id(request),timezone.now())
+    if not session:
+        raise PermissionDenied
+    allowed=current_grants(session.staff,timezone.now()).filter(capability="checkin.scan",scope_type="occurrence")
+    rows=EventOccurrence.objects.filter(pk__in=allowed.values("occurrence_id"),admission__ticketed=True,
+        admission__checkin_end__gt=timezone.now()).select_related("event").order_by("effective_start_at")[:50]
+    return render(request,"registration/desks.html",dict(rows=rows))
+
+
+@sensitive_post_parameters()
+@protected
+@gated
+@require_http_methods(["GET","POST"])
+def desk(request,uid):
+    from . import tickets
+    key=session_id(request)
+    row=get_object_or_404(EventOccurrence.objects.select_related("event"),public_id=uid,admission__ticketed=True)
+    editor(key,["checkin.scan"],event_id=row.event_id,occurrence_id=row.pk)
+    status=item=None
+    if request.method=="POST":
+        status,item=tickets.scan(key,row,request.POST.get("code","").strip())
+    return render(request,"registration/desk.html",dict(meeting=row,result=SCAN_RESULTS.get(status),
+        success=status=="entered",ticket=item))

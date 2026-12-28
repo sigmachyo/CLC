@@ -20,6 +20,11 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("tickets/<uuid:pk>/", registration.ticket, name="ticket"),
+    path("tickets/<uuid:pk>/<int:version>.png", registration.file, {"kind":"png"}, name="ticket_qr"),
+    path("tickets/<uuid:pk>/<int:version>.pdf", registration.file, {"kind":"pdf"}, name="ticket_pdf"),
+    path("staff/desk/", registration.desks, name="desks"),
+    path("staff/desk/<uuid:uid>/", registration.desk, name="desk"),
     path("staff/admission/<uuid:uid>/", registration.manage, name="cms_admission"),
     path("join/<uuid:uid>/", registration.start, name="guest_start"),
     path("join/proof/<uuid:pk>/", registration.verify, name="guest_proof"),

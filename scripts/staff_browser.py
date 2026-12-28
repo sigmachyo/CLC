@@ -341,6 +341,9 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Настроить регистрацию").click()
             page.locator("[name=enabled]").check()
             page.fill("[name=capacity]","5")
+            page.locator("[name=ticketed]").check()
+            page.fill("[name=checkin_start]",(first-datetime.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=checkin_end]",(first+datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
             page.locator("[name=confirm]").check()
             page.get_by_text("Сохранить условия").click()
             page.get_by_text("К мероприятию",exact=True).click()
@@ -362,10 +365,36 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Отменить эту запись").first.click()
             page.get_by_text("Запись отменена",exact=True).wait_for()
             receipt_path = page.url.removeprefix(origin)
+            page.get_by_text("Билет участника 2",exact=True).click()
+            page.get_by_text("Скачать билет в PDF").wait_for()
+            ticket_path = page.url.removeprefix(origin)
+            self.assertTrue(page.locator("img.ticket-qr").evaluate("img => img.complete && img.naturalWidth > 200"))
+            from concurrent.futures import ThreadPoolExecutor
+            def scan_fixture():
+                from apps.registration.models import Ticket
+                from django.db import close_old_connections
+                from django.conf import settings
+                from cryptography.fernet import Fernet
+                try:
+                    ticket = Ticket.objects.get(participant__position=2)
+                    PermissionGrant.objects.create(staff=staff,capability="checkin.scan",
+                        scope_type="occurrence",occurrence=ticket.participant.booking.admission.occurrence,
+                        valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
+                    return Fernet(settings.TICKET_KEY).decrypt(bytes(ticket.encrypted_token)).decode()
+                finally:
+                    close_old_connections()
+            with ThreadPoolExecutor(1) as pool:
+                synthetic_code = pool.submit(scan_fixture).result()
+            page.goto(origin+"/staff/desk/")
+            page.locator("main a").first.click()
+            page.fill("[name=code]",synthetic_code)
+            page.get_by_text("Проверить и отметить вход",exact=True).click()
+            page.get_by_text("Вход отмечен",exact=True).wait_for()
+            desk_path = page.url.removeprefix(origin)
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

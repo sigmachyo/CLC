@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Мой билет — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Тестовый билет</h1>
+  <article class="notice-card">
+    <h2>{{ meeting.event.title }}</h2>
+    <p>{% include "components/meeting_time.html" with meeting=meeting %} · Красноярск</p>
+    {% if meeting.public_location %}<p>{{ meeting.public_location.name }} · {{ meeting.public_location.public_address }}</p>
+    {% elif meeting.event.online_description %}<p>Онлайн</p>{% endif %}
+    <p>Бесплатно · № {{ ticket.number }}</p>
+    {% if ticket.participant.first_name %}<p>{{ ticket.participant.first_name }} {{ ticket.participant.last_name }}</p>{% endif %}
+    {% if ticket.checked_at %}<p>Вход отмечен {{ ticket.checked_at|date:"d.m.Y H:i" }}</p>
+    {% elif active %}
+      <p>Действителен. Покажите QR на входе. Не публикуйте его.</p>
+      <img class="ticket-qr" width="370" height="370" src="{% url 'ticket_qr' ticket.pk ticket.generation %}" alt="QR для проверки билета на стойке">
+      <p><a class="button" download href="{% url 'ticket_pdf' ticket.pk ticket.generation %}">Скачать билет в PDF</a></p>
+    {% else %}<p>Билет недействителен</p>{% endif %}
+  </article>
+  {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
+  {% if active %}
+    <details><summary>Заменить утраченный QR</summary>
+      <form method="post" class="account-form">{% csrf_token %}
+        <input type="hidden" name="version" value="{{ ticket.generation }}">
+        <label><input type="checkbox" name="confirm" required> Предыдущие копии перестанут действовать</label>
+        <button class="button">Заменить QR</button>
+      </form>
+    </details>
+  {% endif %}
+  <p><a href="{% url 'guest_receipt' ticket.participant.booking_id %}">К моей записи</a></p>
+</section>
+{% endblock %}

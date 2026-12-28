@@ -51,7 +51,8 @@ def available(admission,quantity=1):
 
 
 @transaction.atomic
-def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_at,closes_at):
+def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_at,closes_at,
+              ticketed=False,checkin_start=None,checkin_end=None):
     guard()
     session,_ = editor(key,["registration.manage"],write=True,event_id=occurrence.event_id)
     row = meeting_lock(occurrence)
@@ -63,12 +64,13 @@ def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_
     if closes_at>row.effective_start_at or opens_at>=closes_at:
         raise ValidationError("Запись должна закончиться не позже начала встречи.")
     if policy and policy.bookings.exists():
-        if policy.named!=named or (capacity is not None and capacity<active_count(policy)):
+        if policy.ticketed!=ticketed or policy.named!=named or (capacity is not None and capacity<active_count(policy)):
             raise ValidationError("Учитывайте имеющиеся регистрации и тип анкеты.")
     policy = policy or Admission(occurrence=row)
     policy.generation=version+1
     policy.enabled,policy.named,policy.capacity = enabled,named,capacity
     policy.per_booking,policy.opens_at,policy.closes_at = per_booking,opens_at,closes_at
+    policy.ticketed,policy.checkin_start,policy.checkin_end=ticketed,checkin_start,checkin_end
     policy.full_clean()
     policy.save()
     RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="configure",
@@ -153,6 +155,9 @@ def complete(pk,browser,participants,*,consent):
         registrations.append(Registration(booking=booking,position=i,first_name=first if policy.named else "",
                                           last_name=last if policy.named else ""))
     Registration.objects.bulk_create(registrations)
+    if policy.ticketed:
+        from .tickets import issue
+        issue(registrations)
     proof.used_at=now
     proof.email=""
     proof.save()
@@ -177,6 +182,8 @@ def cancel(booking_id,participant_id,browser):
         return
     if row.event.registration_mode!="free" or not row.effective_start_at or row.effective_start_at<=timezone.now():
         raise ValidationError("Самостоятельная отмена недоступна.")
+    from .tickets import revoke
+    revoke(participant)
     participant.cancelled_at=timezone.now()
     participant.save(update_fields=["cancelled_at"])
     RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="cancel",booking=booking,

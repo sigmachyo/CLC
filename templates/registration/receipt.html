@@ -13,6 +13,7 @@
       <h3>Участник {{ person.position }} · {{ person.first_name }} {{ person.last_name }}</h3>
       {% if person.cancelled_at %}<p>Запись отменена</p>{% else %}
         <p>Запись подтверждена</p>
+        {% if person.ticket %}<a class="button" href="{% url "ticket" person.ticket.pk %}">Билет участника {{ person.position }}</a>{% endif %}
         <details><summary>Отменить запись участника {{ person.position }}</summary>
           <form method="post" class="account-form">{% csrf_token %}
             <input type="hidden" name="participant" value="{{ person.pk }}">

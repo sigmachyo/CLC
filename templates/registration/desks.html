@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Стойка — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Стойка регистрации</h1>
+  {% for row in rows %}
+    <p><a href="{% url 'desk' row.public_id %}">{{ row.event.title }} · {{ row.effective_start_at|date:"d.m.Y H:i" }}</a></p>
+  {% empty %}<p>Нет доступных встреч.</p>{% endfor %}
+</section>
+{% endblock %}

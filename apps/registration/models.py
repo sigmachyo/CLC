@@ -5,6 +5,9 @@ from django.db.models import Q, F
 
 
 class Admission(models.Model):
+    ticketed = models.BooleanField(default=False)
+    checkin_start = models.DateTimeField(null=True,blank=True)
+    checkin_end = models.DateTimeField(null=True,blank=True)
     occurrence = models.OneToOneField("events.EventOccurrence",on_delete=models.PROTECT)
     generation = models.PositiveIntegerField(default=1)
     enabled = models.BooleanField(default=False)
@@ -19,6 +22,9 @@ class Admission(models.Model):
             models.CheckConstraint(condition=Q(capacity=None)|Q(capacity__gte=1),name="admission_capacity"),
             models.CheckConstraint(condition=Q(per_booking__range=(1,10)),name="admission_group_size"),
             models.CheckConstraint(condition=Q(closes_at__gt=F("opens_at")),name="admission_window"),
+            models.CheckConstraint(condition=Q(ticketed=False,checkin_start=None,checkin_end=None) |
+                Q(ticketed=True,checkin_start__isnull=False,checkin_end__isnull=False,checkin_end__gt=F("checkin_start")),
+                name="ticketed_checkin_window"),
         ]
 
 
@@ -96,4 +102,40 @@ class RegistrationAudit(models.Model):
                                     name="admission_version_audit"),
             models.UniqueConstraint(fields=["booking"],condition=Q(action="confirm"),name="booking_confirmation"),
             models.UniqueConstraint(fields=["participant"],condition=Q(action="cancel"),name="registration_cancel"),
+        ]
+
+
+class Ticket(models.Model):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    participant = models.OneToOneField(Registration,on_delete=models.PROTECT)
+    number = models.CharField(max_length=16,unique=True)
+    generation = models.PositiveIntegerField(default=1)
+    token_digest = models.CharField(max_length=64,unique=True)
+    encrypted_token = models.BinaryField()
+    issued_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True)
+    checked_at = models.DateTimeField(null=True)
+    checked_by = models.UUIDField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(checked_at=None,checked_by=None) |
+                Q(checked_at__isnull=False,checked_by__isnull=False,revoked_at=None),name="ticket_entry_state"),
+            models.CheckConstraint(condition=~Q(number="") & ~Q(token_digest="") & Q(generation__gte=1),
+                                   name="ticket_identity"),
+        ]
+
+
+class TicketAudit(models.Model):
+    ticket = models.ForeignKey(Ticket,on_delete=models.PROTECT)
+    generation = models.PositiveIntegerField()
+    actor = models.UUIDField(null=True)
+    action = models.CharField(max_length=12)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(action__in=["issue","rotate","revoke"]) |
+                Q(action="enter",actor__isnull=False),name="ticket_action"),
+            models.UniqueConstraint(fields=["ticket","generation","action"],name="ticket_audit_once"),
         ]
