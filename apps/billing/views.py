@@ -51,7 +51,10 @@ def payments(request,uid):
 
     pricing.guard()
     policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
-    editor(session_id(request),["finance.view"],event_id=policy.occurrence.event_id)
+    from .ledger import summary
+    _,permissions=editor(session_id(request),["finance.view","finance.reconcile"],event_id=policy.occurrence.event_id)
+    if "finance.view" not in permissions:
+        return redirect("payment_reconcile",uid=uid)
     rows=policy.orders.filter(amount__gt=0).select_related("attempt").annotate(
         size=Count("lines"),conflict=Exists(PaymentCheck.objects.filter(
             attempt__order_id=OuterRef("pk"),result="conflict"))).order_by("-created_at","pk")
@@ -65,7 +68,8 @@ def payments(request,uid):
     for item in page:
         item.label=pricing.rubles(item.amount)
         item.status=states[item.state]
-    return render(request,"billing/payments.html",dict(page=page,policy=policy,states=states,selected=selected))
+    return render(request,"billing/payments.html",dict(page=page,policy=policy,states=states,selected=selected,
+        totals=summary(policy),can_reconcile="finance.reconcile" in permissions))
 
 
 @protected
@@ -82,7 +86,7 @@ def payment_index(request):
     session=valid_session(session_id(request),now)
     if not session:
         raise PermissionDenied
-    grants=current_grants(session.staff,now).filter(capability="finance.view")
+    grants=current_grants(session.staff,now).filter(capability__in=["finance.view","finance.reconcile"])
     if not grants.exists():
         raise PermissionDenied
     rows=Admission.objects.select_related("occurrence__event").filter(occurrence__event__registration_mode="paid")
@@ -90,3 +94,27 @@ def payment_index(request):
         rows=rows.filter(occurrence__event_id__in=grants.filter(scope_type="event").values("event_id"))
     page=Paginator(rows.order_by("-occurrence__effective_start_at","pk"),25).get_page(request.GET.get("page"))
     return render(request,"billing/payment_index.html",dict(page=page))
+
+
+@protected
+@require_http_methods(["GET","POST"])
+def reconcile(request,uid):
+    from django import forms
+    from . import ledger
+
+    class Document(forms.Form):
+        document=forms.UUIDField(label="Номер документа тестового реестра")
+
+    pricing.guard()
+    policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
+    key=session_id(request)
+    editor(key,["finance.reconcile"],event_id=policy.occurrence.event_id)
+    form=Document(request.POST if request.method=="POST" else None)
+    result=None
+    if form.is_valid():
+        try:
+            result=ledger.reconcile(key,policy,form.cleaned_data["document"])
+        except ValidationError as error:
+            form.add_error(None,error)
+    return render(request,"billing/reconcile.html",dict(policy=policy,form=form,result=result),
+        status=400 if form.errors else 200)

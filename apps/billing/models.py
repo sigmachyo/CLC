@@ -190,3 +190,35 @@ class PaymentCheck(models.Model):
 class DeliveryIntent(models.Model):
     order=models.OneToOneField(Order,on_delete=models.PROTECT)
     created_at=models.DateTimeField(auto_now_add=True)
+
+
+class ReceiptFact(models.Model):
+    attempt=models.OneToOneField(Attempt,on_delete=models.PROTECT,related_name="receipt")
+    received_at=models.DateTimeField()
+    amount=models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(amount__gt=0),name="positive_receipt")]
+
+
+class ExternalCorrection(models.Model):
+    document=models.UUIDField(primary_key=True)
+    receipt=models.ForeignKey(ReceiptFact,on_delete=models.PROTECT)
+    amount=models.PositiveBigIntegerField()
+    occurred_at=models.DateTimeField()
+    recorded_at=models.DateTimeField(auto_now_add=True)
+    actor=models.ForeignKey("accounts.StaffAccess",on_delete=models.PROTECT)
+    accepted=models.BooleanField()
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(amount__gt=0),name="positive_correction")]
+
+
+class SandboxStatement(models.Model):
+    document=models.UUIDField(primary_key=True,default=uuid.uuid4)
+    external_id=models.UUIDField()
+    amount=models.PositiveBigIntegerField()
+    occurred_at=models.DateTimeField()
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(amount__gt=0),name="positive_statement")]

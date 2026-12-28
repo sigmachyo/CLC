@@ -43,6 +43,9 @@ def check(pk,signal=None):
     def milestone(action):
         OrderAudit.objects.get_or_create(order=order,action=action)
 
+    if result=="success":
+        from .models import ReceiptFact
+        ReceiptFact.objects.get_or_create(attempt=attempt,defaults={"received_at":timezone.now(),"amount":remote.amount})
     if attempt.state in ("success","failed") and result!=attempt.state:
         milestone("mismatch")
         result="conflict"

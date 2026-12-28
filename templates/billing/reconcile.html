@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Сверка — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Сверка внешней корректировки</h1>
+  <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p>
+  <p>Только учёт существующего документа симулятора. Средства не переводятся. Допуск остаётся прежним.</p>
+  {% if result %}
+    {% if result.accepted %}<p>Документ учтён.</p>{% else %}<p>Расхождение сохранено. Нужна проверка суммы или даты.</p>{% endif %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Сверить документ</button>
+  </form>
+</section>
+{% endblock %}

@@ -4,6 +4,12 @@
 <section class="reading account-panel" style="overflow-wrap:anywhere">
   <h1>Тестовые платежи</h1>
   <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p>
+  <h2>За всё время по встрече</h2>
+  <p>Подтверждённые заказы · {{ totals.number }} на {{ totals.sales }}</p>
+  <p>Поступления {{ totals.gross }} · Внешние корректировки {{ totals.returned }} · Остаток {{ totals.net }}</p>
+  <p>Расхождений в корректировках {{ totals.exceptions }}. По комиссиям и зачислениям нет подтверждённых данных.</p>
+  {% if can_reconcile %}<p><a href="{% url "payment_reconcile" policy.occurrence.public_id %}">Сверить документ</a></p>{% endif %}
+  <h2>Заказы</h2>
   <form method="get">
     <label>Статус заказа
       <select name="state">

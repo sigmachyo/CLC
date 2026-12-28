@@ -25,6 +25,7 @@ from apps.accounts import views as accounts
 urlpatterns = [
     path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
     path("orders/<uuid:pk>/", checkout_views.order, name="order"),
+    path("staff/payments/<uuid:uid>/reconcile/", billing.reconcile, name="payment_reconcile"),
     path("staff/payments/", billing.payment_index, name="payment_index"),
     path("staff/payments/<uuid:uid>/", billing.payments, name="payments"),
     path("staff/pricing/<uuid:uid>/", billing.manage, name="pricing"),
