@@ -238,3 +238,60 @@ def exception(request, slug, ref):
     except ValidationError as exc:
         context["errors"] = exc.messages
     return render(request, "cms/exception.html", context, status=400 if context.get("errors") or form.errors else 200)
+
+
+class SeriesForm(forms.Form):
+    start = forms.DateField(label="Начиная с", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    stop = forms.DateField(label="По дату включительно", required=False,
+                           widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    weeks = forms.IntegerField(label="Интервал в неделях", min_value=1, max_value=52)
+    keep = forms.BooleanField(label="Сохранить привязанные встречи как исключения", required=False)
+
+
+class SlotForm(forms.Form):
+    key = forms.UUIDField(required=False, widget=forms.HiddenInput)
+    day = forms.TypedChoiceField(label="День", coerce=int, choices=[("", "Выберите день")] + list(enumerate(
+        ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], 1)))
+    clock = forms.TimeField(label="Начало", widget=forms.TimeInput(format="%H:%M:%S", attrs={"type":"time", "step":1}))
+    minutes = forms.IntegerField(label="Длительность в минутах", min_value=1, max_value=10080)
+
+
+SlotSet = forms.formset_factory(SlotForm, extra=14, max_num=14, absolute_max=14, can_delete=True)
+
+
+@protected
+@require_http_methods(["GET", "POST"])
+def series_edit(request, slug):
+    from . import series
+    key = session_id(request)
+    event = get_object_or_404(Event, slug=slug, status="published", kind="recurring", registration_mode="none")
+    series.authorize(key, event)
+    previous = event.recurrence_rules.order_by("-effective_from").first()
+    if not previous:
+        from django.http import Http404
+        raise Http404
+    start = max(series.local_today(), previous.effective_from) + timedelta(days=1)
+    post = request.POST if request.method == "POST" and "token" not in request.POST else None
+    form = SeriesForm(post, initial={"start": request.GET.get("from", start), "weeks": previous.interval_weeks,
+        "stop": previous.effective_to - timedelta(days=1) if previous.effective_to else None, "keep": True})
+    slots = SlotSet(post, initial=[dict(key=s.slot_key, day=s.weekday, clock=s.local_start_time,
+        minutes=s.duration_seconds // 60) for s in previous.slots.order_by("weekday", "local_start_time")])
+    context = dict(event=event, form=form, slots=slots)
+    try:
+        if request.method == "POST" and "token" in request.POST:
+            if not request.POST.get("confirm"):
+                raise ValidationError("Подтвердите изменение.")
+            series.apply(key, event, request.POST["token"])
+            return redirect("cms_event", slug=slug)
+        if form.is_valid() and slots.is_valid():
+            data = form.cleaned_data.copy()
+            for field in ("start", "stop"):
+                data[field] = str(data[field] or "")
+            data["slots"] = [dict(key=str(s["key"] or ""), day=s["day"], clock=str(s["clock"]),
+                                  minutes=s["minutes"]) for s in slots.cleaned_data if s and not s["DELETE"]]
+            token, changed, sample = series.review(key, event, data)
+            context.update(token=token, changed=changed, sample=sample, data=data)
+    except ValidationError as exc:
+        context["errors"] = exc.messages
+    invalid = context.get("errors") or (post is not None and not context.get("token"))
+    return render(request, "cms/series.html", context, status=400 if invalid else 200)

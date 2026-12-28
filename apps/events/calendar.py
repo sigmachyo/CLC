@@ -45,7 +45,8 @@ def calendar_context(params, now=None):
     categories = list(EventCategory.objects.filter(
         Q(pk__in=rows.order_by().values("event__category_id")) |
         Q(event__kind="recurring", event__show_in_calendar=True, event__status="published",
-          event__recurrence_rules__effective_to__isnull=True, event__recurrence_rules__isnull=False),
+          event__recurrence_rules__isnull=False) & (Q(event__recurrence_rules__effective_to__isnull=True) |
+          Q(event__recurrence_rules__effective_to__gt=today)),
         enabled=True).distinct().values_list("code", "label"))
     form = CalendarForm(params, today, categories)
     context = {"form": form, "categories": categories}

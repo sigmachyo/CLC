@@ -12,6 +12,7 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/events/item/<slug:slug>/series/", event_cms.series_edit, name="cms_series"),
     path("staff/events/item/<slug:slug>/meeting/<str:ref>/", event_cms.exception, name="cms_exception"),
     path("staff/events/", event_cms.listing, name="cms_events"),
     path("staff/events/new/", event_cms.edit, name="cms_event_new"),

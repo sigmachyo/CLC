@@ -191,10 +191,27 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Подтвердить изменение встречи").click()
             page.get_by_text("Открыть на сайте", exact=True).click()
             page.get_by_text("Мероприятие отменено.").wait_for()
+            page.goto(origin + "/staff/events/new/")
+            page.fill("[name=title]", "Тест серии")
+            page.fill("[name=description]", "Описание серии")
+            page.fill("[name=online_description]", "Тестовый онлайн-формат")
+            page.fill("[name=starts_at]", first.strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=ends_at]", (first + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=interval_weeks]", "1")
+            page.get_by_text("Сохранить черновик", exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Утвердить публикацию").click()
+            page.get_by_text("Изменить эту и следующие").nth(1).click()
+            series_path = page.url.removeprefix(origin)
+            page.fill("[name=form-0-minutes]", "45")
+            page.get_by_text("Проверить изменения", exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Опубликовать расписание").click()
+            page.get_by_text("Изменить расписание серии").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

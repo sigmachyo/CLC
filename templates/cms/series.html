@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Расписание серии — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_event' event.slug %}">К мероприятию</a>
+  <h1>{{ event.title }}</h1>
+  <p>Время Красноярска. Отсчёт недель начинается с понедельника выбранной недели.</p>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <h2>Проверка расписания</h2>
+      <p>С {{ data.start }} по {{ data.stop|default:"неопределённый срок" }}. Интервал в неделях — {{ data.weeks }}.</p>
+      <h3>Первые даты по правилу без исключений</h3>
+      <ul>{% for start,end in sample %}<li>{{ start|date:"d.m.Y H:i" }} — {{ end|date:"d.m.Y H:i" }}</li>{% endfor %}</ul>
+      <h3>Сохранённые встречи</h3>
+      {% for item in changed %}
+        <p>{{ item.row.nominal_local_date }} · {{ item.effect }}
+        {% if item.proposed %} · {{ item.proposed.0|date:"d.m.Y H:i" }} — {{ item.proposed.1|date:"d.m.Y H:i" }}{% endif %}
+        · Объявлений — {{ item.links }}</p>
+      {% empty %}<p>Привязанных встреч в этом периоде нет.</p>{% endfor %}
+      <label><input type="checkbox" name="confirm" required> Подтверждаю изменения с выбранной даты</label>
+      <button class="button">Опубликовать расписание</button>
+    {% else %}
+      {{ form.as_div }}
+      <p>Для смены дня недели отметьте прежнюю строку для удаления и добавьте новую. Ручные переносы и отмены сохранятся.</p>
+      {{ slots.management_form }}{{ slots.non_form_errors }}
+      {% for slot in slots %}
+        <details {% if slot.initial or slot.errors or slot.has_changed %}open{% endif %}>
+          <summary>{% if slot.initial %}Встреча{% else %}Добавить время{% endif %} №{{ forloop.counter }}</summary>
+          {{ slot.as_div }}
+        </details>
+      {% endfor %}
+      <button class="button">Проверить изменения</button>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

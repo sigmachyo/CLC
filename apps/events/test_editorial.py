@@ -231,3 +231,85 @@ class EventEditorTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(EventAudit.objects.filter(action="cancel").count(), 1)
+
+    def series_setup(self):
+        from .resolver import upcoming_virtual, pin
+        self.save(interval_weeks=1)
+        event = self.publish()
+        first = upcoming_virtual(event_id=event.pk)[0]
+        day = first.nominal_local_date + timedelta(days=7)
+        row = pin(event.pk, first.slot_key, day)
+        data = dict(start=str(day), stop=str(day), weeks=1, keep=False,
+                    slots=[dict(key=str(first.slot_key), day=day.isoweekday(), clock="09:30", minutes=60)])
+        return event, row, data
+
+    def test_series_form(self):
+        from .resolver import upcoming_virtual
+        event, row, data = self.series_setup()
+        url = "/staff/events/item/test/series/"
+        self.assertContains(self.client.get(url, secure=True), "Проверить изменения")
+        post = {"start":data["start"], "stop":data["stop"], "weeks":1,
+                "form-TOTAL_FORMS":14, "form-INITIAL_FORMS":1,
+                **{"form-0-"+k:v for k,v in data["slots"][0].items()}}
+        response = self.client.post(url, post, secure=True)
+        self.assertContains(response, "Новое время")
+        confirm = dict(token=response.context["token"], confirm="on")
+        self.assertEqual(self.client.post(url, confirm, secure=True).status_code, 302)
+        self.assertEqual(self.client.post(url, confirm, secure=True).status_code, 400)
+        row.refresh_from_db()
+        self.assertEqual(timezone.localtime(row.effective_start_at).strftime("%H:%M"), "09:30")
+        self.assertEqual(len(upcoming_virtual(event_id=event.pk)), 1)
+        self.assertEqual(event.recurrence_rules.get(version=2).effective_to, row.nominal_local_date+timedelta(days=1))
+
+    def test_series_keep_and_stale(self):
+        from .series import review, apply
+        event, row, data = self.series_setup()
+        with self.assertRaises(ValidationError):
+            review(self.key, event, dict(data, slots=data["slots"]*2))
+        token, _, _ = review(self.key, event, dict(data, keep=True))
+        before = row.effective_start_at
+        with patch.object(EventAudit.objects, "create", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            apply(self.key, event, token)
+        self.assertEqual(event.recurrence_rules.count(), 1)
+        apply(self.key, event, token)
+        row.refresh_from_db()
+        self.assertTrue(row.preserved)
+        self.assertEqual(row.effective_start_at, before)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_series_race(self):
+        from .series import review, apply
+        event, row, data = self.series_setup()
+        token, _, _ = review(self.key, event, data)
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return apply(self.key, event, token)
+            except ValidationError:
+                return None
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(EventAudit.objects.filter(action="rule").count(), 1)
+
+    def test_series_queries_and_new_binding(self):
+        from .series import review, apply, inspect
+        from .resolver import pin
+        event, row, data = self.series_setup()
+        token, _, _ = review(self.key, event, data)
+        for weeks in range(1, 10):
+            pin(event.pk, row.slot_key, row.nominal_local_date + timedelta(weeks=weeks))
+        with self.assertNumQueries(5):
+            _, changes, _ = inspect(event, data)
+        self.assertEqual(len(changes), 10)
+        with self.assertRaises(ValidationError):
+            apply(self.key, event, token)
+        fresh, _, _ = review(self.key, event, data)
+        PermissionGrant.objects.filter(capability="event.cancel").delete()
+        with self.assertRaises(PermissionDenied):
+            apply(self.key, event, fresh)
+        self.assertEqual(event.recurrence_rules.count(), 1)

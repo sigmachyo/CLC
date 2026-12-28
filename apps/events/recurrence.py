@@ -49,7 +49,7 @@ def _expected(rule,slots,start,end):
     return result
 
 @transaction.atomic
-def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots):
+def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots,effective_to=None,keep_existing=False):
     """Serialize revisions on Event; reject past and overlapping future changes.
     This is a domain operation for the future authorized CMS, not an exposed API.
     """
@@ -62,7 +62,9 @@ def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots):
     if not 1<=interval_weeks<=52 or not 1<=len(slots)<=14 or (effective_from-today).days>MAX_WINDOW_DAYS:
         raise ValidationError("Unsupported schedule range or number of slots.")
     previous=RecurrenceRule.objects.filter(event=event).order_by("-effective_from").first()
-    if previous and (previous.effective_from>=effective_from or previous.effective_to is not None):
+    if effective_to is not None and effective_to <= effective_from:
+        raise ValidationError("Дата окончания должна быть не раньше начала.")
+    if previous and previous.effective_from>=effective_from:
         raise ValidationError("Only a new forward revision of the latest open schedule is supported.")
     items=[_validate_slot(slot) for slot in slots]
     if len({s.slot_key for s in items})!=len(items) or len({(s.weekday,s.local_start_time) for s in items})!=len(items):
@@ -73,11 +75,11 @@ def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots):
         if data.get("slot_key") and item.slot_key not in previous_keys:
             raise ValidationError("Unknown previous schedule slot.")
     version=(RecurrenceRule.objects.filter(event=event).aggregate(v=Max("version"))["v"] or 0)+1
-    if previous:
+    if previous and (previous.effective_to is None or previous.effective_to > effective_from):
         previous.effective_to=effective_from
         previous.save(update_fields=["effective_to"])
     rule=RecurrenceRule.objects.create(event=event,version=version,effective_from=effective_from,
-        anchor_date=anchor_date,interval_weeks=interval_weeks)
+        anchor_date=anchor_date,interval_weeks=interval_weeks,effective_to=effective_to)
     for slot in items:
         slot.rule=rule
         slot.full_clean()
@@ -92,7 +94,14 @@ def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots):
         # Do not silently leave out-of-horizon existing commitments with old dates.
         raise ValidationError("Future materialized rows beyond supported revision horizon.")
     for row in existing:
-        if row.rescheduled_at or row.schedule_state!=EventOccurrence.State.SCHEDULED:
+        if row.effective_start_at and row.effective_start_at <= timezone.now():
+            continue
+        if keep_existing and row.schedule_state == "scheduled" and not row.rescheduled_at:
+            row.preserved = True
+            row.revision += 1
+            row.save(update_fields=["preserved", "revision"])
+            continue
+        if row.preserved or row.rescheduled_at or row.schedule_state!=EventOccurrence.State.SCHEDULED:
             continue
         key=(row.slot_key,row.nominal_local_date)
         if key in expected:

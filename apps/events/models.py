@@ -56,6 +56,7 @@ class Event(models.Model):
     def __str__(self):
         return self.title
 class EventOccurrence(models.Model):
+    preserved = models.BooleanField(default=False)
     class State(models.TextChoices):
         SCHEDULED = "scheduled", "По расписанию"
         POSTPONED = "postponed", "Перенесено"
