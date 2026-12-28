@@ -1,4 +1,6 @@
 from uuid import uuid4
+from datetime import timedelta
+from .resolver import upcoming_virtual, virtual, order
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -88,9 +90,24 @@ def listing(request):
         "draft": ("Черновики", Q(has_draft=True)), "cancelled": ("Отменённые", Q(cancelled=True)),
         "ended": ("Завершённые", Q(upcoming=None) & Exists(meetings.filter(effective_end_at__lte=now)))}
     selected = request.GET.get("filter", "")
+    if selected in ("future", "ended"):
+        ids = {row.event_id for row in upcoming_virtual(event_id__in=rows.order_by().values("pk"))}
+        if selected == "future":
+            filters[selected] = ("Предстоящие", Q(upcoming__isnull=False) | Q(pk__in=ids))
+        else:
+            rows = rows.exclude(pk__in=ids)
     if selected in filters:
         rows = rows.filter(filters[selected][1])
     page = Paginator(rows.order_by("-updated_at", "-pk"), 25).get_page(request.GET.get("page"))
+    regular = [item.pk for item in page if item.kind == "recurring"]
+    if regular:
+        computed = {}
+        for meeting in upcoming_virtual(event_id__in=regular):
+            computed.setdefault(meeting.event_id, meeting.effective_start_at)
+        for item in page:
+            first = computed.get(item.pk)
+            if first and (not item.upcoming or item.upcoming > first):
+                item.upcoming = first
     return render(request, "cms/events.html", {"page": page, "create": create, "q": query,
         "filters": [(key, val[0]) for key, val in filters.items()], "selected": selected})
 
@@ -144,6 +161,11 @@ def edit(request, slug=None):
         except ValidationError as error:
             errors = error.messages
     meetings = event.occurrences.order_by("effective_start_at", "pk") if fixed else []
+    if fixed and event.kind == "recurring":
+        today = timezone.localdate()
+        computed = virtual(today, today + timedelta(days=90), filters={"event_id": event.pk})
+        dated = meetings.filter(effective_end_at__gt=timezone.now())
+        meetings = sorted([*dated, *computed], key=order) + list(meetings.filter(schedule_state="postponed"))
     history = event.versions.exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
     return render(request, "cms/event.html", {"event": event, "form": form, "errors": errors,
         "draft": draft, "schedule": schedule, "fixed": fixed,
@@ -161,6 +183,8 @@ def preview(request, slug, number):
     for name in COPY:
         setattr(event, name, getattr(revision, name))
     meeting = event.occurrences.filter(effective_end_at__gt=timezone.now()).order_by("effective_start_at").first()
+    if event.kind == "recurring":
+        meeting = min(([meeting] if meeting else []) + upcoming_virtual(event_id=event.pk), key=order, default=None)
     if not meeting and not event.occurrences.exists() and revision.starts_at and revision.ends_at:
         meeting = EventOccurrence(event=event, effective_start_at=revision.starts_at, effective_end_at=revision.ends_at)
     if meeting:

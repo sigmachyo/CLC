@@ -54,13 +54,19 @@ def publish(item, revision):
 
 
 @transaction.atomic
-def mutate(key, slug, generation, action, *, data=None, number=None):
+def mutate(key, slug, generation, action, *, data=None, number=None, meeting=None):
     if action not in ("save", "restore", "release", "cancel", "hide"):
         raise ValidationError("Неизвестное действие.")
     cap = "content.edit" if action in ("save", "restore") else "content.publish"
     session, grants = editor(key, [cap], write=True)
     actor = session.staff.account.public_id
     now = timezone.now()
+    if action == "save" and meeting and not meeting.pk:
+        from apps.events.resolver import pin
+        concrete = pin(meeting.event_id, meeting.slot_key, meeting.nominal_local_date)
+        if concrete.effective_start_at != meeting.effective_start_at:
+            raise ValidationError("Время встречи изменилось. Проверьте расписание.")
+        data = dict(data, occurrence_id=concrete.pk)
     if action == "save" and generation == 0:
         candidate = AnnouncementRevision(author=actor, number=1, **data)
         check(candidate, now)

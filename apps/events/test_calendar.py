@@ -27,7 +27,7 @@ class CalendarTests(TestCase):
         stop = self.midnight + timedelta(days=30)
         self.meeting("just-inside", stop - timedelta(minutes=1))
         self.meeting("outside", stop)
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(4):
             result = self.client.get("/events/")
         self.assertEqual([x.event.slug for x in result.context["page_obj"]], ["continues", "just-inside"])
         self.assertContains(result, "5 октября 2030, 01:30")

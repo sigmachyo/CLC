@@ -12,7 +12,7 @@ from apps.accounts.models import Account, StaffAccess, PermissionGrant
 from apps.accounts.policy import valid_session
 from apps.accounts.verification import _require_sandbox
 from .models import Event, EventRevision, EventAudit, EventOccurrence
-from .recurrence import publish_rule, materialize, local_today, MAX_WINDOW_DAYS
+from .recurrence import publish_rule, MAX_WINDOW_DAYS
 
 CAPS = ("event.view", "event.manage", "event.publish", "event.cancel")
 COPY = ("title", "summary", "description", "category_id", "default_location_id", "online_description",
@@ -83,7 +83,6 @@ def apply_revision(event, draft, now):
             publish_rule(event_id=event.pk, effective_from=start.date(), anchor_date=start.date(),
                 interval_weeks=draft.interval_weeks, slots=[dict(weekday=start.isoweekday(),
                     local_start_time=start.time(), duration_seconds=int((draft.ends_at-draft.starts_at).total_seconds()))])
-            materialize(event_id=event.pk, start=local_today(), end=local_today()+timedelta(days=MAX_WINDOW_DAYS))
         else:
             EventOccurrence.objects.create(event=event, effective_start_at=draft.starts_at,
                                            effective_end_at=draft.ends_at)

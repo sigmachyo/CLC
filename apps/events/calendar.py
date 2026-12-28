@@ -9,6 +9,8 @@ from django.utils import timezone
 from .models import EventCategory
 from .recurrence import CHURCH_TZ
 from .services import public_occurrences
+from .resolver import virtual, order
+from django.db.models import Q
 
 
 def calendar_rows(now):
@@ -40,8 +42,11 @@ def calendar_context(params, now=None):
     now = now or timezone.now()
     today = now.astimezone(CHURCH_TZ).date()
     rows = calendar_rows(now)
-    categories = list(EventCategory.objects.filter(enabled=True, pk__in=rows.order_by().values(
-        "event__category_id")).values_list("code", "label"))
+    categories = list(EventCategory.objects.filter(
+        Q(pk__in=rows.order_by().values("event__category_id")) |
+        Q(event__kind="recurring", event__show_in_calendar=True, event__status="published",
+          event__recurrence_rules__effective_to__isnull=True, event__recurrence_rules__isnull=False),
+        enabled=True).distinct().values_list("code", "label"))
     form = CalendarForm(params, today, categories)
     context = {"form": form, "categories": categories}
     if not form.is_valid():
@@ -53,6 +58,13 @@ def calendar_context(params, now=None):
     start = datetime.combine(day, time.min, tzinfo=CHURCH_TZ)
     stop = start + timedelta(days=span)
     window = rows.filter(effective_start_at__lt=stop, effective_end_at__gt=start)
+    filters = {"event__show_in_calendar": True}
+    if category:
+        filters.update(event__category__enabled=True, event__category__code=category)
+    computed = [r for r in virtual(day-timedelta(days=7), stop.date(), filters=filters)
+                if r.effective_end_at > max(start, now)]
+    if computed:
+        window = sorted([*window, *computed], key=order)
     page = Paginator(window, 20).get_page(params.get("page"))
     query = {"span": span, "category": category}
     context.update(page_obj=page, start=day, end=stop.date() - timedelta(days=1),
@@ -61,6 +73,9 @@ def calendar_context(params, now=None):
                    previous=urlencode(dict(query, day=max(today, day-timedelta(days=span)))) if day > today else None)
     if not page.paginator.count:
         first = rows.filter(effective_start_at__gte=stop, schedule_state="scheduled").first()
+        if stop.year < 9998:
+            computed = virtual(stop.date(), stop.date()+timedelta(days=460), filters=filters, first_only=True)
+            first = min(([first] if first else []) + computed, key=order, default=None)
         if first:
             date = first.effective_start_at.astimezone(CHURCH_TZ).date()
             context.update(nearest=date, jump=urlencode(dict(query, day=date)))

@@ -4,7 +4,7 @@
   {% if hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
   {% elif hero_event %}
-  <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?occurrence={{ hero_event.public_id }}">О мероприятии</a></div>
+  <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% else %}
   <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>Добро пожаловать<br>в kclc</h1><p>Приглашаем вас познакомиться с нашей церковью.</p><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a></div>
   {% endif %}

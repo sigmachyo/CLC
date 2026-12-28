@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-from datetime import timedelta
+from .resolver import upcoming_virtual, order
 from .models import Event, EventOccurrence
 def public_occurrences():
     return EventOccurrence.objects.filter(event__status=Event.Status.PUBLISHED).select_related(
@@ -13,13 +13,20 @@ def upcoming(now=None):
         effective_end_at__gt=now).order_by("effective_start_at","pk")
 def next_service(now=None):
     now = now or timezone.now()
-    return upcoming(now).filter(event__is_main_service=True, effective_start_at__gte=now).first()
+    stored = upcoming(now).filter(event__is_main_service=True, effective_start_at__gte=now).first()
+    computed = upcoming_virtual(now, include_running=False, event__is_main_service=True)
+    return min(([stored] if stored else []) + computed, key=order, default=None)
 def home_events(now=None):
     now = now or timezone.now()
     rows = upcoming(now).filter(event__show_on_home=True, event__is_main_service=False, effective_start_at__gte=now)
     from django.db.models import OuterRef, Subquery
     earliest = rows.filter(event_id=OuterRef("event_id")).values("pk")[:1]
-    return list(rows.filter(pk=Subquery(earliest))[:3])
+    stored = list(rows.filter(pk=Subquery(earliest))[:3])
+    computed = upcoming_virtual(now, include_running=False, event__show_on_home=True, event__is_main_service=False)
+    result = {}
+    for meeting in sorted(stored + computed, key=order):
+        result.setdefault(meeting.event_id, meeting)
+    return list(result.values())[:3]
 @transaction.atomic
 def create_one_off(*, slug, title, starts_at, ends_at, **fields):
     if timezone.is_naive(starts_at) or timezone.is_naive(ends_at) or ends_at <= starts_at:

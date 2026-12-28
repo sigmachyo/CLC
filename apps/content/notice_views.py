@@ -3,7 +3,8 @@ from uuid import uuid4
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q
+from datetime import timedelta
+from apps.events.resolver import virtual, order
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -17,9 +18,8 @@ from .notices import mutate, values
 from .services import active_announcements
 
 
-class MeetingField(forms.ModelChoiceField):
-    def label_from_instance(self, obj):
-        return f"{timezone.localtime(obj.effective_start_at):%d.%m.%Y %H:%M} · {obj.event.title}"
+def option(row):
+    return str(row.pk) if row.pk else f"{row.event_id}:{row.slot_key}:{row.nominal_local_date}"
 
 
 def date_field(label, required=True):
@@ -30,8 +30,7 @@ def date_field(label, required=True):
 class NoticeForm(forms.Form):
     generation = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
     token = forms.UUIDField(widget=forms.HiddenInput)
-    occurrence = MeetingField(label="Связать с проведением", queryset=None, required=False,
-                              empty_label="Самостоятельное объявление")
+    occurrence = forms.ChoiceField(label="Связать с проведением", required=False)
     title = forms.CharField(label="Заголовок", max_length=200, required=False)
     summary = forms.CharField(label="Описание", max_length=3000, required=False,
                               widget=forms.Textarea(attrs={"rows": 4}))
@@ -47,11 +46,24 @@ class NoticeForm(forms.Form):
         super().__init__(*args, **kwargs)
         upcoming_rows = upcoming()
         matches = upcoming_rows.filter(event__title__icontains=search) if search else upcoming_rows
-        options = Q(pk__in=matches.values("pk")[:50])
-        selected = self.data.get("occurrence") if self.is_bound else self.initial.get("occurrence")
-        if selected and str(selected).isascii() and str(selected).isdigit() and len(str(selected)) <= 18:
-            options |= Q(pk=int(selected))
-        self.fields["occurrence"].queryset = upcoming_rows.filter(options)
+        today = timezone.localdate()
+        filters = {"event__title__icontains": search} if search else {}
+        now = timezone.now()
+        computed = [r for r in virtual(today-timedelta(days=7), today+timedelta(days=83),
+                                        filters=filters) if r.effective_end_at > now]
+        rows = sorted([*matches[:50], *computed], key=order)[:50]
+        selected = str(self.initial.get("occurrence") or "")
+        if selected and selected not in {option(row) for row in rows}:
+            original = upcoming_rows.filter(pk=selected).first()
+            if original:
+                rows.append(original)
+        self.meetings = {option(row): row for row in rows}
+        self.fields["occurrence"].choices = [("", "Самостоятельное объявление")] + [
+            (key, f"{timezone.localtime(row.effective_start_at):%d.%m.%Y %H:%M} · {row.event.title}")
+            for key, row in self.meetings.items()]
+
+    def clean_occurrence(self):
+        return self.meetings.get(self.cleaned_data["occurrence"])
 
     def clean(self):
         data = super().clean()
@@ -119,7 +131,7 @@ def edit(request, slug=None):
                 token, generation = data.pop("token"), data.pop("generation")
                 meeting = data.pop("occurrence")
                 data["occurrence_id"] = meeting.pk if meeting else None
-                saved = mutate(key, slug or token.hex, generation, "save", data=data)
+                saved = mutate(key, slug or token.hex, generation, "save", data=data, meeting=meeting)
                 return redirect("cms_notice", slug=saved.slug)
             decision = Decision(request.POST)
             if action in ("release", "restore", "hide", "cancel") and item and decision.is_valid():

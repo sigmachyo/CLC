@@ -74,7 +74,8 @@ class EventEditorTests(TransactionTestCase):
         self.save(interval_weeks=1)
         event = self.publish()
         ids = list(event.occurrences.order_by("pk").values_list("public_id", flat=True))
-        self.assertGreater(len(ids), 10)
+        self.assertEqual(ids, [])
+        self.assertContains(self.client.get("/events/"), "Конференция")
         data = dict(self.data, starts_at=None, ends_at=None, title="Замена")
         mutate(self.key, "test", 2, "save", data=data)
         self.assertContains(self.client.get("/events/test/"), "Конференция")
@@ -113,3 +114,50 @@ class EventEditorTests(TransactionTestCase):
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(EventOccurrence.objects.count(), 1)
         self.assertEqual(EventAudit.objects.filter(action="publish").count(), 1)
+
+    def test_virtual_dates_are_read_only_until_linked(self):
+        from .services import reschedule
+        from .resolver import upcoming_virtual
+        from django.utils.html import escape
+        self.save(interval_weeks=1)
+        event = self.publish()
+        first = upcoming_virtual(event_id=event.pk)[0]
+        url = "/events/test/?" + first.link_query
+        self.assertContains(self.client.get("/events/"), escape(first.link_query))
+        self.assertContains(self.client.get(url), "Конференция")
+        self.assertContains(self.client.get("/staff/events/?filter=future", secure=True), "Конференция")
+        distant = timezone.localdate(first.effective_start_at) + timedelta(days=364)
+        self.assertContains(self.client.get("/events/", {"day": distant, "span": 1}), "Конференция")
+        self.assertFalse(event.occurrences.exists())
+        choice = f"{event.pk}:{first.slot_key}:{first.nominal_local_date}"
+        form = {"generation": 0, "token": str(uuid4()), "occurrence": choice,
+                "action": "save", "show_from": timezone.localtime().strftime("%Y-%m-%dT%H:%M"),
+                "position": 0}
+        self.assertEqual(self.client.post("/staff/notices/new/", form, secure=True).status_code, 302)
+        concrete = event.occurrences.get()
+        self.assertEqual(concrete.slot_key, first.slot_key)
+        moved = reschedule(occurrence_id=concrete.public_id, expected_revision=1,
+            starts_at=first.effective_start_at+timedelta(days=1), ends_at=first.effective_end_at+timedelta(days=1))
+        self.assertContains(self.client.get(url), "Время мероприятия изменилось")
+        self.assertEqual(self.client.get(url).context["occurrence"].pk, moved.pk)
+        self.assertNotContains(self.client.get("/events/", {"day": first.nominal_local_date, "span": 1}), "Конференция")
+        self.assertEqual(event.occurrences.count(), 1)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_parallel_references(self):
+        from .resolver import pin, upcoming_virtual
+        self.save(interval_weeks=1)
+        event = self.publish()
+        first = upcoming_virtual(event_id=event.pk)[0]
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return pin(event.pk, first.slot_key, first.nominal_local_date).public_id
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(len(set(pool.map(run, range(2)))), 1)
+        self.assertEqual(event.occurrences.count(), 1)

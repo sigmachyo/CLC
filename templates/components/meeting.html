@@ -1,11 +1,11 @@
 <article class="meeting">
   <div class="date"><span>{{ meeting.effective_start_at|date:"j" }}</span><small>{{ meeting.effective_start_at|date:"E" }}</small></div>
-  <div class="meeting-body"><h3><a href="{% url 'event_detail' meeting.event.slug %}?occurrence={{ meeting.public_id }}">{{ meeting.event.title }}</a></h3>
+  <div class="meeting-body"><h3><a href="{% url 'event_detail' meeting.event.slug %}?{{ meeting.link_query }}">{{ meeting.event.title }}</a></h3>
     {% if meeting.schedule_state == 'cancelled' %}<p class="notice">Отменено</p>{% elif meeting.rescheduled_at %}<p class="notice">Перенесено</p>{% endif %}
     <p>{% include "components/meeting_time.html" %}</p>
     <p>{% if meeting.public_location %}{{ meeting.public_location.name }}{% elif meeting.event.online_description %}Онлайн{% else %}Место уточняется{% endif %}</p>
     <p>{% if meeting.event.category.enabled %}{{ meeting.event.category.label }} · {% endif %}{% if meeting.schedule_state == "scheduled" %}{{ meeting.event.get_registration_mode_display }}{% endif %}</p>
     {% if meeting.event.summary %}<p>{{ meeting.event.summary }}</p>{% endif %}
   </div>
-  <a class="arrow" href="{% url 'event_detail' meeting.event.slug %}?occurrence={{ meeting.public_id }}" aria-label="Подробнее: {{ meeting.event.title }}">→</a>
+  <a class="arrow" href="{% url 'event_detail' meeting.event.slug %}?{{ meeting.link_query }}" aria-label="Подробнее: {{ meeting.event.title }}">→</a>
 </article>

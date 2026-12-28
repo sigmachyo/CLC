@@ -81,6 +81,12 @@ class EventOccurrence(models.Model):
         indexes = [models.Index(fields=["effective_start_at","effective_end_at"],name="events_time_window"),
                    models.Index(fields=["effective_start_at", "id"], name="calendar_chronology")]
     @property
+    def link_query(self):
+        if self.pk:
+            return f"occurrence={self.public_id}"
+        return f"slot={self.slot_key}&day={self.nominal_local_date.isoformat()}"
+
+    @property
     def public_location(self):
         loc = self.location_override or self.event.default_location
         return loc if loc and loc.publicly_permitted else None
