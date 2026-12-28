@@ -35,17 +35,38 @@ class ContactPoint(models.Model):
             RegexValidator(r"^\+[1-9][0-9]{7,14}$", "Используйте международный формат.")(self.value)
 
 
+class RegionalChurch(models.Model):
+    city = models.CharField(max_length=100)
+    name = models.CharField(max_length=200)
+    public_address = models.CharField(max_length=300, blank=True)
+    email = models.EmailField(blank=True)
+    website = models.URLField(blank=True)
+    description = models.CharField(max_length=500, blank=True)
+    approved = models.BooleanField(default=False)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(approved=False) | (
+            Q(verified_at__isnull=False, withdrawn_at=None) & ~Q(city="") & ~Q(name="") &
+            (~Q(email="") | ~Q(website=""))), name="region_source_required")]
+        indexes = [models.Index(fields=["city", "name", "id"], condition=Q(approved=True), name="region_order")]
+
+
 class DirectoryEntry(models.Model):
     """Stable editorial record. Only the linked public projection is used outside CMS."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     contact = models.OneToOneField(ContactPoint, null=True, on_delete=models.PROTECT)
     location = models.OneToOneField(Location, null=True, on_delete=models.PROTECT)
+    region = models.OneToOneField(RegionalChurch, null=True, on_delete=models.PROTECT)
     draft = models.JSONField(default=dict, blank=True)
     generation = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=(
-            Q(contact=None, location__isnull=False) | Q(location=None, contact__isnull=False)
+            Q(contact=None, location__isnull=False, region=None) |
+            Q(location=None, contact__isnull=False, region=None) |
+            Q(location=None, contact=None, region__isnull=False)
         ), name="directory_one_projection")]
 
 

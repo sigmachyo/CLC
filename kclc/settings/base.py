@@ -76,3 +76,9 @@ def postgres_config():
             "HOST": os.environ["DB_HOST"], "PORT": os.environ.get("DB_PORT", "5432"),
             "CONN_MAX_AGE": 0, "CONN_HEALTH_CHECKS": True,
             "OPTIONS": {"connect_timeout": 5}}
+
+# Preliminary D21.3 intervals. External website hosts require explicit approval.
+LOCATION_REVIEW_DAYS = 180
+REGION_REVIEW_DAYS = 90
+DIRECTORY_GRACE_DAYS = 14
+REGION_WEBSITE_HOSTS = ()

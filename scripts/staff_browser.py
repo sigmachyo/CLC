@@ -220,10 +220,22 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("На сайте", exact=True).wait_for()
             page.goto(origin + "/visit/")
             page.locator("main a[href='mailto:office@example.invalid']").wait_for()
+            page.goto(origin + "/staff/directory/")
+            page.get_by_text("Добавить церковь в другом городе").click()
+            page.fill("[name=city]", "Тестоград")
+            page.fill("[name=name]", "Пример")
+            page.fill("[name=email]", "other@example.invalid")
+            page.get_by_text("Сохранить черновик", exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Опубликовать черновик").click()
+            page.get_by_text("На сайте", exact=True).wait_for()
+            page.goto(origin + "/map/")
+            page.get_by_text("Церкви в других городах", exact=True).click()
+            page.locator("main a[href='mailto:other@example.invalid']").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/places/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

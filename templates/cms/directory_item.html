@@ -3,11 +3,11 @@
 {% block content %}
 <section class="reading account-panel">
   <a href="{% url 'cms_directory' %}">Контакты и места</a>
-  <h1>{% if kind == "contact" %}Официальный контакт{% else %}Публичное место{% endif %}</h1>
+  <h1>{% if kind == "contact" %}Официальный контакт{% elif kind == "region" %}Церковь в другом городе{% else %}Публичное место{% endif %}</h1>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
   {% if item.withdrawn_at %}<p>Разрешение отозвано.</p>{% else %}
-    {% if item.approved and item.verified_at %}<h2>На сайте</h2>
-      <p>{{ item.label }} {{ item.value }} {{ item.name }} {{ item.public_address }}</p>
+    {% if expired %}<p>Скрыто до проверки</p>{% elif item.approved and item.verified_at %}<h2>На сайте</h2>
+      <p>{{ item.label }} {{ item.value }} {{ item.city }} {{ item.name }} {{ item.email }} {{ item.website }} {{ item.description }} {{ item.public_address }}</p>
     {% endif %}
     {% if edit %}
       <form method="post">{% csrf_token %}
@@ -18,11 +18,11 @@
     {% endif %}
     {% if entry %}
       {% if kind == "contact" %}<p>Страница для гостей показывает до 12 контактов. Первый также виден в подвале сайта.</p>
-      {% else %}<p>Мероприятий с этим адресом — {{ events }}. Отдельных привязок встреч — {{ overrides }}.</p>{% endif %}
+      {% elif kind == "region" %}<p>Подтвердите право на включение в каталог и официальный источник. Повторная проверка требует сохранения и публикации проверенной версии.</p>{% else %}<p>Исправляйте только ошибки. При переезде создайте новое место.</p><p>Мероприятий с этим адресом — {{ events }}. Отдельных привязок встреч — {{ overrides }}.</p>{% endif %}
       {% if entry.draft %}
         <h2>Сохранённый черновик</h2>
         {% if kind == "contact" %}<p>{{ entry.draft.label }} · {{ entry.draft.value }} · Порядок {{ entry.draft.position }}</p>
-        {% else %}<p>{{ entry.draft.name }} · {{ entry.draft.public_address }} · В каталоге — {{ entry.draft.catalog_visible|yesno:"да,нет" }}</p>{% endif %}
+        {% elif kind == "region" %}<p>{{ entry.draft.city }} · {{ entry.draft.name }} · {{ entry.draft.public_address }} {{ entry.draft.description }} {{ entry.draft.email }} {{ entry.draft.website }}</p>{% else %}<p>{{ entry.draft.name }} · {{ entry.draft.public_address }} · В каталоге — {{ entry.draft.catalog_visible|yesno:"да,нет" }}</p>{% endif %}
       {% endif %}
       {% if publish %}
         <form method="post">{% csrf_token %}

@@ -3,16 +3,20 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Контакты и места</h1>
+  <p><a href="?review=1">Требуют проверки</a> · <a href="{% url "cms_directory" %}">Все записи</a></p>
   {% if edit %}
     <p><a href="{% url 'cms_directory_item' 'contact' contact_id %}">Добавить контакт</a></p>
     <p><a href="{% url 'cms_directory_item' 'location' location_id %}">Добавить место</a></p>
+    <p><a href="{% url "cms_directory_item" "region" region_id %}">Добавить церковь в другом городе</a></p>
   {% endif %}
   {% for entry in page %}
-    {% with item=entry.contact|default:entry.location %}
+    {% with item=entry.contact|default:entry.location|default:entry.region %}
       <p>{% if item.withdrawn_at %}Разрешение отозвано{% else %}
         {% if entry.contact_id %}<a href="{% url 'cms_directory_item' 'contact' entry.pk %}">{{ item.label }}</a>
-        {% else %}<a href="{% url 'cms_directory_item' 'location' entry.pk %}">{{ item.name }}</a>{% endif %}
-        · {% if item.approved and item.verified_at %}Опубликовано{% else %}Скрыто{% endif %}
+        {% elif entry.region_id %}<a href="{% url "cms_directory_item" "region" entry.pk %}">{{ item.city }} · {{ item.name }}</a>
+        {% else %}<a href="{% url "cms_directory_item" "location" entry.pk %}">{{ item.name }}</a>{% endif %}
+        · {% if entry.expired %}Скрыто до проверки{% elif item.approved and item.verified_at %}Опубликовано{% else %}Скрыто{% endif %}
+        {% if entry.overdue %} · Проверьте сведения от {{ item.verified_at|date:"d.m.Y" }}{% endif %}
         {% if entry.draft %} · Есть черновик{% endif %}
       {% endif %}</p>
     {% endwith %}

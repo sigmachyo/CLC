@@ -13,7 +13,8 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
-    path("places/", church.places, name="places"),
+    path("regional-churches/", church.regions, name="regions"),
+    path("map/", church.places, name="places"),
     path("staff/directory/", church.directory, name="cms_directory"),
     path("staff/directory/<slug:kind>/<uuid:pk>/", church.edit, name="cms_directory_item"),
     path("staff/events/item/<slug:slug>/series/", event_cms.series_edit, name="cms_series"),

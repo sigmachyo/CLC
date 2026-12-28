@@ -51,15 +51,15 @@ class DirectoryTests(TransactionTestCase):
     def test_location(self):
         change(self.key, self.pk, "location", 0, "save", dict(name="Зал", public_address="Тестовый адрес",
                                                             catalog_visible=True))
-        self.assertNotContains(self.client.get("/places/"), "Тестовый адрес")
+        self.assertNotContains(self.client.get("/map/"), "Тестовый адрес")
         row = change(self.key, self.pk, "location", 1, "publish", confirmed=True)
         now = timezone.now()
         create_one_off(slug="test", title="Тест", status="published", default_location=row.location,
                        starts_at=now+timedelta(days=1), ends_at=now+timedelta(days=2))
-        for path in ("/places/", "/events/test/"):
+        for path in ("/map/", "/events/test/"):
             self.assertContains(self.client.get(path), "Тестовый адрес")
         change(self.key, self.pk, "location", 2, "hide", confirmed=True)
-        for path in ("/places/", "/events/test/"):
+        for path in ("/map/", "/events/test/"):
             self.assertNotContains(self.client.get(path), "Тестовый адрес")
 
     def test_atomic_and_revoked(self):
@@ -88,3 +88,34 @@ class DirectoryTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(bool(x) for x in pool.map(publish, range(2))), 1)
         self.assertEqual(DirectoryAudit.objects.count(), 2)
+
+    @override_settings(REGION_WEBSITE_HOSTS=("church.example.invalid",))
+    def test_region_expiry_and_host_removal(self):
+        data = dict(city="Тестоград", name="Пример", website="https://church.example.invalid/")
+        for url in ("", "http://church.example.invalid/", data["website"]+"?token=test"):
+            with self.assertRaises(ValidationError):
+                change(self.key, self.pk, "region", 0, "save", dict(data, website=url))
+        change(self.key, self.pk, "region", 0, "save", data)
+        self.assertNotContains(self.client.get("/regional-churches/"), data["city"])
+        item = change(self.key, self.pk, "region", 1, "publish", confirmed=True).region
+        with self.assertNumQueries(3):
+            self.assertContains(self.client.get("/regional-churches/"), data["website"])
+        with self.settings(REGION_WEBSITE_HOSTS=()):
+            self.assertNotContains(self.client.get("/regional-churches/"), data["city"])
+        item.verified_at = timezone.now() - timedelta(days=91)
+        item.save()
+        self.assertContains(self.client.get("/staff/directory/?review=1", secure=True), data["city"])
+        self.assertContains(self.client.get("/regional-churches/"), data["city"])
+        item.verified_at -= timedelta(days=14)
+        item.save()
+        self.assertNotContains(self.client.get("/regional-churches/"), data["city"])
+        self.assertContains(self.client.get("/staff/directory/", secure=True), "Скрыто до проверки")
+
+    def test_local_review_does_not_remove_stable_address(self):
+        data = dict(name="Зал", public_address="Тестовый адрес", catalog_visible=True)
+        change(self.key, self.pk, "location", 0, "save", data)
+        item = change(self.key, self.pk, "location", 1, "publish", confirmed=True).location
+        item.verified_at = timezone.now()-timedelta(days=200)
+        item.save()
+        self.assertContains(self.client.get("/staff/directory/?review=1", secure=True), "Проверьте сведения")
+        self.assertContains(self.client.get("/map/"), data["public_address"])

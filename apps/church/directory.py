@@ -1,10 +1,13 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.accounts.editorial import editor
-from .models import ContactPoint, Location, DirectoryEntry, DirectoryAudit
+from .models import RegionalChurch, ContactPoint, Location, DirectoryEntry, DirectoryAudit
 
 CAPS = ("content.edit", "content.publish")
 
@@ -26,11 +29,44 @@ class LocationForm(forms.ModelForm):
         labels = dict(name="Название места", catalog_visible="Показывать в каталоге мест")
 
 
-FORMS = {"contact": ContactForm, "location": LocationForm}
+def sites():
+    return tuple("https://" + host + "/" for host in settings.REGION_WEBSITE_HOSTS)
+
+
+class RegionForm(forms.ModelForm):
+    website = forms.CharField(label="Официальный сайт", required=False, max_length=200,
+                              help_text="Только согласованный адрес вида https://example.invalid/")
+
+    class Meta:
+        model = RegionalChurch
+        fields = ("city", "name", "email", "website", "public_address", "description")
+        labels = dict(city="Город", name="Официальное название", email="Организационная почта",
+                      public_address="Публичный адрес", description="Описание")
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+    def clean_website(self):
+        value = self.cleaned_data["website"]
+        if value and value not in sites():
+            raise ValidationError("Адрес отсутствует в списке согласованных сайтов.")
+        return value
+
+    def clean(self):
+        values = super().clean()
+        if not values.get("email") and not values.get("website"):
+            raise ValidationError("Укажите подтверждённую почту или официальный сайт.")
+        return values
+
+
+def due(kind, grace=False):
+    days = settings.REGION_REVIEW_DAYS if kind == "region" else settings.LOCATION_REVIEW_DAYS
+    return timezone.now() - timedelta(days=days + (settings.DIRECTORY_GRACE_DAYS if grace else 0))
+
+
+FORMS = {"contact": ContactForm, "location": LocationForm, "region": RegionForm}
 
 
 def projection(entry):
-    return entry.contact if entry.contact_id else entry.location
+    return entry.contact or entry.location or entry.region
 
 
 @transaction.atomic
@@ -74,6 +110,8 @@ def change(key, pk, kind, generation, action, data=None, *, confirmed=False):
             item.withdrawn_at = timezone.now()
             if kind == "contact":
                 item.label, item.value = "", ""
+            elif kind == "region":
+                item.city = item.name = item.public_address = item.description = item.email = item.website = ""
             else:
                 item.name, item.public_address, item.catalog_visible = "", "", False
         item.save()

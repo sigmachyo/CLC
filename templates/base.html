@@ -24,7 +24,7 @@
 <footer class="site-footer"><div class="shell footer-inner">
   <div><strong>kclc</strong><p>Церковь Христианской Жизни · Красноярск</p></div>
   {% if contacts %}<div>{% with point=contacts.0 %}{% include "components/contact.html" %}{% endwith %}</div>{% endif %}
-  <nav aria-label="Дополнительная навигация"><a href="{% url "places" %}">Места</a><a href="{% url 'about' %}">О церкви</a><a href="{% url 'visit' %}">Контакты</a><a href="{% url 'events' %}">Мероприятия</a></nav>
+  <nav aria-label="Дополнительная навигация"><a href="{% url "places" %}">Места и церкви</a><a href="{% url 'about' %}">О церкви</a><a href="{% url 'visit' %}">Контакты</a><a href="{% url 'events' %}">Мероприятия</a></nav>
 </div></footer>
 </body>
 </html>
