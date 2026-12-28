@@ -148,7 +148,9 @@ def complete(pk,browser,participants,*,consent):
     row=meeting_lock(initial.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
     policy.occurrence=row
-    proof=GuestProof.objects.select_for_update().get(pk=pk)
+    proof=GuestProof.objects.select_for_update().filter(pk=pk,owner_digest=digest).first()
+    if not proof:
+        raise ValidationError("Повторите подтверждение почты.")
     now=timezone.now()
     if proof.used_at:
         return Booking.objects.get(operation=pk,owner_digest=digest)

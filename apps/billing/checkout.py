@@ -115,7 +115,9 @@ def place(pk,browser,token,consent):
     meeting=meeting_lock(initial.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
     policy.occurrence=meeting
-    proof=GuestProof.objects.select_for_update().get(pk=pk)
+    proof=GuestProof.objects.select_for_update().filter(pk=pk,owner_digest=digest).first()
+    if not proof:
+        raise ValidationError("Повторите подтверждение почты.")
     if proof.used_at:
         return Order.objects.get(operation=pk,owner_digest=digest)
     try:

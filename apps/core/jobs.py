@@ -87,6 +87,9 @@ def execute_claim(claim,now=None):
     elif job.kind == Job.Kind.AUTH_CLEANUP:
         cleanup_expired_proofs(now=now, limit=200)
         cleanup_sessions(now)
+        if settings.ENABLE_REGISTRATION_SANDBOX:
+            from apps.registration.maintenance import cleanup
+            cleanup(now)
     else:
         raise ValueError("Unsupported job kind")
     job.state=Job.State.DONE
