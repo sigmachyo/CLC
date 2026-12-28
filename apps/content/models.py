@@ -12,6 +12,7 @@ class Page(models.Model):
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(code__in=["about","visit","alpha","home"]),name="content_page_code")]
 class PageRevision(models.Model):
+    alpha_event = models.ForeignKey("events.Event", on_delete=models.PROTECT, null=True, blank=True)
     page = models.ForeignKey(Page, on_delete=models.PROTECT, related_name="revisions")
     working = models.BooleanField(default=False)
     author = models.UUIDField(null=True)

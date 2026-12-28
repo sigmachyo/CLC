@@ -21,6 +21,18 @@
   {% endif %}
 {% endfor %}
 {% if service %}<h2>Ближайшее богослужение</h2>{% include 'components/meeting.html' with meeting=service %}{% endif %}
+{% if code == "alpha" %}
+  <section>
+    <h2>Ближайший набор</h2>
+    {% if intake %}
+      {% include "components/meeting.html" with meeting=intake %}
+      {% if intake.event.registration_mode != "none" and not preview %}
+        <p><a class="button" href="{% url 'event_detail' intake.event.slug %}?{{ intake.link_query }}">Присоединиться</a></p>
+      {% endif %}
+    {% else %}<p>Дата следующего набора уточняется.</p>{% endif %}
+    {% if contacts %}<a href="{% url 'visit' %}#contacts">Уточнить участие у организаторов</a>{% endif %}
+  </section>
+{% endif %}
 {% if code == 'visit' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Официальные контакты уточняются.</p>{% endfor %}</section>{% endif %}
 </article>
 {% endblock %}

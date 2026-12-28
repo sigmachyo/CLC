@@ -32,7 +32,8 @@ def home_defaults():
 
 
 def snapshot(revision):
-    return {"title": revision.title, "body": revision.body,
+    return {**({"alpha_event_id":revision.alpha_event_id} if revision.alpha_event_id else {}),
+            "title": revision.title, "body": revision.body,
             "blocks": [{k: getattr(block, k) for k in FIELDS} for block in revision.blocks.all()]}
 
 
@@ -45,6 +46,10 @@ def validate(code, data, *, publishing=False):
         raise ValidationError("Проверьте заголовок и длину текста.")
     if publishing and not data["body"].strip():
         raise ValidationError("Перед публикацией добавьте вводный текст.")
+    if data.get("alpha_event_id") is not None:
+        from apps.events.models import Event
+        if code!="alpha" or not Event.objects.filter(pk=data["alpha_event_id"],status="published").exists():
+            raise ValidationError("Выберите опубликованное мероприятие для Альфа-курса.")
     if code=="home":
         if len(data["blocks"])!=5 or {b["kind"] for b in data["blocks"]}!=set(HOME_SECTIONS):
             raise ValidationError("Каждый из пяти разделов главной должен присутствовать один раз.")
@@ -120,6 +125,7 @@ def change(key, code, generation, action, *, data=None, version=None, due=None):
                                  working=True)
         if source:
             draft.source_version = source
+        draft.alpha_event_id=data.get("alpha_event_id")
         draft.title, draft.body = data["title"], data["body"]
         draft.author, draft.checksum = actor, digest
         draft.save()

@@ -32,9 +32,26 @@ def simple_page(request,code):
     return render(request, "info.html", info_context(code, item.published_revision if item else None))
 
 
+def next_intake(event_id):
+    from django.utils import timezone
+    from apps.events.services import upcoming
+    from apps.events.resolver import upcoming_virtual,order
+    from apps.events.models import Event
+    now=timezone.now()
+    event=Event.objects.filter(pk=event_id,status="published").first()
+    if not event:
+        return None
+    row=upcoming(now).filter(event_id=event_id,effective_start_at__gt=now).first()
+    if event.kind=="recurring":
+        computed=upcoming_virtual(now,include_running=False,event_id=event_id)
+        return min(([row] if row else [])+computed,key=order,default=None)
+    return row
+
+
 def info_context(code, revision):
     return {"code": code, "title": revision.title if revision else Page.Code(code).label, "revision": revision,
         "blocks": revision.blocks.filter(hidden=False) if revision else [],
+        "intake":next_intake(revision.alpha_event_id) if code=="alpha" and revision and revision.alpha_event_id else None,
         "service":next_service() if code in ["about","visit"] else None}
 @require_safe
 def announcement_detail(request,slug):

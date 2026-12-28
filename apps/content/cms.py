@@ -74,6 +74,12 @@ def page(request, code):
     operation = request.POST.get("action") if request.method == "POST" else None
     posted = request.POST if operation == "save" else None
     form = DraftForm(posted, initial={**data, "generation": generation})
+    if code=="alpha":
+        from apps.events.models import Event
+        form.fields["alpha_event_id"]=forms.ModelChoiceField(label="Ближайший набор",
+            queryset=Event.objects.filter(status="published").order_by("title","pk"),
+            required=False,empty_label="Без привязки к мероприятию")
+        form.fields["alpha_event_id"].label_from_instance=lambda event: f"{event.title} ({event.slug})"
     if code=="home":
         form.fields["title"].label="Заголовок приглашения (до 100 знаков)"
         form.fields["body"].label="Приглашение без эфира и баннера (до 350 знаков)"
@@ -95,6 +101,9 @@ def page(request, code):
                 if form.is_valid() and blocks.is_valid():
                     payload = dict(form.cleaned_data)
                     expected = payload.pop("generation")
+                    event=payload.pop("alpha_event_id",None)
+                    if event:
+                        payload["alpha_event_id"]=event.pk
                     payload["blocks"] = [
                         dict(position=i, **{k: row.cleaned_data[k] for k in BlockForm.base_fields})
                         for i, row in enumerate(blocks.ordered_forms, 1)]
@@ -144,8 +153,8 @@ def preview(request, code, version):
     changes = []
     if previous:
         older, selected = snapshot(previous), snapshot(revision)
-        changes = [label for field, label in (("title", "заголовок"), ("body", "вводный текст"), ("blocks", "блоки"))
-                   if older[field] != selected[field]]
+        changes = [label for field, label in (("title", "заголовок"), ("body", "вводный текст"), ("blocks", "блоки"), ("alpha_event_id","набор"))
+                   if older.get(field) != selected.get(field)]
     if code=="home":
         from .views import home_context
         return render(request,"home.html",dict(home_context(revision),preview=True,revision=revision,
