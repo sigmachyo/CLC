@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Бесплатная запись — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <p>Шаг 1 из 3 · Бесплатно</p>
+  <h1>{{ policy.occurrence.event.title }}</h1>
+  <p>{% include "components/meeting_time.html" with meeting=policy.occurrence %} · Красноярск</p>
+  <p>За один раз можно записать до {{ policy.per_booking }} человек. {% if policy.named %}После проверки почты понадобятся имя и фамилия каждого участника.{% else %}Имена участников не нужны.{% endif %}</p>
+  <p class="notice">Тестовая среда. Используйте вымышленные сведения и адрес в домене example.invalid. Настоящие письма не отправляются.</p>
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_div }}
+    <button class="button">Получить тестовый код</button>
+  </form>
+</section>
+{% endblock %}

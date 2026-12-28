@@ -60,7 +60,7 @@ def local_https():
             thread.join()
 
 
-@override_settings(**SANDBOX)
+@override_settings(**SANDBOX, ENABLE_REGISTRATION_SANDBOX=True)
 class BrowserTests(TransactionTestCase):
     def test_staff(self):
         password = secrets.token_urlsafe(32)
@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -327,10 +327,45 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Скрыть сеанс",exact=True).click()
             page.get_by_text("Подтвердить ключом",exact=True).click()
             page.get_by_text("Сеанс скрыт",exact=True).wait_for()
+            from django.core import mail
+            page.goto(origin + "/staff/events/new/")
+            page.fill("[name=title]","Запись гостей")
+            page.fill("[name=description]","Вымышленное мероприятие")
+            page.fill("[name=online_description]","Тест")
+            page.fill("[name=starts_at]", first.strftime("%Y-%m-%dT%H:%M"))
+            page.fill("[name=ends_at]", (first + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
+            page.select_option("[name=registration_mode]","free")
+            page.get_by_text("Сохранить черновик",exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Утвердить публикацию").click()
+            page.get_by_text("Настроить регистрацию").click()
+            page.locator("[name=enabled]").check()
+            page.fill("[name=capacity]","5")
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Сохранить условия").click()
+            page.get_by_text("К мероприятию",exact=True).click()
+            page.get_by_text("Записаться бесплатно").click()
+            start_path = page.url.removeprefix(origin)
+            page.fill("[name=email]","guest@example.invalid")
+            page.fill("[name=quantity]","2")
+            page.get_by_text("Получить тестовый код").click()
+            page.locator("[name=code]").wait_for()
+            page.fill("[name=code]",mail.outbox[-1].body.split()[-1])
+            page.get_by_text("Подтвердить почту").click()
+            for index in range(2):
+                page.fill(f"[name=person-{index}-first_name]","Тест")
+                page.fill(f"[name=person-{index}-last_name]","Пример")
+            page.locator("[name=consent]").check()
+            page.get_by_text("Подтвердить бесплатную запись").click()
+            page.get_by_text("Отменить запись участника 1",exact=True).click()
+            page.locator("[name=confirm]").first.check()
+            page.get_by_text("Отменить эту запись").first.click()
+            page.get_by_text("Запись отменена",exact=True).wait_for()
+            receipt_path = page.url.removeprefix(origin)
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

@@ -1,0 +1,183 @@
+"""Isolated guest registration. Lock order: authorization, event, occurrence, admission, proof, booking."""
+from datetime import timedelta
+import hmac
+import secrets
+from uuid import UUID
+
+from django.conf import settings
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.mail import send_mail
+from django.db import transaction
+from django.utils import timezone
+
+from apps.accounts.editorial import editor
+from apps.accounts.verification import _require_sandbox, _digest, _take_bucket, normalize_email
+from apps.events.models import Event, EventOccurrence
+from .models import Admission, GuestProof, Booking, Registration, RegistrationAudit
+
+TERMS = "synthetic-rc3-1"
+
+
+def guard():
+    _require_sandbox()
+    if not settings.ENABLE_REGISTRATION_SANDBOX:
+        raise PermissionDenied
+
+
+def owner(browser):
+    if not isinstance(browser,UUID):
+        raise PermissionDenied
+    return _digest("guest-browser",browser)
+
+
+def meeting_lock(occurrence):
+    event = Event.objects.select_for_update().get(pk=occurrence.event_id)
+    row = EventOccurrence.objects.select_for_update().get(pk=occurrence.pk,event=event)
+    row.event = event
+    return row
+
+
+def active_count(admission):
+    return Registration.objects.filter(booking__admission=admission,cancelled_at=None).count()
+
+
+def available(admission,quantity=1):
+    now = timezone.now()
+    row = admission.occurrence
+    return (row.event.status=="published" and row.event.registration_mode=="free" and
+            row.schedule_state=="scheduled" and row.effective_start_at>now and admission.enabled and
+            admission.opens_at<=now<admission.closes_at and 1<=quantity<=admission.per_booking and
+            (admission.capacity is None or active_count(admission)+quantity<=admission.capacity))
+
+
+@transaction.atomic
+def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_at,closes_at):
+    guard()
+    session,_ = editor(key,["registration.manage"],write=True,event_id=occurrence.event_id)
+    row = meeting_lock(occurrence)
+    if row.event.status!="published" or row.schedule_state!="scheduled" or row.event.registration_mode!="free":
+        raise ValidationError("Выберите опубликованную встречу с бесплатной регистрацией.")
+    policy = Admission.objects.select_for_update().filter(occurrence=row).first()
+    if (policy.generation if policy else 0)!=version:
+        raise ValidationError("Условия изменились. Обновите страницу.")
+    if closes_at>row.effective_start_at or opens_at>=closes_at:
+        raise ValidationError("Запись должна закончиться не позже начала встречи.")
+    if policy and policy.bookings.exists():
+        if policy.named!=named or (capacity is not None and capacity<active_count(policy)):
+            raise ValidationError("Учитывайте имеющиеся регистрации и тип анкеты.")
+    policy = policy or Admission(occurrence=row)
+    policy.generation=version+1
+    policy.enabled,policy.named,policy.capacity = enabled,named,capacity
+    policy.per_booking,policy.opens_at,policy.closes_at = per_booking,opens_at,closes_at
+    policy.full_clean()
+    policy.save()
+    RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="configure",
+                                    actor=session.staff.account.public_id)
+    return policy
+
+
+@transaction.atomic
+def request_code(admission,browser,email,quantity):
+    guard()
+    email=normalize_email(email)
+    if not email.endswith("@example.invalid"):
+        raise ValidationError("Для теста используйте адрес в домене example.invalid.")
+    if not available(admission,quantity):
+        raise ValidationError("Запись закрыта или недостаточно мест.")
+    now=timezone.now()
+    digest=owner(browser)
+    for scope,limit,seconds in (("global",60,60),("email:"+email,5,3600),("browser:"+digest,1,60)):
+        if not _take_bucket(_digest("guest-rate",scope),now,limit,timedelta(seconds=seconds)):
+            return None
+    code=f"{secrets.randbelow(100000000):08d}"
+    proof=GuestProof(admission=admission,generation=admission.generation,owner_digest=digest,
+                     occurrence_revision=admission.occurrence.revision,email=email,quantity=quantity,
+                     expires_at=now+timedelta(minutes=10))
+    proof.verifier=_digest("guest-code",proof.pk,digest,code)
+    proof.save()
+    transaction.on_commit(lambda: send_mail("Подтверждение тестовой записи",
+        f"Код для одной операции {code}", "sandbox@example.invalid",[email]))
+    return proof.pk
+
+
+@transaction.atomic
+def verify(pk,browser,code):
+    guard()
+    proof=GuestProof.objects.select_for_update().filter(pk=pk,owner_digest=owner(browser),
+        used_at=None,verified_at=None,failures__lt=5,expires_at__gt=timezone.now()).first()
+    if not proof:
+        return False
+    if not hmac.compare_digest(proof.verifier,_digest("guest-code",pk,proof.owner_digest,code)):
+        proof.failures+=1
+        if proof.failures>=5:
+            proof.verifier=proof.email=""
+        proof.save()
+        return False
+    proof.verified_at=timezone.now()
+    proof.expires_at=proof.verified_at+timedelta(minutes=20)
+    proof.verifier=""
+    proof.save()
+    return True
+
+
+@transaction.atomic
+def complete(pk,browser,participants,*,consent):
+    guard()
+    if consent!=TERMS:
+        raise ValidationError("Подтвердите тестовые условия.")
+    digest=owner(browser)
+    initial=GuestProof.objects.select_related("admission__occurrence").filter(pk=pk,owner_digest=digest).first()
+    if not initial:
+        raise PermissionDenied
+    row=meeting_lock(initial.admission.occurrence)
+    policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
+    policy.occurrence=row
+    proof=GuestProof.objects.select_for_update().get(pk=pk)
+    now=timezone.now()
+    if proof.used_at:
+        return Booking.objects.get(operation=pk,owner_digest=digest)
+    if not proof.verified_at or proof.expires_at<=now:
+        raise ValidationError("Повторите подтверждение почты.")
+    if (proof.generation!=policy.generation or proof.occurrence_revision!=row.revision or
+            not available(policy,proof.quantity)):
+        raise ValidationError("Условия изменились или мест больше нет. Начните заново.")
+    if len(participants)!=proof.quantity:
+        raise ValidationError("Количество участников изменилось.")
+    booking=Booking.objects.create(operation=pk,admission=policy,email=proof.email,verified_at=proof.verified_at,
+        owner_digest=digest,access_until=now+timedelta(minutes=30),terms_version=TERMS)
+    registrations=[]
+    for i,person in enumerate(participants,1):
+        first,last=(person.get("first_name","").strip(),person.get("last_name","").strip())
+        if policy.named and (not first or not last or max(len(first),len(last))>80):
+            raise ValidationError("Укажите имя и фамилию для каждого участника.")
+        registrations.append(Registration(booking=booking,position=i,first_name=first if policy.named else "",
+                                          last_name=last if policy.named else ""))
+    Registration.objects.bulk_create(registrations)
+    proof.used_at=now
+    proof.email=""
+    proof.save()
+    RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="confirm",booking=booking)
+    return booking
+
+
+@transaction.atomic
+def cancel(booking_id,participant_id,browser):
+    guard()
+    digest=owner(browser)
+    initial=Booking.objects.filter(pk=booking_id,owner_digest=digest,access_until__gt=timezone.now()).first()
+    if not initial:
+        raise PermissionDenied
+    row=meeting_lock(initial.admission.occurrence)
+    policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
+    booking=Booking.objects.select_for_update().get(pk=booking_id)
+    participant=booking.participants.select_for_update().filter(pk=participant_id).first()
+    if not participant or booking.access_until<=timezone.now():
+        raise PermissionDenied
+    if participant.cancelled_at:
+        return
+    if row.event.registration_mode!="free" or not row.effective_start_at or row.effective_start_at<=timezone.now():
+        raise ValidationError("Самостоятельная отмена недоступна.")
+    participant.cancelled_at=timezone.now()
+    participant.save(update_fields=["cancelled_at"])
+    RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="cancel",booking=booking,
+                                    participant=participant)

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Проверка почты — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <p>Шаг 2 из 3</p>
+  <h1>Подтвердите тестовую почту</h1>
+  <p>Код для одной записи действует 10 минут. Письмо доступно только в памяти тестового процесса.</p>
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_div }}
+    <button class="button">Подтвердить почту</button>
+  </form>
+  <p><a href="{% url 'guest_start' proof.admission.occurrence.public_id %}">Начать заново</a></p>
+</section>
+{% endblock %}

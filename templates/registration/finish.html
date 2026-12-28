@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Участники — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <p>Шаг 3 из 3 · Бесплатно</p>
+  <h1>Проверьте запись</h1>
+  <h2>{{ proof.admission.occurrence.event.title }}</h2>
+  <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Красноярск</p>
+  <p>Участников — {{ proof.quantity }}. Почта оформителя — {{ proof.email }}</p>
+  <p>Места закрепляются только при подтверждении. Введите вымышленные данные.</p>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+    {% for person in people %}
+      <fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>
+    {% endfor %}
+    <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю тестовые условия и использование только вымышленных данных</label>
+    <button class="button">Подтвердить бесплатную запись</button>
+  </form>
+</section>
+{% endblock %}

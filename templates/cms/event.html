@@ -71,6 +71,7 @@
         <h2>Расписание</h2>
         {% if edit and publish and event.kind == "recurring" and event.status == "published" %}<a href="{% url "cms_series" event.slug %}">Изменить расписание серии</a>{% endif %}
         {% for meeting in meetings %}
+          {% if admission_access and meeting.pk %}<a href="{% url "cms_admission" meeting.public_id %}">Настроить регистрацию</a>{% endif %}
           <p>{% include 'components/meeting_time.html' %} · {{ meeting.get_schedule_state_display }}</p>
           {% if can_change and event.status == "published" and meeting.schedule_state != "cancelled" %}<a href="{% url "cms_exception" event.slug meeting.cms_reference %}">Изменить эту встречу</a>{% endif %}
           {% if edit and publish and event.kind == "recurring" and event.status == "published" %}<a href="{% url "cms_series" event.slug %}?from={{ meeting.nominal_local_date|date:"Y-m-d" }}">Изменить эту и следующие</a>{% endif %}

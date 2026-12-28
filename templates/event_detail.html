@@ -18,7 +18,7 @@
   {{ event.description|linebreaks }}
   {% if occurrence.schedule_state == "scheduled" and not ended %}
   <p>{{ event.get_registration_mode_display }}</p>
-  {% if event.registration_mode != 'none' %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
+  {% if signup %}<a class="button" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
   {% endif %}
 </article>
 {% endblock %}

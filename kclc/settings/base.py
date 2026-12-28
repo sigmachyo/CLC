@@ -5,7 +5,7 @@ DEBUG = False
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.staticfiles",
-    "apps.core", "apps.accounts", "apps.church", "apps.events", "apps.content", "apps.library",
+    "apps.core", "apps.accounts", "apps.church", "apps.events", "apps.content", "apps.library", "apps.registration",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -88,3 +88,4 @@ MINISTRY_REVIEW_DAYS = 90
 MINISTRY_GRACE_DAYS = 14
 VERSE_STORAGE = BASE_DIR / "private" / "verse"
 VERSE_FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
+ENABLE_REGISTRATION_SANDBOX = False

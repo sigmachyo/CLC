@@ -1,3 +1,4 @@
+from apps.registration import views as registration
 from apps.library import live_views
 from apps.library import views as library
 from apps.content import verse_views
@@ -19,6 +20,11 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/admission/<uuid:uid>/", registration.manage, name="cms_admission"),
+    path("join/<uuid:uid>/", registration.start, name="guest_start"),
+    path("join/proof/<uuid:pk>/", registration.verify, name="guest_proof"),
+    path("join/finish/<uuid:pk>/", registration.finish, name="guest_finish"),
+    path("join/receipt/<uuid:pk>/", registration.receipt, name="guest_receipt"),
     path("live/", live_views.watch, name="live"),
     path("staff/live/", live_views.dashboard, name="cms_live"),
     path("library/", library.listing, name="library"),

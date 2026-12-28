@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Условия бесплатной записи</h1>
+  <h2>{{ meeting.event.title }}</h2>
+  <p>{% include "components/meeting_time.html" with meeting=meeting %} · Красноярск</p>
+  <p>Действующих регистраций — {{ count }}</p>
+  <p>Локальный тест. Временные ограничения и анкета действуют только для этой встречи.</p>
+  {% if edit %}
+    <form method="post" class="account-form">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Сохранить условия</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'event_detail' meeting.event.slug %}">К мероприятию</a></p>
+</section>
+{% endblock %}

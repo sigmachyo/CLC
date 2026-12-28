@@ -166,10 +166,15 @@ def edit(request, slug=None):
         computed = virtual(today, today + timedelta(days=90), filters={"event_id": event.pk})
         dated = meetings.filter(effective_end_at__gt=timezone.now())
         meetings = sorted([*dated, *computed], key=order) + list(meetings.filter(schedule_state="postponed"))
+    from django.conf import settings
+    admission_access = False
+    if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode=="free":
+        _,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
+        admission_access = "registration.manage" in rights or "registration.view" in rights
     history = event.versions.exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
     return render(request, "cms/event.html", {"event": event, "form": form, "errors": errors,
         "draft": draft, "schedule": schedule, "fixed": fixed,
-        "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
+        "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
         "can_change": "event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys(),
         "edit": "event.manage" in grants, "publish": "event.publish" in grants},

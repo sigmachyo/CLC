@@ -34,4 +34,9 @@ def event_detail(request,slug):
         if not occurrence:
             occurrence = rows.order_by("-effective_start_at","-pk").first()
     ended = bool(occurrence and occurrence.effective_end_at and occurrence.effective_end_at <= timezone.now())
-    return render(request, "event_detail.html", {"event": event, "occurrence": occurrence, "ended": ended})
+    from django.conf import settings
+    from apps.registration.services import available
+    signup = (settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure() and event.registration_mode=="free"
+              and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission))
+    return render(request, "event_detail.html", {"event": event, "occurrence": occurrence, "ended": ended,
+                                                  "signup":signup})
