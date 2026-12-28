@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Платежи — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Платежи</h1>
+  {% for item in page %}
+    <p><a href="{% url 'payments' item.occurrence.public_id %}">{{ item.occurrence.event.title }} · {{ item.occurrence.effective_start_at }}</a></p>
+  {% empty %}<p>Нет доступных встреч.</p>{% endfor %}
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее</a>{% endif %}
+</section>
+{% endblock %}

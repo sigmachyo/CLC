@@ -40,3 +40,53 @@ def manage(request,uid,kind=None,pk=0):
             form.add_error(None,error)
     return render(request,"billing/rate.html",dict(policy=policy,form=form,kind=kind),
                   status=400 if request.method=="POST" else 200)
+
+
+@protected
+@require_http_methods(["GET"])
+def payments(request,uid):
+    from django.core.paginator import Paginator
+    from django.db.models import Count,Exists,OuterRef
+    from .models import PaymentCheck
+
+    pricing.guard()
+    policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
+    editor(session_id(request),["finance.view"],event_id=policy.occurrence.event_id)
+    rows=policy.orders.filter(amount__gt=0).select_related("attempt").annotate(
+        size=Count("lines"),conflict=Exists(PaymentCheck.objects.filter(
+            attempt__order_id=OuterRef("pk"),result="conflict"))).order_by("-created_at","pk")
+    states={"pending":"Ожидание","confirmed":"Подтверждён","failed":"Отказ","review":"Проверка"}
+    selected=request.GET.get("state","")
+    if selected in states:
+        rows=rows.filter(state=selected)
+    elif selected:
+        raise Http404
+    page=Paginator(rows,25).get_page(request.GET.get("page"))
+    for item in page:
+        item.label=pricing.rubles(item.amount)
+        item.status=states[item.state]
+    return render(request,"billing/payments.html",dict(page=page,policy=policy,states=states,selected=selected))
+
+
+@protected
+@require_http_methods(["GET"])
+def payment_index(request):
+    from django.core.exceptions import PermissionDenied
+    from django.core.paginator import Paginator
+    from django.utils import timezone
+    from apps.accounts.mfa import current_grants
+    from apps.accounts.policy import valid_session
+
+    pricing.guard()
+    now=timezone.now()
+    session=valid_session(session_id(request),now)
+    if not session:
+        raise PermissionDenied
+    grants=current_grants(session.staff,now).filter(capability="finance.view")
+    if not grants.exists():
+        raise PermissionDenied
+    rows=Admission.objects.select_related("occurrence__event").filter(occurrence__event__registration_mode="paid")
+    if not grants.filter(scope_type="global").exists():
+        rows=rows.filter(occurrence__event_id__in=grants.filter(scope_type="event").values("event_id"))
+    page=Paginator(rows.order_by("-occurrence__effective_start_at","pk"),25).get_page(request.GET.get("page"))
+    return render(request,"billing/payment_index.html",dict(page=page))

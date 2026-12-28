@@ -1,3 +1,4 @@
+from django.conf import settings
 from functools import wraps
 from uuid import UUID
 
@@ -111,6 +112,7 @@ def home(request):
     if not grants:
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
+        "payments": settings.ENABLE_FINANCE_SANDBOX and any(g.capability=="finance.view" for g in grants),
         "events": any(g.capability.startswith("event.") and g.scope_type != "occurrence" for g in grants),
         "desk": any(g.capability in ("checkin.scan","checkin.lookup","checkin.correct","desk.register") for g in grants),
         "live": any(g.capability.startswith("live.") for g in grants),

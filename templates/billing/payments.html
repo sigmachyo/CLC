@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Тестовые платежи — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel" style="overflow-wrap:anywhere">
+  <h1>Тестовые платежи</h1>
+  <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p>
+  <form method="get">
+    <label>Статус заказа
+      <select name="state">
+        <option value="">Все</option>
+        {% for key,value in states.items %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Показать</button>
+  </form>
+  {% for item in page %}
+    <article>
+      <h2>{{ item.label }} · {{ item.status }}</h2>
+      {% if item.conflict %}<strong>Обнаружено противоречие в результатах сверки</strong>{% endif %}
+      <p>{{ item.created_at }} · Участников {{ item.size }}</p>
+      <p>Заказ № {{ item.pk }}<br>Попытка {{ item.attempt.pk }}</p>
+    </article>
+  {% empty %}<p>Платежей нет.</p>{% endfor %}
+  {% if page.has_previous %}<a href="?state={{ selected }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?state={{ selected }}&amp;page={{ page.next_page_number }}">Далее</a>{% endif %}
+</section>
+{% endblock %}

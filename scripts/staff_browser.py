@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","finance.view","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -369,6 +369,7 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Билет участника 2",exact=True).click()
             page.get_by_text("Скачать билет в PDF").wait_for()
             ticket_path = page.url.removeprefix(origin)
+            page.locator("img.ticket-qr").evaluate("img => img.decode()")
             self.assertTrue(page.locator("img.ticket-qr").evaluate("img => img.complete && img.naturalWidth > 200"))
             from concurrent.futures import ThreadPoolExecutor
             def scan_fixture():
@@ -471,11 +472,27 @@ class BrowserTests(TransactionTestCase):
             payer.locator("[name=consent]").check()
             payer.get_by_text("Создать тестовый заказ").click()
             payer.get_by_text("Ожидается результат симулятора",exact=False).wait_for()
+            from apps.billing.models import Attempt
+            from apps.billing.settlement import check,simulate
+            from concurrent.futures import ThreadPoolExecutor
+            def settle_order():
+                from django.db import connections
+                try:
+                    payment=Attempt.objects.get()
+                    simulate(payment.pk,"success")
+                    return check(payment.pk)
+                finally:
+                    connections.close_all()
+            with ThreadPoolExecutor(1) as pool:
+                self.assertEqual(pool.submit(settle_order).result(),"success")
+            payer.reload()
+            payer.get_by_text("Мои билеты",exact=True).click()
+            payer.wait_for_url("**/join/receipt/**",timeout=5000)
             payer.close()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, pricing_path, pricing_path+"rate/0/", pricing_path+"promo/0/", "/tickets/find/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, "/staff/payments/", pricing_path.replace("pricing","payments"), pricing_path, pricing_path+"rate/0/", pricing_path+"promo/0/", "/tickets/find/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

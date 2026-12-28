@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Мои разрешения</h1>
+  {% if payments %}<p><a href="{% url "payment_index" %}">Платежи</a></p>{% endif %}
   {% if events %}<p><a href="{% url "cms_events" %}">Управление мероприятиями</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_pages" %}">Страницы сайта</a></p>{% endif %}
   {% if "places" in modules or "contact" in modules %}<p><a href="{% url "cms_directory" %}">Контакты и места</a></p>{% endif %}

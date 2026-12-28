@@ -161,3 +161,32 @@ class OrderAudit(models.Model):
             models.CheckConstraint(condition=Q(action__in=["create","review","confirm","fail","mismatch","unknown"]),
                                    name="order_action"),
         ]
+
+
+class SandboxSnapshot(models.Model):
+    external_id=models.UUIDField(primary_key=True)
+    reference=models.UUIDField()
+    merchant=models.CharField(max_length=32)
+    currency=models.CharField(max_length=3)
+    amount=models.PositiveBigIntegerField()
+    status=models.CharField(max_length=12)
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(status__in=["success","failed","pending","unknown"]),
+                                            name="simulated_payment_status")]
+
+
+class PaymentCheck(models.Model):
+    signal=models.UUIDField(primary_key=True,default=uuid.uuid4)
+    attempt=models.ForeignKey(Attempt,on_delete=models.PROTECT)
+    result=models.CharField(max_length=16)
+    checked_at=models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(result__in=["pending","success","failed","unknown",
+            "mismatch","conflict","review"]),name="payment_check_result")]
+
+
+class DeliveryIntent(models.Model):
+    order=models.OneToOneField(Order,on_delete=models.PROTECT)
+    created_at=models.DateTimeField(auto_now_add=True)

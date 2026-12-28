@@ -8,6 +8,7 @@
   {% if item.state == "confirmed" %}
     <p>Регистрация подтверждена</p>
     <a class="button" href="{% url 'guest_receipt' item.booking_id %}">Мои билеты</a>
+  {% elif item.state == "review" %}<p>Платёж проверяется. Не создавайте повторный заказ.</p><a href="{% url "order" item.pk %}">Обновить статус</a>
   {% elif item.state == "failed" %}<p>Операция завершена без оплаты.</p>
   {% else %}
     <p>Ожидается результат симулятора. Реальная оплата недоступна. Не создавайте повторный заказ.</p>
