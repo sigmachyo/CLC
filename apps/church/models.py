@@ -145,3 +145,62 @@ class GroupAudit(models.Model):
             models.CheckConstraint(condition=Q(action__in=["save","publish","pause","resume","verify",
                 "hide","archive","withdraw"]), name="group_action"),
         ]
+
+
+class MinistryDirection(models.Model):
+    title = models.CharField(max_length=80, unique=True)
+    created_by = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        ordering = ["title"]
+        constraints = [models.CheckConstraint(condition=~Q(title=""), name="direction_title")]
+
+
+class Ministry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=120)
+    summary = models.CharField(max_length=350)
+    description = models.TextField(max_length=4000, blank=True)
+    direction = models.ForeignKey(MinistryDirection, null=True, blank=True, on_delete=models.PROTECT)
+    participation = models.CharField(max_length=12, choices=[
+        ("info","Информация"),("team","Помощь команде"),("visit","Открытые встречи")])
+    instructions = models.CharField(max_length=500, blank=True)
+    contact = models.ForeignKey(ContactPoint, null=True, blank=True, on_delete=models.PROTECT)
+    note = models.CharField(max_length=200, blank=True)
+    event = models.ForeignKey("events.Event", null=True, blank=True, on_delete=models.PROTECT)
+    paused = models.BooleanField(default=False)
+    status = models.CharField(max_length=12, default="draft")
+    verified_at = models.DateTimeField(null=True)
+    generation = models.PositiveIntegerField(default=0)
+    draft = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["title","pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(status__in=["draft","hidden","archived","withdrawn"]) |
+                (Q(status="published", verified_at__isnull=False) & ~Q(title="") & ~Q(summary="")),
+                name="ministry_visibility"),
+            models.CheckConstraint(condition=Q(participation__in=["info","team","visit"]), name="ministry_mode"),
+            models.CheckConstraint(condition=Q(note="") | Q(event=None), name="ministry_schedule"),
+        ]
+        indexes = [models.Index(fields=["direction","title","id"], condition=Q(status="published"),
+                                name="ministry_directory")]
+
+
+class MinistryAudit(models.Model):
+    ministry = models.ForeignKey(Ministry, on_delete=models.PROTECT)
+    generation = models.PositiveIntegerField()
+    action = models.CharField(max_length=12)
+    actor = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["ministry","generation"], name="ministry_version"),
+            models.CheckConstraint(condition=Q(action__in=["save","publish","pause","resume","verify",
+                "hide","archive","withdraw"]), name="ministry_action"),
+        ]

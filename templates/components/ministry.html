@@ -1,0 +1,10 @@
+{% if card.direction %}<p>{{ card.direction }}</p>{% endif %}
+<p>{{ card.summary }}</p>
+{{ card.description|linebreaks }}
+{% if card.note %}<p>{{ card.note }}</p>{% endif %}
+{% if card.mode == "team" %}<h2>Хочу помочь</h2>
+{% elif card.mode == "visit" and card.instructions %}<h2>Как участвовать</h2>{% endif %}
+{% if card.instructions %}<p>{{ card.instructions }}</p>{% endif %}
+{% if card.contact %}{% include "components/contact.html" with point=card.contact %}{% endif %}
+{% if card.meeting %}<h2>Ближайшая встреча</h2>{% include "components/meeting.html" with meeting=card.meeting %}{% endif %}
+{% if not card.contact and not card.meeting %}<p><a href="{% url 'visit' %}#contacts">Уточнить в церкви</a></p>{% endif %}

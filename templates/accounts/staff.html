@@ -7,6 +7,7 @@
   {% if pages %}<p><a href="{% url "cms_pages" %}">Страницы сайта</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_directory" %}">Контакты и места</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_groups" %}">Домашние группы</a></p>{% endif %}
+  {% if pages %}<p><a href="{% url "cms_ministries" %}">Служения</a></p>{% endif %}
   {% if pages %}<p><a href="{% url "cms_notices" %}">Объявления</a></p>{% endif %}
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
   {% if backup %}<p><a href="{% url "staff_codes" %}">Создать или отозвать резервные коды</a></p>{% endif %}

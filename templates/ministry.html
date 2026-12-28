@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ card.title }} — kclc{% endblock %}
+{% block content %}
+<section class="reading">
+  <a href="{% url 'ministries' %}">Все служения</a>
+  <h1>{{ card.title }}</h1>
+  {% include "components/ministry.html" %}
+</section>
+{% endblock %}

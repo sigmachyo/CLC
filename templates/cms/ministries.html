@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Редактор служений — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Служения</h1>
+  <p><a href="{% url 'cms_ministries' %}">Все записи</a> · <a href="?review=1">Требуют проверки</a></p>
+  {% if edit %}<p><a href="{% url 'cms_ministry' new %}">Добавить служение</a></p>{% endif %}
+  {% if publish %}
+    <details {% if form.errors %}open{% endif %}><summary>Добавить направление</summary>
+      <form class="account-form" method="post">{% csrf_token %}{{ form.as_div }}<button class="button">Добавить значение</button></form>
+    </details>
+  {% endif %}
+  {% for item in page %}
+    <p><a href="{% url 'cms_ministry' item.pk %}">{{ item.title }}</a>
+      {% if item.status == "published" %} · {% if item.paused %}Приём на паузе{% else %}{{ item.get_participation_display }}{% endif %} · Проверено {{ item.verified_at|date:"d.m.Y" }}
+      {% elif item.status == "archived" %} · Архив{% else %} · Не опубликовано{% endif %}
+      {% if item.draft %} · Есть черновик{% endif %}
+  {% empty %}<p>Записей нет.</p>{% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}

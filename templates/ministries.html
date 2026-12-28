@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Служения — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Служения</h1>
+  <p>Узнайте, чем занимаются команды церкви и как принять участие.</p>
+  <form method="get" class="account-form">
+    {{ form.q.as_field_group }}
+    {% if form.direction.field.choices|length > 1 %}{{ form.direction.as_field_group }}{% endif %}
+    <button class="button">Найти служение</button>
+    <a href="{% url 'ministries' %}">Все направления</a>
+  </form>
+  {% for item in page %}
+    <article class="notice-card">
+      {% if item.direction__title %}<small>{{ item.direction__title }}</small>{% endif %}
+      <h2><a href="{% url 'ministry' item.pk %}">{{ item.title }}</a></h2>
+      <p>{{ item.summary }}</p>
+    </article>
+  {% empty %}<p>Подходящих служений пока нет. <a href="{% url 'visit' %}#contacts">Уточнить в церкви</a></p>{% endfor %}
+  {% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">Дальше</a>{% endif %}
+</section>
+{% endblock %}
