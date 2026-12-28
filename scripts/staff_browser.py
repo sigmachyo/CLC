@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -313,10 +313,24 @@ class BrowserTests(TransactionTestCase):
             page.locator("[name=confirm]").check()
             page.get_by_text("Применить проверенный пакет").click()
             page.get_by_text("Добавлено 1",exact=False).wait_for()
+            page.goto(origin + "/staff/live/")
+            page.select_option("[name=occurrence]",index=1)
+            page.fill("[name=url]","https://youtu.be/live0000000")
+            page.get_by_text("Проверить привязку",exact=True).click()
+            page.get_by_text("Подтвердить ключом",exact=True).click()
+            page.get_by_text("Проверить текущий эфир",exact=True).click()
+            page.get_by_text("Подтвердить ключом",exact=True).click()
+            page.get_by_text("Ручное подтверждение до",exact=False).wait_for()
+            page.goto(origin + "/")
+            page.get_by_text("В эфире",exact=True).wait_for()
+            page.goto(origin + "/staff/live/")
+            page.get_by_text("Скрыть сеанс",exact=True).click()
+            page.get_by_text("Подтвердить ключом",exact=True).click()
+            page.get_by_text("Сеанс скрыт",exact=True).wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

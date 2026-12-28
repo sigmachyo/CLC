@@ -87,6 +87,7 @@ CAPABILITIES = (
     "checkin.scan","checkin.lookup","checkin.correct","desk.register",
     "finance.view","finance.reconcile","finance.export",
     "media.library","media.manage","media.publish",
+    "live.view","live.configure","live.override",
     "system.status","system.configure","audit.view","access.manage",
 )
 DESK_CAPABILITIES = ("checkin.scan","checkin.lookup","checkin.correct","desk.register")

@@ -1,3 +1,4 @@
+from apps.library import live_views
 from apps.library import views as library
 from apps.content import verse_views
 from apps.core.search import search
@@ -18,6 +19,8 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("live/", live_views.watch, name="live"),
+    path("staff/live/", live_views.dashboard, name="cms_live"),
     path("library/", library.listing, name="library"),
     path("library/videos/", library.listing),
     path("library/worship/", library.listing, {"kind":"worship"}),

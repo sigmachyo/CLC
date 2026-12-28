@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  {% if hero_announcement %}
+  {% if live %}{% include "components/live.html" %}
+  {% elif hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
   {% elif hero_event %}
   <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>

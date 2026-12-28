@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Управление эфиром — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Управление эфиром</h1>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  <p><a href="{% url 'live' %}">На сайте</a> · {{ verified.title|default:"Нет подтверждённого эфира" }}</p>
+  {% if configure %}
+    <form method="post" class="account-form">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="button" name="action" value="bind">Проверить привязку</button>
+    </form>
+  {% endif %}
+  {% for source in page %}
+    <article class="notice-card">
+      <h2>{{ source.broadcast.occurrence.event.title }}</h2>
+      <p>{{ source.url }} · Приоритет {{ source.priority }}</p>
+      {% if source.broadcast.hidden %}<p>Сеанс скрыт</p>
+      {% elif source.state == "blocked" %}<p>Источник отозван</p>
+      {% else %}
+        {% if source.state == "live" %}<p>Ручное подтверждение до {{ source.expires_at|date:"d.m.Y H:i:s" }}</p>
+        {% elif source.state == "ended" %}<p>Завершение подтверждено</p>{% else %}<p>Статус неизвестен</p>{% endif %}
+        {% if override %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="source" value="{{ source.pk }}">
+            {% if source.state != "ended" %}
+              <button class="button" name="action" value="live">Проверить текущий эфир</button>
+              <button name="action" value="ended">Подтвердить окончание</button>
+            {% endif %}
+            <button name="action" value="block">Отозвать источник</button>
+            <button name="action" value="hide">Скрыть сеанс</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% endfor %}
+  {% include "components/directory_pages.html" %}
+</section>
+{% endblock %}

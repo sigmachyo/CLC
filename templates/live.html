@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Трансляции — kclc{% endblock %}
+{% block content %}
+{% if live %}<section class="hero">{% include "components/live.html" %}</section>
+{% else %}<h1>Трансляции</h1><p>Сейчас нет подтверждённого эфира.</p>{% endif %}
+<section class="section">
+  {% if schedule %}<h2>Планируемые трансляции</h2>
+    {% for meeting in schedule %}{% include "components/meeting.html" %}{% endfor %}
+  {% endif %}
+  {% if service %}<h2>Ближайшее богослужение</h2>{% include "components/meeting.html" with meeting=service %}{% endif %}
+  {% if recording %}<h2>Последняя запись богослужения</h2><a href="{% url 'material' recording.pk %}">{{ recording.title }}</a>{% endif %}
+  <p><a href="{% url 'library' %}">Медиатека</a> · <a href="{% url 'events' %}">Расписание</a></p>
+</section>
+{% endblock %}

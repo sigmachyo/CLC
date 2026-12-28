@@ -78,6 +78,8 @@ def results(query,section):
         hits[url] = dict(url=url,label=label,title=title,excerpt=excerpt[:160],meeting=meeting,rank=row.rank)
 
     if section in ("","info"):
+        if query in ("эфир","трансляция","прямой эфир","трансляции"):
+            hits["live"] = dict(url=reverse("live"),label="Страница",title="Трансляции",excerpt="",meeting=None,rank=0)
         if query in ("стих","стих дня","стихи"):
             hits["verse"] = dict(url=reverse("verse"),label="Страница",title="Стих дня",excerpt="",meeting=None,rank=0)
         pages = Page.objects.filter(published_revision__page_id=F("pk"),

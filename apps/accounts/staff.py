@@ -112,6 +112,7 @@ def home(request):
         return redirect("staff_login")
     return render(request, "accounts/staff.html", {"grants": grants[:100], "limited": len(grants) > 100,
         "events": any(g.capability.startswith("event.") and g.scope_type != "occurrence" for g in grants),
+        "live": any(g.capability.startswith("live.") for g in grants),
         "library": any(g.capability.startswith("media.") for g in grants),
         "pages": any(g.capability.startswith("content.") for g in grants),
         "keys": session.method == "webauthn" and now - session.last_activity_at < timezone.timedelta(minutes=15),

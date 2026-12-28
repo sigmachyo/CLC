@@ -110,3 +110,47 @@ class ChannelAudit(models.Model):
             models.CheckConstraint(condition=Q(action__in=["create","approve","import","stop"]),
                                    name="library_channel_action"),
         ]
+
+
+class Broadcast(models.Model):
+    occurrence = models.OneToOneField("events.EventOccurrence",on_delete=models.PROTECT)
+    generation = models.PositiveIntegerField(default=0)
+    hidden = models.BooleanField(default=False)
+
+
+class BroadcastSource(models.Model):
+    meeting_revision = models.PositiveIntegerField(default=0)
+    broadcast = models.ForeignKey(Broadcast,on_delete=models.PROTECT,related_name="bindings")
+    provider = models.CharField(max_length=12,choices=Source.Provider.choices)
+    external_id = models.CharField(max_length=64)
+    priority = models.PositiveSmallIntegerField()
+    state = models.CharField(max_length=10,default="unknown")
+    observed_at = models.DateTimeField(null=True)
+    expires_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider","external_id"],name="live_external_identity"),
+            models.CheckConstraint(condition=Q(provider__in=["youtube","rutube"]) & ~Q(external_id=""),
+                                   name="live_video_platform"),
+            models.CheckConstraint(condition=Q(state="live",observed_at__isnull=False,
+                expires_at__isnull=False,expires_at__gt=F("observed_at")) |
+                Q(state__in=["unknown","ended","blocked"],expires_at=None),name="live_finite_confirmation"),
+        ]
+
+
+class BroadcastAudit(models.Model):
+    broadcast = models.ForeignKey(Broadcast,on_delete=models.PROTECT)
+    source = models.ForeignKey(BroadcastSource,on_delete=models.PROTECT,null=True)
+    generation = models.PositiveIntegerField()
+    actor = models.UUIDField()
+    action = models.CharField(max_length=12)
+    reason = models.CharField(max_length=60)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["broadcast","generation"],name="live_audit_generation"),
+            models.CheckConstraint(condition=Q(action__in=["bind","live","ended","block","hide"]) &
+                                   ~Q(reason=""),name="live_audit_action"),
+        ]
