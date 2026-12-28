@@ -1,7 +1,26 @@
 import uuid
 from django.db import models
 from django.db.models import Q, F
+
+
+class EventCategory(models.Model):
+    code = models.SlugField(max_length=60, unique=True)
+    label = models.CharField(max_length=100)
+    position = models.PositiveSmallIntegerField(default=0)
+    enabled = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["position", "label", "pk"]
+        constraints = [models.CheckConstraint(condition=~Q(code="") & ~Q(label=""), name="category_not_empty")]
+
+    def __str__(self):
+        return self.label
+
+
 class Event(models.Model):
+    category = models.ForeignKey(EventCategory, on_delete=models.PROTECT, null=True, blank=True)
+    online_description = models.CharField(max_length=300, blank=True)
+
     class Kind(models.TextChoices):
         ONE_OFF = "one_off", "Разовое"
         RECURRING = "recurring", "Регулярное"
@@ -57,7 +76,8 @@ class EventOccurrence(models.Model):
             models.CheckConstraint(condition=(Q(effective_start_at__isnull=False,effective_end_at__isnull=False,effective_end_at__gt=F("effective_start_at"))|Q(schedule_state="postponed",effective_start_at__isnull=True,effective_end_at__isnull=True)),name="events_valid_interval"),
             models.CheckConstraint(condition=Q(schedule_state__in=["scheduled","postponed","cancelled"]),name="events_occurrence_state"),
         ]
-        indexes = [models.Index(fields=["effective_start_at","effective_end_at"],name="events_time_window")]
+        indexes = [models.Index(fields=["effective_start_at","effective_end_at"],name="events_time_window"),
+                   models.Index(fields=["effective_start_at", "id"], name="calendar_chronology")]
     @property
     def public_location(self):
         loc = self.location_override or self.event.default_location

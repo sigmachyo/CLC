@@ -1,0 +1,67 @@
+"""Calendar windows are local dates and half-open, even across a UTC day boundary."""
+from datetime import datetime, time, timedelta
+from urllib.parse import urlencode
+
+from django import forms
+from django.core.paginator import Paginator
+from django.utils import timezone
+
+from .models import EventCategory
+from .recurrence import CHURCH_TZ
+from .services import public_occurrences
+
+
+def calendar_rows(now):
+    return public_occurrences().filter(event__show_in_calendar=True, effective_end_at__gt=now,
+        schedule_state__in=["scheduled", "cancelled"]).order_by("effective_start_at", "pk")
+
+
+class CalendarForm(forms.Form):
+    day = forms.DateField(label="Начиная с даты", input_formats=["%Y-%m-%d"],
+                          widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    span = forms.TypedChoiceField(label="Период", coerce=int, choices=[(1, "Один день"), (7, "7 дней"), (30, "30 дней")])
+    category = forms.ChoiceField(label="Категория", required=False)
+
+    def __init__(self, params, today, categories):
+        super().__init__({"day": params.get("day", today.isoformat()), "span": params.get("span", 30),
+                          "category": params.get("category", "")})
+        self.today = today
+        self.fields["day"].widget.attrs["min"] = today.isoformat()
+        self.fields["category"].choices = [("", "Все категории"), *categories]
+
+    def clean_day(self):
+        day = self.cleaned_data["day"]
+        if day < self.today or day.year > 9998:
+            raise forms.ValidationError("Выберите сегодняшний день или будущую дату до 9999 года.")
+        return day
+
+
+def calendar_context(params, now=None):
+    now = now or timezone.now()
+    today = now.astimezone(CHURCH_TZ).date()
+    rows = calendar_rows(now)
+    categories = list(EventCategory.objects.filter(enabled=True, pk__in=rows.order_by().values(
+        "event__category_id")).values_list("code", "label"))
+    form = CalendarForm(params, today, categories)
+    context = {"form": form, "categories": categories}
+    if not form.is_valid():
+        return context
+    data = form.cleaned_data
+    day, span, category = data["day"], data["span"], data["category"]
+    if category:
+        rows = rows.filter(event__category__enabled=True, event__category__code=category)
+    start = datetime.combine(day, time.min, tzinfo=CHURCH_TZ)
+    stop = start + timedelta(days=span)
+    window = rows.filter(effective_start_at__lt=stop, effective_end_at__gt=start)
+    page = Paginator(window, 20).get_page(params.get("page"))
+    query = {"span": span, "category": category}
+    context.update(page_obj=page, start=day, end=stop.date() - timedelta(days=1),
+                   current=urlencode(dict(query, day=day)),
+                   following=urlencode(dict(query, day=stop.date())) if stop.year < 9999 else None,
+                   previous=urlencode(dict(query, day=max(today, day-timedelta(days=span)))) if day > today else None)
+    if not page.paginator.count:
+        first = rows.filter(effective_start_at__gte=stop, schedule_state="scheduled").first()
+        if first:
+            date = first.effective_start_at.astimezone(CHURCH_TZ).date()
+            context.update(nearest=date, jump=urlencode(dict(query, day=date)))
+    return context

@@ -5,11 +5,15 @@
   <a class="back" href="{% url 'events' %}">← Мероприятия</a><h1>{{ event.title }}</h1>
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {% if occurrence %}
-    {% if occurrence.schedule_state == 'cancelled' %}<p class="notice">Мероприятие отменено.</p>{% elif occurrence.schedule_state == 'postponed' %}<p class="notice">Мероприятие перенесено.</p>{% elif occurrence.rescheduled_at %}<p class="notice">Время мероприятия изменилось.</p>{% endif %}
-    {% if occurrence.effective_start_at %}<p class="time">{{ occurrence.effective_start_at|date:"j E Y, H:i" }} · Красноярск</p>{% else %}<p>Новая дата уточняется.</p>{% endif %}
-    {% if occurrence.public_location %}<p>{{ occurrence.public_location.name }}{% if occurrence.public_location.public_address %} · {{ occurrence.public_location.public_address }}{% endif %}</p>{% else %}<p>Место уточняется.</p>{% endif %}
+    {% if occurrence.schedule_state == 'cancelled' %}<p class="notice">Мероприятие отменено.</p>{% elif occurrence.schedule_state == 'postponed' %}<p class="notice">Мероприятие перенесено.</p>{% elif ended %}<p class="notice">Мероприятие завершено.</p>{% elif occurrence.rescheduled_at %}<p class="notice">Время мероприятия изменилось.</p>{% endif %}
+    <p>{% include "components/meeting_time.html" with meeting=occurrence %} · Время Красноярска</p>
+    {% if occurrence.public_location %}<p>{{ occurrence.public_location.name }}{% if occurrence.public_location.public_address %} · {{ occurrence.public_location.public_address }}{% endif %}</p>{% elif not event.online_description %}<p>Место уточняется.</p>{% endif %}
+    {% if event.online_description %}<p>Онлайн · {{ event.online_description }}</p>{% endif %}
   {% else %}<p>Ближайшая дата уточняется.</p>{% endif %}
   {{ event.description|linebreaks }}
+  {% if occurrence.schedule_state == "scheduled" and not ended %}
+  <p>{{ event.get_registration_mode_display }}</p>
   {% if event.registration_mode != 'none' %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
+  {% endif %}
 </article>
 {% endblock %}

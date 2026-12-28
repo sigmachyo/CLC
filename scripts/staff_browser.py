@@ -73,6 +73,13 @@ class BrowserTests(TransactionTestCase):
         for cap in ("audit.view", "access.manage", "content.edit", "content.publish"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
+        from apps.events.models import EventCategory
+        from apps.events.services import create_one_off
+        starts = timezone.now() + datetime.timedelta(days=1)
+        category = EventCategory.objects.create(code="test", label="Тестовая категория")
+        create_one_off(slug="browser-test", title="Тестовая встреча", starts_at=starts,
+                       ends_at=starts + datetime.timedelta(days=1), category=category,
+                       online_description="Проверка формата", status="published")
         with local_https() as origin, sync_playwright() as p:
             browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH", "/usr/bin/chromium"))
             page = browser.new_page(ignore_https_errors=True, viewport={"width": 390, "height": 844})
@@ -154,9 +161,15 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Утвердить показ", exact=True).click()
             page.get_by_text("Открыть на сайте", exact=True).click()
             page.get_by_text("Подробности встречи", exact=True).wait_for()
+            page.goto(origin + "/events/")
+            page.select_option("[name=category]", "test")
+            page.select_option("[name=span]", "7")
+            page.get_by_text("Показать", exact=True).click()
+            page.get_by_text("Тестовая встреча", exact=True).click()
+            page.get_by_text("Онлайн · Проверка формата").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
-                for path in ("/", "/events/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
+                for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
                              "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))

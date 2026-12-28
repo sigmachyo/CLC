@@ -5,18 +5,18 @@ from datetime import timedelta
 from .models import Event, EventOccurrence
 def public_occurrences():
     return EventOccurrence.objects.filter(event__status=Event.Status.PUBLISHED).select_related(
-        "event","event__default_location","location_override"
+        "event","event__default_location","event__category","location_override"
     )
 def upcoming(now=None):
     now = now or timezone.now()
     return public_occurrences().filter(schedule_state=EventOccurrence.State.SCHEDULED,
         effective_end_at__gt=now).order_by("effective_start_at","pk")
 def next_service(now=None):
-    return upcoming(now).filter(event__is_main_service=True).first()
+    now = now or timezone.now()
+    return upcoming(now).filter(event__is_main_service=True, effective_start_at__gte=now).first()
 def home_events(now=None):
     now = now or timezone.now()
-    rows = upcoming(now).filter(event__show_on_home=True,event__is_main_service=False,
-        effective_start_at__lt=now+timedelta(days=30))
+    rows = upcoming(now).filter(event__show_on_home=True, event__is_main_service=False, effective_start_at__gte=now)
     from django.db.models import OuterRef, Subquery
     earliest = rows.filter(event_id=OuterRef("event_id")).values("pk")[:1]
     return list(rows.filter(pk=Subquery(earliest))[:3])
