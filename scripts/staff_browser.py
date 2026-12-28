@@ -70,7 +70,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("audit.view", "access.manage", "content.edit"):
+        for cap in ("audit.view", "access.manage", "content.edit", "content.publish"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         with local_https() as origin, sync_playwright() as p:
@@ -126,10 +126,24 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Подтвердить ключом", exact=True).click()
             page.get_by_text("Ключи обновлены", exact=True).wait_for()
             login_with_backup()
+            page.goto(origin + "/staff/pages/about/")
+            page.fill("[name=body]", "Пример вводного текста")
+            page.select_option("[name=blocks-0-kind]", "faq")
+            page.fill("[name=blocks-0-heading]", "Как нас найти?")
+            page.fill("[name=blocks-0-text]", "Пример ответа")
+            page.get_by_text("Сохранить черновик", exact=True).click()
+            page.get_by_text("Предпросмотр черновика №1").click()
+            page.get_by_text("Как нас найти?").click()
+            page.get_by_text("Пример ответа").wait_for()
+            page.get_by_text("К редактору").click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Опубликовать сейчас", exact=True).click()
+            page.get_by_text("На сайте версия №1").click()
+            page.get_by_text("Пример вводного текста").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

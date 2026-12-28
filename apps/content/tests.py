@@ -7,7 +7,7 @@ from apps.church.models import Location
 from apps.events.services import create_one_off,reschedule
 from apps.events.models import Event,EventOccurrence
 from .models import Announcement,Page,PageRevision
-from .services import homepage_data,publish_revision
+from .services import homepage_data
 
 class PublicBoundaryTests(TestCase):
     def setUp(self):
@@ -73,7 +73,10 @@ class PublicBoundaryTests(TestCase):
         page=Page.objects.create(code="about")
         version=PageRevision.objects.create(page=page,version_number=1,title="Approved",body="<script>alert(1)</script>")
         self.assertNotContains(self.client.get("/about/"),"alert(1)")
-        publish_revision(page.pk,version.pk)
+        version.published_at = self.now
+        version.save()
+        page.published_revision = version
+        page.save()
         self.assertContains(self.client.get("/about/"),"&lt;script&gt;")
         self.assertNotContains(self.client.get("/about/"),"<script>")
         PageRevision.objects.create(page=page,version_number=2,title="Draft",body="SECRET_DRAFT")

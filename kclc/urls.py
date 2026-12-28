@@ -1,3 +1,4 @@
+from apps.content import cms
 from apps.accounts import keyring
 from apps.accounts import backup_views
 from apps.accounts import devices
@@ -9,6 +10,9 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/pages/", cms.index, name="cms_pages"),
+    path("staff/pages/<slug:code>/", cms.page, name="cms_page"),
+    path("staff/pages/<slug:code>/<int:version>/", cms.preview, name="cms_preview"),
     path("staff/keys/", keyring.listing, name="staff_keys"),
     path("staff/keys/start/", keyring.start, name="key_start"),
     path("staff/keys/confirm/", keyring.confirm, name="key_confirm"),

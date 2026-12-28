@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Мои разрешения</h1>
+  {% if pages %}<p><a href="{% url "cms_pages" %}">Страницы сайта</a></p>{% endif %}
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
   {% if backup %}<p><a href="{% url "staff_codes" %}">Создать или отозвать резервные коды</a></p>{% endif %}
   <p><a href="{% url "staff_devices" %}">Активные сеансы</a></p>

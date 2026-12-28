@@ -7,3 +7,14 @@
 
 .account-panel code, .account-panel li { overflow-wrap: anywhere; }
 .account-form select { width: 100%; max-width: 100%; min-height: 44px; font: inherit; }
+
+.cms-grid {display:grid;gap:1.5rem;align-items:start;grid-template-columns:minmax(0,1fr)}
+.cms-grid fieldset {border:1px solid var(--line);border-radius:12px;min-width:0;margin:0 0 1rem}
+.cms-grid legend {font-weight:700;padding:.4rem}
+.cms-grid textarea {width:100%;font:inherit;border:1px solid #8a8b91;border-radius:10px;padding:.7rem;resize:vertical}
+.cms-grid .notice-card + .notice-card {margin-top:1rem}
+.cms-grid form + p {margin-top:1.5rem}
+.cms-question {padding:.75rem 0;border-bottom:1px solid var(--line)}
+.cms-question summary {cursor:pointer;min-height:44px;font-weight:650}
+.preview-phone {max-width:390px;margin-inline:auto;border:1px solid var(--line);background:white;padding:1rem}
+@media(min-width:900px){.cms-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}

@@ -6,18 +6,27 @@ class Page(models.Model):
         VISIT = "visit", "Впервые у нас?"
         ALPHA = "alpha", "Альфа-курс"
     code = models.CharField(max_length=10, choices=Code.choices, unique=True)
+    generation = models.PositiveBigIntegerField(default=0)
     published_revision = models.ForeignKey("PageRevision", null=True, blank=True, related_name="+", on_delete=models.PROTECT)
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(code__in=["about","visit","alpha"]),name="content_page_code")]
 class PageRevision(models.Model):
     page = models.ForeignKey(Page, on_delete=models.PROTECT, related_name="revisions")
+    working = models.BooleanField(default=False)
+    author = models.UUIDField(null=True)
+    source_version = models.PositiveIntegerField(null=True)
+    checksum = models.CharField(max_length=64, blank=True)
     version_number = models.PositiveIntegerField()
     title = models.CharField(max_length=200)
     body = models.TextField(blank=True, max_length=30000)
     published_at = models.DateTimeField(null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["page","version_number"],name="content_page_version")]
+        constraints = [
+            models.UniqueConstraint(fields=["page","version_number"],name="content_page_version"),
+            models.UniqueConstraint(fields=["page"], condition=Q(working=True), name="one_working_page"),
+            models.CheckConstraint(condition=Q(working=False) | Q(published_at=None), name="working_page_private"),
+        ]
 class Announcement(models.Model):
     class Kind(models.TextChoices):
         INFORMATION = "information", "Информация"
@@ -47,3 +56,52 @@ class Announcement(models.Model):
     @property
     def display_title(self):
         return self.title or (self.event.title if self.event_id else "")
+
+
+class PageBlock(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = "text", "Раздел с текстом"
+        FAQ = "faq", "Вопрос и ответ"
+        VISIT = "visit", "Приглашение на первый визит"
+
+    revision = models.ForeignKey(PageRevision, related_name="blocks", on_delete=models.CASCADE)
+    position = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    heading = models.CharField(max_length=140)
+    text = models.TextField(max_length=3000, blank=True)
+    hidden = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["revision", "position"], name="page_block_slot"),
+            models.CheckConstraint(condition=Q(position__gte=1, position__lte=12), name="page_block_position"),
+            models.CheckConstraint(condition=(Q(kind="visit", text="") | (Q(kind__in=["text", "faq"]) & ~Q(text="")))
+                                   & ~Q(heading=""), name="page_block_payload"),
+        ]
+
+
+class PageSchedule(models.Model):
+    page = models.OneToOneField(Page, on_delete=models.CASCADE)
+    revision = models.OneToOneField(PageRevision, on_delete=models.PROTECT)
+    due = models.DateTimeField(db_index=True)
+    grant = models.ForeignKey("accounts.PermissionGrant", on_delete=models.PROTECT)
+    grant_version = models.PositiveIntegerField()
+    access_version = models.PositiveBigIntegerField()
+
+
+class PageAudit(models.Model):
+    revision = models.ForeignKey(PageRevision, on_delete=models.PROTECT)
+    actor = models.UUIDField()
+    at = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=16)
+    generation = models.PositiveBigIntegerField()
+    checksum = models.CharField(max_length=64)
+    reason = models.CharField(max_length=24)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(action__in=[
+                "save", "restore", "publish", "hide", "schedule", "cancel", "activate", "blocked"
+            ]), name="page_audit_action"),
+        ]

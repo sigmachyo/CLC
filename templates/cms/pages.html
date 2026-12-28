@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Страницы сайта — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'staff_home' %}">Раздел сотрудника</a>
+  <h1>Страницы сайта</h1>
+  <div class="cards">
+    {% for code,label,item in items %}
+      <article class="notice-card">
+        <h2>{{ label }}</h2>
+        <p>{% if item.published_revision %}Опубликована версия №{{ item.published_revision.version_number }}{% else %}Нет опубликованной версии{% endif %}</p>
+        <a class="button" href="{% url 'cms_page' code %}">Открыть страницу</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

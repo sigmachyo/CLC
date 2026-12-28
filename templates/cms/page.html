@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Редактор · {{ label }} — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'cms_pages' %}">Все страницы</a>
+  <h1>{{ label }}</h1>
+  {% if errors %}<div class="errorlist" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+  <div class="cms-grid">
+    {% if edit %}
+    <form class="account-form notice-card" method="post">
+      {% csrf_token %}
+      <h2>Рабочий черновик</h2>
+      <p>Посетители увидят изменения только после публикации. Чтобы добавить следующий блок, сохраните текущий.</p>
+      {{ form.as_p }}
+      {{ blocks.management_form }}{{ blocks.non_form_errors }}
+      {% for block in blocks %}
+      <fieldset>
+        <legend>{% if block.initial %}Блок {{ forloop.counter }}{% else %}Новый блок · необязательно{% endif %}</legend>
+        {{ block.as_p }}
+      </fieldset>
+      {% endfor %}
+      <button class="button" name="action" value="save">Сохранить черновик</button>
+    </form>
+    {% endif %}
+    <div>
+      <section class="notice-card">
+        <h2>Публикация</h2>
+        {% if page.published_revision %}
+          <p><a href="{% url code %}">На сайте версия №{{ page.published_revision.version_number }}</a></p>
+          {% if publish %}
+            <form method="post" class="account-form">{% csrf_token %}
+              <input type="hidden" name="generation" value="{{ generation }}">
+              <label><input type="checkbox" name="confirm" required> Убрать текст с сайта и отменить планирование</label>
+              <button class="button" name="action" value="hide">Скрыть</button>
+            </form>
+          {% endif %}
+        {% else %}<p>На сайте пока нет опубликованного текста.</p>{% endif %}
+        {% if schedule %}
+          <p>Запланировано на {{ schedule.due|date:"d.m.Y H:i T" }} · <a href="{% url 'cms_preview' code schedule.revision.version_number %}">Версия №{{ schedule.revision.version_number }}</a></p>
+          {% if publish %}
+            <form method="post" class="account-form">{% csrf_token %}
+              <input type="hidden" name="generation" value="{{ generation }}">
+              <label><input type="checkbox" name="confirm" required> Отменить запланированную замену</label>
+              <button class="button" name="action" value="cancel">Отменить публикацию</button>
+            </form>
+          {% endif %}
+        {% endif %}
+        {% if draft %}
+          <p><a class="button gold" href="{% url 'cms_preview' code draft.version_number %}?size=phone">Предпросмотр черновика №{{ draft.version_number }}</a></p>
+          {% if publish and not schedule %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ generation }}">
+            <input type="hidden" name="version" value="{{ draft.version_number }}">
+            <label><input type="checkbox" name="confirm" required> Подтверждаю публикацию сохранённого черновика №{{ draft.version_number }}. Несохранённые правки не попадут на сайт.</label>
+            <button class="button" name="action" value="publish">Опубликовать сейчас</button>
+            <label>Дата и время по Красноярску для отложенной публикации<input type="datetime-local" name="due"></label>
+            <button class="button" name="action" value="schedule">Запланировать</button>
+          </form>
+          {% endif %}
+        {% else %}<p>Сохранённого черновика нет.</p>{% endif %}
+      </section>
+      <section class="notice-card">
+        <h2>История версий</h2>
+        {% for previous in history %}
+        <details class="cms-question">
+          <summary>№{{ previous.version_number }} · {% if previous.published_at %}{{ previous.published_at|date:"d.m.Y H:i" }}{% elif previous.blocked %}Публикация заблокирована{% else %}Не опубликовано{% endif %}</summary>
+          <p><a href="{% url 'cms_preview' code previous.version_number %}">{{ previous.title }}</a></p>
+          {% if previous.author %}<p>Автор {{ previous.author }}</p>{% endif %}
+          {% if edit %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ generation }}">
+            <input type="hidden" name="version" value="{{ previous.version_number }}">
+            <label><input type="checkbox" name="confirm" required> Заменить рабочий черновик. На сайте ничего не изменится.</label>
+            <button class="button" name="action" value="restore">Восстановить в черновик</button>
+          </form>
+          {% endif %}
+        </details>
+        {% empty %}<p>Версий пока нет.</p>{% endfor %}
+        {% if before %}<a href="?before={{ before }}">Более ранние версии</a>{% endif %}
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

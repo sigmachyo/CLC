@@ -9,13 +9,17 @@ def home(request):
     return render(request,"home.html",homepage_data())
 @require_safe
 def simple_page(request,code):
-    title = dict(Page.Code.choices)[code]
     item = Page.objects.filter(code=code,published_revision__page__code=code,
         published_revision__published_at__isnull=False).select_related("published_revision").first()
+    return render(request, "info.html", info_context(code, item.published_revision if item else None))
+
+
+def info_context(code, revision):
     contacts = ContactPoint.objects.filter(approved=True,withdrawn_at__isnull=True,
         verified_at__isnull=False).order_by("position","pk")[:12] if code=="visit" else []
-    return render(request,"info.html",{"title":title,"revision":item.published_revision if item else None,
-        "service":next_service() if code in ["about","visit"] else None,"contacts":contacts})
+    return {"code": code, "title": revision.title if revision else Page.Code(code).label, "revision": revision,
+        "blocks": revision.blocks.filter(hidden=False) if revision else [],
+        "service":next_service() if code in ["about","visit"] else None,"contacts":contacts}
 @require_safe
 def announcement_detail(request,slug):
     item = get_object_or_404(active_announcements(),slug=slug)

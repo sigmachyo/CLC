@@ -1,9 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — kclc{% endblock %}
 {% block content %}
-<article class="reading"><h1>{{ title }}</h1>
+{% if preview %}
+<nav class="account-actions" aria-label="Предпросмотр">
+  <a href="{% url 'cms_page' code %}">К редактору</a>
+  <a href="?size=phone">Телефон</a><a href="?size=desktop">Компьютер</a>
+</nav>
+{% if previous %}<p>Изменения относительно версии №{{ previous.version_number }} · {{ changes|join:", "|default:"различий нет" }}</p>{% endif %}
+<p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
+{% endif %}
+<article class="reading{% if phone %} preview-phone{% endif %}"><h1>{{ title }}</h1>
 {% if revision %}{{ revision.body|linebreaks }}{% else %}<p>Информация уточняется. Проверенные сведения будут опубликованы после согласования.</p>{% endif %}
+{% for block in blocks %}
+  {% if block.kind == "text" %}
+    <section><h2>{{ block.heading }}</h2>{{ block.text|linebreaks }}</section>
+  {% elif block.kind == "faq" %}
+    <details class="cms-question"><summary>{{ block.heading }}</summary>{{ block.text|linebreaks }}</details>
+  {% elif block.kind == "visit" and code == "about" %}
+    <p><a class="button" href="{% url 'visit' %}">{{ block.heading }}</a></p>
+  {% endif %}
+{% endfor %}
 {% if service %}<h2>Ближайшее богослужение</h2>{% include 'components/meeting.html' with meeting=service %}{% endif %}
-{% if title == 'Впервые у нас?' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}<p><strong>{{ point.label }}:</strong> {{ point.value }}</p>{% empty %}<p>Официальные контакты уточняются.</p>{% endfor %}</section>{% endif %}
+{% if code == 'visit' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}<p><strong>{{ point.label }}:</strong> {{ point.value }}</p>{% empty %}<p>Официальные контакты уточняются.</p>{% endfor %}</section>{% endif %}
 </article>
 {% endblock %}
