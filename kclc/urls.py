@@ -18,7 +18,7 @@ from apps.accounts import devices
 from apps.accounts.audit import journal
 from apps.accounts import staff
 from django.urls import path
-from apps.core.views import health
+from apps.core.views import health,liveness
 from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
@@ -114,6 +114,8 @@ urlpatterns = [
     path("calendar/",content.legacy_events),
     path("library/events/",content.legacy_events),
     path("healthz/",health),
+    path("livez/",liveness),
+    path("readyz/",health),
     path("accounts/signup/",accounts.signup,name="account_signup"),
     path("accounts/verify/",accounts.verify,name="account_verify"),
     path("accounts/set-password/",accounts.set_password,name="account_set_password"),

@@ -10,3 +10,8 @@ def health(request):
     except DatabaseError:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+@require_safe
+def liveness(request):
+    return JsonResponse({"status": "ok"})
