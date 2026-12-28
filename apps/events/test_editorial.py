@@ -161,3 +161,73 @@ class EventEditorTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(len(set(pool.map(run, range(2)))), 1)
         self.assertEqual(event.occurrences.count(), 1)
+
+    def test_move_postpone_cancel(self):
+        from .resolver import upcoming_virtual
+        from .exceptions import review, apply
+        self.save(interval_weeks=1)
+        event = self.publish()
+        first = upcoming_virtual(event_id=event.pk)[0]
+        public = "/events/test/?" + first.link_query
+        ref = first.cms_reference
+        url = f"/staff/events/item/test/meeting/{ref}/"
+        self.assertContains(self.client.get(url, secure=True), "Проверить последствия")
+        later = timezone.localtime(first.effective_start_at) + timedelta(days=1)
+        form = dict(action="move", start=later.strftime("%Y-%m-%dT%H:%M"),
+                    end=(later + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"))
+        result = self.client.post(url, form, secure=True)
+        self.assertFalse(event.occurrences.exists())
+        confirm = {"token": result.context["token"], "confirm": "on"}
+        self.assertEqual(self.client.post(url, confirm, secure=True).status_code, 302)
+        self.assertEqual(self.client.post(url, confirm, secure=True).status_code, 400)
+        item = event.occurrences.get()
+        self.assertEqual(item.slot_key, first.slot_key)
+        self.assertContains(self.client.get(public), "Время мероприятия изменилось")
+        event.refresh_from_db()
+        token, _ = review(self.key, event, ref, "postpone")
+        apply(self.key, token, event.pk)
+        self.assertContains(self.client.get(public), "Новая дата уточняется")
+        event.refresh_from_db()
+        token, _ = review(self.key, event, ref, "cancel")
+        apply(self.key, token, event.pk)
+        self.assertContains(self.client.get(public), "Мероприятие отменено")
+        self.assertEqual(event.occurrences.get().public_id, item.public_id)
+
+    def test_impact_fence(self):
+        from .exceptions import review, apply
+        from apps.content.models import Announcement
+        self.save()
+        event = self.publish()
+        item = event.occurrences.get()
+        token, _ = review(self.key, event, item.cms_reference, "cancel")
+        Announcement.objects.create(slug="linked", occurrence=item, event=event,
+            kind="event", show_from=self.now, status="published")
+        with self.assertRaises(ValidationError):
+            apply(self.key, token, event.pk)
+        token, count = review(self.key, event, item.cms_reference, "cancel")
+        self.assertEqual(count, 1)
+        self.staff.grants.filter(capability="event.cancel").update(revoked_at=timezone.now())
+        with self.assertRaises(PermissionDenied):
+            apply(self.key, token, event.pk)
+        self.assertEqual(event.occurrences.get().schedule_state, "scheduled")
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_cancel_race(self):
+        from .exceptions import review, apply
+        self.save()
+        event = self.publish()
+        token, _ = review(self.key, event, event.occurrences.get().cms_reference, "cancel")
+        barrier = Barrier(2)
+
+        def run(_):
+            try:
+                barrier.wait(timeout=5)
+                return apply(self.key, token, event.pk)
+            except ValidationError:
+                return None
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
+        self.assertEqual(EventAudit.objects.filter(action="cancel").count(), 1)

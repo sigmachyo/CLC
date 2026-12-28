@@ -182,6 +182,15 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Утвердить публикацию").click()
             page.get_by_text("Открыть на сайте", exact=True).click()
             page.get_by_text("Тестовое описание конференции").wait_for()
+            page.goto(origin + "/staff/events/")
+            page.get_by_text("Пример конференции", exact=True).click()
+            page.get_by_text("Изменить эту встречу").click()
+            page.select_option("[name=action]", "cancel")
+            page.get_by_text("Проверить последствия").click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Подтвердить изменение встречи").click()
+            page.get_by_text("Открыть на сайте", exact=True).click()
+            page.get_by_text("Мероприятие отменено.").wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",

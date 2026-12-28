@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Изменение встречи — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_event' event.slug %}">К мероприятию</a>
+  <h1>{{ event.title }}</h1>
+  <p>Только эта встреча · {% include "components/meeting_time.html" with meeting=row %}</p>
+  {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  {% if token %}
+    <h2>{{ label }}</h2>
+    {% if action == 'move' %}
+      <p>Новое время по Красноярску · {{ start|date:"d.m.Y H:i" }} — {{ end|date:"d.m.Y H:i" }}</p>
+      <p>{{ location|default:event.default_location|default:"Онлайн" }}</p>
+    {% else %}
+      <p>Встреча перестанет появляться в ближайших событиях. Старая ссылка сохранит информацию об изменении.</p>
+    {% endif %}
+    <p>Связанных объявлений · {{ count }}. При переносе они получат новое время, при отмене или переносе без даты исчезнут с главной.</p>
+    <form method="post" class="account-form">{% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <label><input type="checkbox" name="confirm" required> Последствия проверены</label>
+      <button class="button">Подтвердить изменение встречи</button>
+    </form>
+  {% else %}
+    <p>Для отмены или переноса без даты не заполняйте новое время и место.</p>
+    <form method="post" class="account-form">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="button">Проверить последствия</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

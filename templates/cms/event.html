@@ -71,6 +71,7 @@
         <h2>Расписание</h2>
         {% for meeting in meetings %}
           <p>{% include 'components/meeting_time.html' %} · {{ meeting.get_schedule_state_display }}</p>
+          {% if can_change and event.status == "published" and meeting.schedule_state != "cancelled" %}<a href="{% url "cms_exception" event.slug meeting.cms_reference %}">Изменить эту встречу</a>{% endif %}
         {% endfor %}
         {% if meetings.has_previous %}<a href="?meetings={{ meetings.previous_page_number }}">Раньше</a>{% endif %}
         {% if meetings.has_next %}<a href="?meetings={{ meetings.next_page_number }}">Позже</a>{% endif %}

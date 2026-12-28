@@ -171,6 +171,7 @@ def edit(request, slug=None):
         "draft": draft, "schedule": schedule, "fixed": fixed,
         "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
+        "can_change": "event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys(),
         "edit": "event.manage" in grants, "publish": "event.publish" in grants},
         status=400 if errors else 200)
 
@@ -191,3 +192,49 @@ def preview(request, slug, number):
         meeting.event = event
     return render(request, "event_detail.html", {"event": event, "occurrence": meeting,
         "preview": revision, "phone": request.GET.get("size") == "phone"})
+
+
+class ExceptionForm(forms.Form):
+    action = forms.ChoiceField(label="Что изменить")
+    start = date_input("Новое начало по Красноярску")
+    end = date_input("Новое окончание")
+    location = forms.ModelChoiceField(label="Новое место", queryset=locations(), required=False,
+                                     empty_label="Использовать место мероприятия")
+
+
+@protected
+@require_http_methods(["GET", "POST"])
+def exception(request, slug, ref):
+    from . import exceptions
+    key = session_id(request)
+    event = get_object_or_404(Event, slug=slug, status="published")
+    from django.http import Http404
+    try:
+        row = exceptions.lookup(event, ref)
+    except ValidationError:
+        raise Http404
+    _, grants = editor(key, CAPS, event_id=event.pk, occurrence_id=row.pk)
+    choices = [(code, label) for code, label in exceptions.ACTIONS.items()
+               if set(exceptions.requirements(code)) <= grants.keys()]
+    if not choices:
+        raise Http404
+    initial = {"start": row.effective_start_at, "end": row.effective_end_at, "location": row.location_override_id}
+    form = ExceptionForm(request.POST if request.method == "POST" and "token" not in request.POST else None,
+                         initial=initial)
+    form.fields["action"].choices = choices
+    context = {"event": event, "row": row, "form": form}
+    try:
+        if request.method == "POST" and "token" in request.POST:
+            if not request.POST.get("confirm"):
+                raise ValidationError("Подтвердите изменение.")
+            exceptions.apply(key, request.POST["token"], event.pk)
+            return redirect("cms_event", slug=slug)
+        if form.is_valid():
+            values = form.cleaned_data.copy()
+            location = values.pop("location")
+            token, count = exceptions.review(key, event, ref, location=location.pk if location else None, **values)
+            context.update(token=token, count=count, label=exceptions.ACTIONS[values["action"]],
+                           location=location, **values)
+    except ValidationError as exc:
+        context["errors"] = exc.messages
+    return render(request, "cms/exception.html", context, status=400 if context.get("errors") or form.errors else 200)
