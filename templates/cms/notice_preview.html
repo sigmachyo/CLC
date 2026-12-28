@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Предпросмотр объявления — kclc{% endblock %}
+{% block content %}
+<nav class="account-actions" aria-label="Предпросмотр">
+  <a href="{% url 'cms_notice' item.slug %}">К объявлению</a>
+  <a href="?size=phone">Телефон</a><a href="?size=desktop">Компьютер</a>
+</nav>
+<p class="notice">Предпросмотр №{{ revision.number }} · позиция {{ revision.position }} · {% if revision.featured %}приоритетный показ{% else %}обычный показ{% endif %}</p>
+<div {% if phone %}class="preview-phone"{% endif %}>
+  {% if unavailable %}
+    <h1>Встреча недоступна</h1><p>Выберите действующую встречу перед публикацией.</p>
+  {% else %}
+    {% if revision.featured %}
+      <section class="hero">{% include "components/notice_hero.html" with a=item preview=True %}</section>
+    {% else %}<h1>Карточка объявления</h1>{% endif %}
+    {% include "components/announcement.html" with a=item preview=True %}
+    {% if not item.event_id %}
+      <article class="reading"><h2>{{ item.title }}</h2>{{ item.summary|linebreaks }}
+      {% if item.destination %}<p>{{ item.destination_label }}</p>{% endif %}</article>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

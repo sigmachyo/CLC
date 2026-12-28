@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Объявления — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'staff_home' %}">Раздел сотрудника</a>
+  <h1>Объявления</h1>
+  {% if edit %}<p><a class="button" href="{% url 'cms_notice_new' %}">Создать объявление</a></p>{% endif %}
+  <div class="cards">
+  {% for row in page %}
+    <article class="notice-card">
+      <h2><a href="{% url 'cms_notice' row.slug %}">{{ row.caption }}</a></h2>
+      <p>{% if row.visible %}На сайте{% elif row.status == 'hidden' %}Скрыто{% else %}Не показывается{% endif %}{% if row.has_draft %} · Черновик{% endif %}{% if row.planned %} · Запланировано на {{ row.planned|date:"d.m.Y H:i" }}{% endif %}</p>
+    </article>
+  {% empty %}<p>Объявлений пока нет.</p>{% endfor %}
+  </div>
+  {% include "cms/pager.html" %}
+</section>
+{% endblock %}

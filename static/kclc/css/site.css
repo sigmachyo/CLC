@@ -18,3 +18,5 @@
 .cms-question summary {cursor:pointer;min-height:44px;font-weight:650}
 .preview-phone {max-width:390px;margin-inline:auto;border:1px solid var(--line);background:white;padding:1rem}
 @media(min-width:900px){.cms-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.hero-copy, .cms-grid > *, .account-form > * { min-width:0; overflow-wrap:anywhere; }
+.cms-grid select { max-width:100%; }

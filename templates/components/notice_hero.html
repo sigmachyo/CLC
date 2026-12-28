@@ -1,0 +1,6 @@
+<div class="hero-copy">
+  <h1>{{ a.display_title }}</h1>
+  {% include "components/notice_time.html" %}
+  {% if a.display_summary %}<p>{{ a.display_summary|truncatechars:240 }}</p>{% endif %}
+  {% if not preview %}<a class="button gold" href="{% url 'announcement_detail' a.slug %}">Подробнее</a>{% endif %}
+</div>

@@ -2,7 +2,7 @@
 {% block content %}
 <section class="hero">
   {% if hero_announcement %}
-  <div class="hero-copy"><h1>{{ hero_announcement.display_title }}</h1><p>{{ hero_announcement.summary }}</p><a class="button gold" href="{% url 'announcement_detail' hero_announcement.slug %}">Подробнее</a></div>
+  {% include "components/notice_hero.html" with a=hero_announcement %}
   {% elif hero_event %}
   <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?occurrence={{ hero_event.public_id }}">О мероприятии</a></div>
   {% else %}
@@ -13,10 +13,16 @@
   <div class="section-heading"><h2 id="worship-title">Ближайшее богослужение</h2></div>
   {% if service %}{% include 'components/meeting.html' with meeting=service %}{% else %}<div class="empty"><p>Расписание богослужений пока уточняется.</p><a href="{% url 'visit' %}">Узнать больше о церкви</a></div>{% endif %}
 </section>
-{% if announcements %}
+{% if announcements or previous_offset != None %}
 <section class="section" id="announcements" aria-labelledby="announcements-title">
   <div class="section-heading"><h2 id="announcements-title">Актуальные объявления</h2></div>
   <div class="cards">{% for a in announcements %}{% include 'components/announcement.html' %}{% endfor %}</div>
+  {% if next_offset or previous_offset != None %}
+    <nav class="pagination" aria-label="Объявления">
+      {% if previous_offset != None %}<a href="?notices={{ previous_offset }}#announcements">Назад</a>{% endif %}
+      {% if next_offset %}<a href="?notices={{ next_offset }}#announcements">Ещё объявления</a>{% endif %}
+    </nav>
+  {% endif %}
 </section>
 {% endif %}
 <section class="section" aria-labelledby="events-title">

@@ -140,10 +140,24 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Опубликовать сейчас", exact=True).click()
             page.get_by_text("На сайте версия №1").click()
             page.get_by_text("Пример вводного текста").wait_for()
+            page.goto(origin + "/staff/notices/new/")
+            page.fill("[name=title]", "Пример баннера")
+            page.fill("[name=summary]", "Подробности встречи")
+            end = timezone.localtime() + datetime.timedelta(hours=3)
+            page.fill("[name=show_until]", end.strftime("%Y-%m-%dT%H:%M"))
+            page.check("[name=featured]")
+            page.get_by_text("Сохранить черновик", exact=True).click()
+            page.get_by_text("Предпросмотр черновика №1").click()
+            page.locator("main h1", has_text="Пример баннера").wait_for()
+            page.get_by_text("К объявлению", exact=True).click()
+            page.locator("[name=confirm]").check()
+            page.get_by_text("Утвердить показ", exact=True).click()
+            page.get_by_text("Открыть на сайте", exact=True).click()
+            page.get_by_text("Подробности встречи", exact=True).wait_for()
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/sessions/"):
+                             "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

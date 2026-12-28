@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Редактор объявления — kclc{% endblock %}
+{% block content %}
+<section class="page-head">
+  <a href="{% url 'cms_notices' %}">Все объявления</a>
+  <h1>{% if item %}Редактор объявления{% else %}Что объявить?{% endif %}</h1>
+  {% if errors %}<div class="errorlist" role="alert">{{ errors|join:" " }}</div>{% endif %}
+  {% if edit %}
+    <details class="cms-question" {% if search %}open{% endif %}>
+      <summary>Найти встречу по названию</summary>
+      <form class="account-form" method="get">
+        <p>Показаны ближайшие 50 совпадений и выбранная встреча. Перед поиском сохраните правки.</p>
+        <label>Название мероприятия<input name="meeting" maxlength="100" value="{{ search }}"></label>
+        <button class="button">Обновить список встреч</button>
+      </form>
+    </details>
+  {% endif %}
+  <div class="cms-grid">
+    {% if edit %}
+    <form method="post" class="notice-card account-form">{% csrf_token %}
+      <h2>Рабочий черновик</h2>
+      <p>Выберите встречу или заполните заголовок и описание. Для встречи название, текст, время и место обновляются автоматически.</p>
+      {{ form.as_p }}
+      <p>Для встречи оставьте дату снятия пустой, чтобы показ закончился вместе с мероприятием. Можно указать более ранний срок.</p>
+      <button class="button" name="action" value="save">Сохранить черновик</button>
+    </form>
+    {% endif %}
+    <div>
+      <section class="notice-card">
+        <h2>Показ на сайте</h2>
+        {% if visible %}<p><a href="{% url 'announcement_detail' item.slug %}">Открыть на сайте</a></p>
+        {% else %}<p>Сейчас не показывается.</p>{% endif %}
+        {% if publish and item.status == 'published' %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ item.generation }}">
+            <label><input type="checkbox" name="confirm" required> Снять с показа и отменить запланированную замену</label>
+            <button class="button" name="action" value="hide">Скрыть объявление</button>
+          </form>
+        {% endif %}
+        {% if schedule %}
+          <p>Показ с {{ schedule.show_from|date:"d.m.Y H:i T" }} · <a href="{% url 'cms_notice_preview' item.slug schedule.number %}">Версия №{{ schedule.number }}</a></p>
+          {% if publish %}
+            <form method="post" class="account-form">{% csrf_token %}
+              <input type="hidden" name="generation" value="{{ item.generation }}">
+              <label><input type="checkbox" name="confirm" required> Отменить запланированный показ</label>
+              <button class="button" name="action" value="cancel">Отменить планирование</button>
+            </form>
+          {% endif %}
+        {% endif %}
+        {% if draft %}
+          <p><a class="button gold" href="{% url 'cms_notice_preview' item.slug draft.number %}?size=phone">Предпросмотр черновика №{{ draft.number }}</a></p>
+          <p>С {{ draft.show_from|date:"d.m.Y H:i" }} {% if draft.show_until %}до {{ draft.show_until|date:"d.m.Y H:i" }}{% else %}до конца встречи{% endif %} по Красноярску.</p>
+          {% if publish and not schedule %}
+          <form method="post" class="account-form">{% csrf_token %}
+            <input type="hidden" name="generation" value="{{ item.generation }}">
+            <input type="hidden" name="number" value="{{ draft.number }}">
+            <label><input type="checkbox" name="confirm" required> Подтверждаю показ сохранённой версии №{{ draft.number }} в указанный период</label>
+            <button class="button" name="action" value="release">Утвердить показ</button>
+          </form>
+          {% endif %}
+        {% else %}<p>Сохранённого черновика нет.</p>{% endif %}
+      </section>
+      {% if item %}
+      <section class="notice-card">
+        <h2>История версий</h2>
+        {% for previous in history %}
+          <details class="cms-question">
+            <summary>№{{ previous.number }} · {% if previous.phase == "blocked" %}Показ заблокирован{% elif previous.phase == "cancelled" %}Показ отменён{% else %}Опубликовано{% endif %}</summary>
+            <p><a href="{% url 'cms_notice_preview' item.slug previous.number %}">Посмотреть версию</a></p>
+            <p>Автор {{ previous.author }} · {{ previous.saved_at|date:"d.m.Y H:i" }}</p>
+            {% if edit %}
+            <form method="post" class="account-form">{% csrf_token %}
+              <input type="hidden" name="generation" value="{{ item.generation }}">
+              <input type="hidden" name="number" value="{{ previous.number }}">
+              <label><input type="checkbox" name="confirm" required> Заменить черновик. Перед публикацией проверьте период и встречу.</label>
+              <button class="button" name="action" value="restore">Восстановить в черновик</button>
+            </form>
+            {% endif %}
+          </details>
+        {% empty %}<p>Версий пока нет.</p>{% endfor %}
+        {% include "cms/pager.html" with page=history %}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

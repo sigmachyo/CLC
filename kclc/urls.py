@@ -1,3 +1,4 @@
+from apps.content import notice_views
 from apps.content import cms
 from apps.accounts import keyring
 from apps.accounts import backup_views
@@ -10,6 +11,10 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("staff/notices/", notice_views.listing, name="cms_notices"),
+    path("staff/notices/new/", notice_views.edit, name="cms_notice_new"),
+    path("staff/notices/item/<slug:slug>/", notice_views.edit, name="cms_notice"),
+    path("staff/notices/item/<slug:slug>/<int:number>/", notice_views.preview, name="cms_notice_preview"),
     path("staff/pages/", cms.index, name="cms_pages"),
     path("staff/pages/<slug:code>/", cms.page, name="cms_page"),
     path("staff/pages/<slug:code>/<int:version>/", cms.preview, name="cms_preview"),

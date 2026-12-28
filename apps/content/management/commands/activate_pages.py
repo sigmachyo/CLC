@@ -11,3 +11,8 @@ class Command(BaseCommand):
         ids = list(PageSchedule.objects.filter(due__lte=timezone.now()).order_by("due")
                    .values_list("pk", flat=True)[:50])
         self.stdout.write(f"Activated {sum(activate(pk) for pk in ids)} of {len(ids)} candidates")
+        from apps.content.notices import activate_notice
+        from apps.content.models import AnnouncementRevision
+        notices = list(AnnouncementRevision.objects.filter(phase="scheduled", show_from__lte=timezone.now())
+                       .order_by("show_from", "pk").values_list("pk", flat=True)[:50])
+        self.stdout.write(f"Activated {sum(activate_notice(pk) for pk in notices)} of {len(notices)} notices")

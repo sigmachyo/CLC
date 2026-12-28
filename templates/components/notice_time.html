@@ -1,0 +1,3 @@
+{% if a.occurrence_id %}
+  <p>{{ a.occurrence.effective_start_at|date:"j E, H:i" }} по Красноярску{% if a.occurrence.public_location %} · {{ a.occurrence.public_location.name }}{% endif %}</p>
+{% endif %}
