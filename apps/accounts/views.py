@@ -172,3 +172,43 @@ def delete_profile(request):
                     logout(request)
                     return redirect("home")
     return _auth_page(request,"Удалить аккаунт",form,"Личные данные тестового аккаунта будут удалены. Эта операция необратима.",action="Удалить аккаунт")
+
+
+@sandbox
+@require_http_methods(["GET", "POST"])
+def recover(request):
+    from .recovery import request_reset
+
+    form = EmailForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        flow = uuid4()
+        address = form.cleaned_data["email"]
+        try:
+            request_reset(address, flow, request.META.get("REMOTE_ADDR", ""))
+        except ValidationError:
+            form.add_error("email", "Проверьте адрес.")
+        else:
+            request.session.cycle_key()
+            request.session["reset_flow"] = str(flow)
+            return redirect("reset")
+    return _auth_page(request, "Восстановление пароля", form, action="Получить код")
+
+
+@sandbox
+@require_http_methods(["GET", "POST"])
+def reset(request):
+    from .forms import ResetForm
+    from .recovery import finish_reset
+
+    if "reset_flow" not in request.session:
+        return redirect("recover")
+    flow = request.session["reset_flow"]
+    form = ResetForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        if finish_reset(UUID(flow), form.cleaned_data["code"], form.cleaned_data["password"]):
+            logout(request)
+            return redirect("account_login")
+        form.add_error(None, "Код неверен или недействителен. Попробуйте ещё раз или запросите новый.")
+    return _auth_page(request, "Новый пароль", form,
+                      "Если восстановление доступно, код придёт на почту. Он действует 10 минут.",
+                      action="Изменить пароль", recovery=True)

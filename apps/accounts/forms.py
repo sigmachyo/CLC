@@ -46,3 +46,9 @@ class ConfirmPasswordForm(forms.Form):
 
 class DeleteForm(ConfirmPasswordForm):
     confirm=forms.BooleanField(label="Подтверждаю удаление аккаунта и его личных данных")
+
+
+class ResetForm(CodeForm, SetPasswordForm):
+    code = forms.CharField(label="Код из письма", validators=[RegexValidator(r"^[0-9]{6}$")],
+                           max_length=6, widget=forms.PasswordInput(attrs={
+                               "inputmode": "numeric", "autocomplete": "one-time-code"}))

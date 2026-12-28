@@ -141,3 +141,23 @@ class StaffSession(models.Model):
             models.CheckConstraint(condition=Q(last_activity_at__gte=models.F("issued_at")),name="accounts_staff_activity_time"),
             models.CheckConstraint(condition=Q(mfa_verified_at__gte=models.F("issued_at")),name="accounts_staff_mfa_time"),
         ]
+
+
+class ResetProof(models.Model):
+    identity = models.ForeignKey(EmailIdentity, null=True, on_delete=models.CASCADE)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    binding = models.CharField(max_length=64)
+    verifier = models.CharField(max_length=64)
+    expires_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(attempts__lte=4), name="reset_attempt_limit"),
+        ]
+
+
+class SecurityEvent(models.Model):
+    occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    subject = models.UUIDField()
+    action = models.CharField(max_length=48)

@@ -9,6 +9,7 @@
   {{ form.as_p }}
   <button type="submit" class="button">{{ action }}</button>
   </form>
+  {% if register or recovery %}<p><a href="{% url 'recover' %}">{% if recovery %}Запросить новый код{% else %}Забыли пароль?{% endif %}</a></p>{% endif %}
   {% if register %}<p>Нет аккаунта? <a href="{% url 'account_signup' %}">Создать аккаунт</a></p>{% endif %}
   {% if resend %}<p><a href="{% url 'account_signup' %}">Получить новый код</a></p>{% endif %}
 </section>

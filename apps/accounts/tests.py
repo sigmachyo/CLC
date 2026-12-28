@@ -266,3 +266,75 @@ class SandboxBrowserFlowTests(TestCase):
     def test_public_production_gate(self):
         for path in ("/accounts/signup/","/accounts/login/","/accounts/verify/","/accounts/set-password/","/profile/","/profile/delete/"):
             self.assertEqual(self.client.get(path).status_code,404)
+
+
+@override_settings(**SANDBOX)
+class RecoveryTests(TransactionTestCase):
+    address = "reset@example.invalid"
+    new = "Synthetic replacement phrase 47392!"
+
+    def setUp(self):
+        self.owner = Account.objects.create(is_active=True)
+        self.owner.set_password(PASS)
+        self.owner.save()
+        EmailIdentity.objects.create(account=self.owner, email=self.address, verified_at=timezone.now())
+
+    def issue(self):
+        from .recovery import request_reset
+        flow = uuid4()
+        request_reset(self.address, flow, "local")
+        return flow, re.search(r"\d{6}", mail.outbox[-1].body)[0]
+
+    def test_browser(self):
+        from django.test import Client
+        from .models import SecurityEvent
+        old = Client()
+        old.post("/accounts/login/", {"email": self.address, "password": PASS})
+        self.assertEqual(old.get("/profile/").status_code, 200)
+        self.assertRedirects(self.client.post("/accounts/recover/", {"email": self.address}),
+                             "/accounts/reset/")
+        code = re.search(r"\d{6}", mail.outbox[-1].body)[0]
+        data = dict(code=code, password=self.new, repeat=self.new)
+        self.assertRedirects(Client().post("/accounts/reset/", data), "/accounts/recover/")
+        self.assertRedirects(self.client.post("/accounts/reset/", data), "/accounts/login/")
+        self.assertEqual(old.get("/profile/").status_code, 302)
+        self.assertIsNone(password_account(self.address, PASS))
+        self.assertEqual(password_account(self.address, self.new), self.owner)
+        self.assertTrue(SecurityEvent.objects.filter(subject=self.owner.public_id).exists())
+
+    def test_denials(self):
+        from .recovery import finish_reset
+        from .models import ResetProof
+        flow, code = self.issue()
+        for _ in range(5):
+            self.assertFalse(finish_reset(flow, "wrong", self.new))
+        self.assertFalse(finish_reset(flow, code, self.new))
+        flow, code = self.issue()
+        ResetProof.objects.update(expires_at=timezone.now())
+        self.assertFalse(finish_reset(flow, code, self.new))
+        flow, code = self.issue()
+        StaffAccess.objects.create(account=self.owner)
+        self.assertFalse(finish_reset(flow, code, self.new))
+        mail.outbox.clear()
+        for address in (self.address, "unknown@example.invalid"):
+            self.assertRedirects(self.client.post("/accounts/recover/", {"email": address}),
+                                 "/accounts/reset/")
+        self.assertFalse(mail.outbox)
+
+    @skipUnless(connection.vendor == "postgresql", "row locks")
+    def test_concurrent_flows(self):
+        from .recovery import finish_reset
+        proofs = [self.issue(), self.issue()]
+        barrier = Barrier(2)
+
+        def run(pair):
+            try:
+                barrier.wait(timeout=5)
+                return finish_reset(*pair, self.new)
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(pool.map(run, proofs)), 1)
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.auth_version, 1)

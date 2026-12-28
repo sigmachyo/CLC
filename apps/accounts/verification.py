@@ -14,7 +14,7 @@ from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from .models import Account, EmailIdentity, ProofRateBucket, VerificationChallenge
+from .models import Account, EmailIdentity, ProofRateBucket, VerificationChallenge, ResetProof
 
 def _require_sandbox():
     if not settings.ENABLE_LOCAL_AUTH_SANDBOX or settings.EMAIL_BACKEND != "django.core.mail.backends.locmem.EmailBackend":
@@ -175,4 +175,6 @@ def cleanup_expired_proofs(*, now=None, limit=200):
     keys=list(ProofRateBucket.objects.filter(window_start__lt=cutoff).order_by("window_start").values_list("pk",flat=True)[:limit])
     if keys:
         ProofRateBucket.objects.filter(pk__in=keys,window_start__lt=cutoff).delete()
-    return len(expired)+len(keys)
+    resets = list(ResetProof.objects.filter(expires_at__lte=now).order_by("expires_at").values_list("pk", flat=True)[:limit])
+    ResetProof.objects.filter(pk__in=resets).delete()
+    return len(expired)+len(keys)+len(resets)
