@@ -65,6 +65,8 @@ def signin(request):
             result = None
         if result:
             token, secret = result
+            if isinstance(secret, dict):
+                return passkey_page(request, token, secret)
             rotate_token(request)
             response = render(request, "accounts/factor.html", {"secret": secret, "form": FactorForm()})
             return cookie(response, PROOF, token, 300)
@@ -111,5 +113,30 @@ def signout(request):
     revoke(request)
     response = redirect("staff_login")
     response.delete_cookie(SESSION)
+    response.delete_cookie(PROOF)
+    return response
+
+
+def passkey_page(request, token, options):
+    rotate_token(request)
+    response = render(request, "accounts/passkey.html", {"options": options, "register": "user" in options})
+    return cookie(response, PROOF, token, 90)
+
+
+@protected
+@sensitive_post_parameters()
+@require_POST
+def passkey(request):
+    from .passkeys import finish
+
+    result = finish(request.COOKIES.get(PROOF, ""), request.POST.get("credential"))
+    if isinstance(result, tuple):
+        return passkey_page(request, *result)
+    if not result:
+        response = render(request, "accounts/passkey.html", status=403)
+    else:
+        revoke(request)
+        rotate_token(request)
+        response = cookie(redirect("staff_home"), SESSION, result, 28800)
     response.delete_cookie(PROOF)
     return response

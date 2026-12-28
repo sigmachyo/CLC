@@ -49,7 +49,12 @@ def begin(address, password, peer):
         if not staff or not current_grants(staff, now).exists():
             return None
         setup = staff.status == "pending"
-        if staff.status not in ("pending", "active") or StaffFactor.objects.filter(staff=staff).exists() == setup:
+        if staff.status not in ("pending", "active"):
+            return None
+        if staff.factor_type == "webauthn":
+            from .passkeys import issue
+            return issue(owner, staff, now)
+        if staff.factor_type != "totp" or StaffFactor.objects.filter(staff=staff).exists() == setup:
             return None
         token = secrets.token_urlsafe(32)
         secret = pyotp.random_base32() if setup else ""
@@ -63,7 +68,7 @@ def begin(address, password, peer):
 
 
 @transaction.atomic
-def confirm(token, code):
+def locked_challenge(token):
     _require_sandbox()
     digest = _digest("staff-challenge", token)
     owner_id = StaffChallenge.objects.filter(pk=digest).values_list("staff__account_id", flat=True).first()
@@ -77,6 +82,17 @@ def confirm(token, code):
     now = timezone.now()
     if (not challenge or challenge.expires_at <= now or challenge.auth_version != owner.auth_version
             or challenge.access_version != staff.access_version or not current_grants(staff, now).exists()):
+        return None
+    return owner, staff, challenge, now
+
+
+@transaction.atomic
+def confirm(token, code):
+    state = locked_challenge(token)
+    if not state:
+        return None
+    owner, staff, challenge, now = state
+    if staff.factor_type != "totp" or challenge.web_challenge is not None:
         return None
     setup = bool(challenge.enrollment)
     factor = StaffFactor.objects.select_for_update().filter(staff=staff).first()
@@ -108,9 +124,13 @@ def confirm(token, code):
     else:
         factor.last_step = step
         factor.save(update_fields=["last_step"])
+    return open_session(owner, staff, now)
+
+
+def open_session(owner, staff, now):
     StaffChallenge.objects.filter(staff=staff).delete()
     session = StaffSession.objects.create(
-        staff=staff, method="totp", auth_version=owner.auth_version, access_version=staff.access_version,
+        staff=staff, method=staff.factor_type, auth_version=owner.auth_version, access_version=staff.access_version,
         issued_at=now, mfa_verified_at=now, last_activity_at=now, expires_at=now + timedelta(hours=8))
     audit(owner, "staff.login")
     return session.pk

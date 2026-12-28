@@ -64,6 +64,7 @@ class ProofRateBucket(models.Model):
     count = models.PositiveIntegerField(default=0)
 
 class StaffAccess(models.Model):
+    factor_type = models.CharField(max_length=12, default="totp", choices=[("totp", "TOTP"), ("webauthn", "WebAuthn")])
     class Status(models.TextChoices):
         PENDING = "pending", "Ожидает подтверждения"
         ACTIVE = "active", "Активен"
@@ -172,6 +173,8 @@ class StaffFactor(models.Model):
 
 
 class StaffChallenge(models.Model):
+    web_challenge = models.BinaryField(null=True)
+    registering = models.BooleanField(default=False)
     digest = models.CharField(max_length=64, primary_key=True)
     staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
     auth_version = models.PositiveBigIntegerField()
@@ -183,4 +186,18 @@ class StaffChallenge(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(failures__lt=5), name="staff_challenge_failures")
+        ]
+
+
+class StaffPasskey(models.Model):
+    staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
+    credential = models.BinaryField(unique=True, max_length=1023)
+    public_key = models.BinaryField()
+    counter = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(counter__lte=4294967295), name="staff_sign_counter_range")
         ]

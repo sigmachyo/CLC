@@ -5,7 +5,7 @@ require action-bound step-up and recheck in their domain transaction.
 """
 from datetime import timedelta
 from django.utils import timezone
-from django.db.models import Q
+from django.db.models import F, Q
 from .models import CAPABILITIES, DESK_CAPABILITIES, EmailIdentity, PermissionGrant, StaffSession
 from apps.events.models import EventOccurrence
 
@@ -35,7 +35,7 @@ def allows(*, user_id, session_id, capability, event_id=None, occurrence_id=None
 
 def valid_session(session_id, now, *, high_risk=False):
     session = StaffSession.objects.select_related("staff__account").filter(
-        id=session_id,method="totp",staff__account__is_active=True,
+        id=session_id,method=F("staff__factor_type"),method__in=("totp", "webauthn"),staff__account__is_active=True,
         staff__status="active",revoked_at__isnull=True,expires_at__gt=now,
         issued_at__lte=now,mfa_verified_at__lte=now,last_activity_at__lte=now,
     ).first()

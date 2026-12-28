@@ -15,3 +15,5 @@ VERIFICATION_HMAC_KEY = os.getenv("VERIFICATION_HMAC_KEY") or secrets.token_urls
 # Ephemeral, separate encryption key for isolated MFA tests only.
 from cryptography.fernet import Fernet
 STAFF_FACTOR_KEY = Fernet.generate_key()
+STAFF_RP_ID = "localhost"
+STAFF_ORIGIN = "https://localhost"
