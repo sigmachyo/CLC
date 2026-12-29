@@ -1,3 +1,4 @@
+from apps.core.system import heartbeat
 import time
 import signal
 from django.core.management.base import BaseCommand
@@ -11,6 +12,7 @@ class Command(BaseCommand):
     def handle(self,*args,**options):
         require_postgres()
         stopping=False
+        next_pulse=0
         def stop(*_):
             nonlocal stopping
             stopping=True
@@ -21,6 +23,9 @@ class Command(BaseCommand):
             try:
                 close_old_connections()
                 mark_unclaimable()
+                if time.monotonic()>=next_pulse:
+                    heartbeat("worker")
+                    next_pulse=time.monotonic()+30
                 claim=claim_job()
                 if claim:
                     try:

@@ -57,3 +57,14 @@ class SecurityNotice(models.Model):
             models.CheckConstraint(condition=Q(simulated_at=None) | Q(suppressed_at=None),
                                    name="notice_single_outcome"),
         ]
+
+
+class ServicePulse(models.Model):
+    component = models.CharField(max_length=16,primary_key=True)
+    observed_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(component__in=["worker","scheduler"]),
+                                   name="known_service_pulse")
+        ]

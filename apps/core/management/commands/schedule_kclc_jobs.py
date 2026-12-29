@@ -1,3 +1,4 @@
+from apps.core.system import heartbeat
 from django.core.management.base import BaseCommand
 from apps.core.jobs import require_postgres, schedule_auth_cleanup
 
@@ -6,4 +7,5 @@ class Command(BaseCommand):
     def handle(self,*args,**options):
         require_postgres()
         schedule_auth_cleanup()
+        heartbeat("scheduler")
         self.stdout.write("Scheduler tick completed")

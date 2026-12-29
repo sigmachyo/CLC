@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Состояние системы — kclc{% endblock %}
+{% block content %}
+<section class="reading workspace">
+  <a href="{% url 'workspace' %}">Рабочий стол</a>
+  <h1>Состояние системы</h1>
+  <p>Проверено {{ observed|date:"d.m.Y H:i:s" }} · Красноярск</p>
+  <h2>Работа сервисов</h2>
+  <p>{% if postgres %}PostgreSQL отвечает на запросы{% else %}Локальная БД · PostgreSQL не проверялся{% endif %}</p>
+  {% for title,status,last in pulses %}
+    <p><strong>{{ title }}</strong> · {{ status }}{% if last %} · {{ last|date:"d.m.Y H:i:s" }}{% endif %}</p>
+  {% endfor %}
+  {% if oldest %}<p>Старейшая готовая задача ожидает с {{ oldest|date:"d.m.Y H:i:s" }}.</p>{% endif %}
+  <h2>Публикации</h2>
+  <p>Дней с утверждённым стихом на ближайшую неделю, включая сегодня · {{ planned }} из 7</p>
+  <p>{% if delayed %}Есть публикации с задержкой более пяти минут.{% else %}Задержек публикации более пяти минут не обнаружено.{% endif %}</p>
+  <h2>Внешние проверки</h2>
+  <p>Доступность сайта извне, сертификаты, резервное хранилище, последнее восстановление и состояние провайдеров здесь не проверялись.</p>
+  <h2>Исключения очереди</h2>
+  <p>Ошибки за семь дней и задачи с истёкшим сроком выполнения или захвата.</p>
+  <form method="get" class="account-form">
+    <label for="kind">Тип задачи</label>
+    <select name="kind" id="kind">
+      <option value="">Все задачи</option>
+      {% for key,value in kinds %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select>
+    <button class="button">Показать</button>
+  </form>
+  {% for issue in page %}
+    <article class="notice-card">
+      <h3>{{ issue.get_kind_display }}</h3>
+      <p>{{ issue.created_at|date:"d.m.Y H:i" }} · {% if issue.state == "running" %}Истекло время захвата{% elif issue.state == "queued" %}Истёк срок выполнения{% else %}{{ issue.get_state_display }}{% endif %} · Попыток {{ issue.attempts }}</p>
+    </article>
+  {% empty %}<p>Нет подходящих записей.</p>{% endfor %}
+  {% if page.has_previous %}<a href="?kind={{ selected }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?kind={{ selected }}&amp;page={{ page.next_page_number }}">Далее</a>{% endif %}
+</section>
+{% endblock %}

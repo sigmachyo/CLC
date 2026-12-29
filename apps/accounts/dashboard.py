@@ -58,6 +58,7 @@ def workspace(session,active,grants,now):
         from apps.billing.models import PaymentSignal
         data["unmatched"]=PaymentSignal.objects.filter(unmatched=True).exists()
     if "system.status" in global_caps:
+        data["system_status"]=True
         data["job_problems"]=Job.objects.filter(Q(state="failed")|Q(state="expired")|
             Q(state="running",lease_until__lte=now)).order_by("-created_at").values("kind","state","created_at")[:5]
     return data

@@ -66,6 +66,7 @@
     {% endif %}
     <section class="notice-card">
       <h2>Администрирование</h2>
+      {% if system_status %}<a href="{% url "system_status" %}">Состояние системы</a>{% endif %}
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
   {% if backup %}<p><a href="{% url "staff_codes" %}">Создать или отозвать резервные коды</a></p>{% endif %}
   <p><a href="{% url "staff_devices" %}">Активные сеансы</a></p>
