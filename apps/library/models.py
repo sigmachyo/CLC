@@ -119,6 +119,7 @@ class Broadcast(models.Model):
 
 
 class BroadcastSource(models.Model):
+    extended = models.BooleanField(default=False)
     meeting_revision = models.PositiveIntegerField(default=0)
     broadcast = models.ForeignKey(Broadcast,on_delete=models.PROTECT,related_name="bindings")
     provider = models.CharField(max_length=12,choices=Source.Provider.choices)
@@ -151,6 +152,7 @@ class BroadcastAudit(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["broadcast","generation"],name="live_audit_generation"),
-            models.CheckConstraint(condition=Q(action__in=["bind","live","ended","block","hide"]) &
+            models.UniqueConstraint(fields=["source"], condition=Q(action="extend"), name="live_one_extension"),
+            models.CheckConstraint(condition=Q(action__in=["bind","live","extend","ended","block","hide"]) &
                                    ~Q(reason=""),name="live_audit_action"),
         ]

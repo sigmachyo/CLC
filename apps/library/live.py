@@ -20,9 +20,10 @@ from .models import Broadcast, BroadcastSource, BroadcastAudit
 from .services import identity, link
 
 CAPS = ("live.view","live.configure","live.override")
-ACTIONS = {"bind":"Привязать проверенный источник", "live":"Подтвердить эфир на 30 минут",
+ACTIONS = {"bind":"Привязать проверенный источник", "live":"Подтвердить эфир на 4 часа",
+           "extend":"Продлить эфир на один час",
            "ended":"Подтвердить окончание", "block":"Отозвать источник", "hide":"Скрыть сеанс"}
-REASONS = {"bind":"Официальная привязка проверена", "live":"Лично проверен текущий публичный эфир",
+REASONS = {"extend":"Повторно проверен продолжающийся эфир","bind":"Официальная привязка проверена", "live":"Лично проверен текущий публичный эфир",
            "ended":"Окончание подтверждено на площадке", "block":"Отзыв права или неверная ссылка",
            "hide":"Аварийное скрытие сеанса"}
 
@@ -88,6 +89,16 @@ def authorize(key,action,write=False):
     return editor(key,[cap],write=write)
 
 
+def validate_transition(row, action, occurrence, now):
+    if action == "live" and row.state != "unknown":
+        raise ValidationError("Источник уже подтверждался.")
+    if action == "extend" and (
+        row.state != "live" or row.meeting_revision != occurrence.revision
+        or not row.observed_at <= now < row.expires_at or row.extended
+    ):
+        raise ValidationError("Продлить можно только действующее подтверждение и только один раз.")
+
+
 def review(key,action,occurrence,source=None,binding=None):
     session,grants = authorize(key,action)
     options = assertion_options(session.staff)
@@ -104,6 +115,7 @@ def review(key,action,occurrence,source=None,binding=None):
         row = broadcast.bindings.filter(pk=source).exclude(state="blocked").first()
         if not row:
             raise ValidationError("Источник недоступен.")
+        validate_transition(row, action, occurrence, timezone.now())
     grant = next(iter(grants.values()))
     intent = dict(action=action,occurrence=occurrence.pk,revision=occurrence.revision,event=occurrence.event_id,
         generation=broadcast.generation if broadcast else 0,source=row.pk,binding=binding,
@@ -131,7 +143,7 @@ def confirm(key,token,credential):
         raise ValidationError("Проверка ключа не пройдена.")
     event = Event.objects.select_for_update().get(pk=data["event"])
     meeting = EventOccurrence.objects.select_for_update().get(pk=data["occurrence"],event=event)
-    if meeting.revision!=data["revision"] or (action in ("bind","live") and (
+    if meeting.revision!=data["revision"] or (action in ("bind","live","extend") and (
             event.status!="published" or meeting.schedule_state!="scheduled")):
         raise ValidationError("Встреча изменилась или недоступна.")
     broadcast, _ = Broadcast.objects.select_for_update().get_or_create(occurrence=meeting)
@@ -149,13 +161,18 @@ def confirm(key,token,credential):
         row = broadcast.bindings.select_for_update().get(pk=data["source"])
         if row.state=="blocked" or (row.state=="ended" and action=="live"):
             raise ValidationError("Источник уже закрыт.")
-        if action=="hide":
+        validate_transition(row, action, meeting, now)
+        if action=="extend":
+            row.expires_at += timedelta(hours=1)
+            row.extended = True
+            row.save(update_fields=["expires_at", "extended"])
+        elif action=="hide":
             broadcast.hidden=True
         else:
             row.state = "blocked" if action=="block" else action
             row.observed_at = now
             row.meeting_revision = meeting.revision
-            row.expires_at = now+timedelta(minutes=30) if action=="live" else None
+            row.expires_at = now+timedelta(hours=4) if action=="live" else None
             row.save()
     broadcast.generation+=1
     broadcast.save()

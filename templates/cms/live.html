@@ -24,7 +24,11 @@
           <form method="post" class="account-form">{% csrf_token %}
             <input type="hidden" name="source" value="{{ source.pk }}">
             {% if source.state != "ended" %}
-              <button class="button" name="action" value="live">Проверить текущий эфир</button>
+              {% if source.state == "unknown" %}
+                <button class="button" name="action" value="live">Проверить текущий эфир</button>
+              {% elif source.can_extend %}
+                <button class="button" name="action" value="extend">Продлить на час</button>
+              {% endif %}
               <button name="action" value="ended">Подтвердить окончание</button>
             {% endif %}
             <button name="action" value="block">Отозвать источник</button>

@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.events.services import next_service
+from django.utils import timezone
 from . import live
 from .models import BroadcastSource
 from .services import link,visible
@@ -46,7 +47,11 @@ def dashboard(request):
         errors = error.messages
     rows = BroadcastSource.objects.select_related("broadcast__occurrence__event").order_by("-pk")
     page = Paginator(rows,20).get_page(request.GET.get("page"))
+    now = timezone.now()
     for source in page:
+        source.can_extend = (source.state == "live" and not source.extended
+            and source.observed_at <= now < source.expires_at
+            and source.meeting_revision == source.broadcast.occurrence.revision)
         source.url = link(source)
     return render(request,"cms/live.html",dict(page=page,form=form,errors=errors,
         configure="live.configure" in grants,override="live.override" in grants,

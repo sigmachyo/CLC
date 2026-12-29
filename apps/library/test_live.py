@@ -93,3 +93,29 @@ class LiveTests(TransactionTestCase):
         with patch.object(live,"verify_assertion"),ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(bool(x) for x in pool.map(run,range(2))),1)
         self.assertEqual(BroadcastSource.objects.count(),1)
+
+    def test_one_extension_and_early_end(self):
+        row = self.confirm("bind", binding=self.binding)
+        current = self.confirm("live", row.pk)
+        self.assertEqual(current.expires_at-current.observed_at, timedelta(hours=4))
+        with self.assertRaises(ValidationError):
+            self.review("live", row.pk)
+        extended = self.confirm("extend", row.pk)
+        self.assertEqual(extended.expires_at-current.observed_at, timedelta(hours=5))
+        self.assertIsNone(live.snapshot(extended.expires_at))
+        with self.assertRaises(ValidationError):
+            self.review("extend", row.pk)
+        self.confirm("ended", row.pk)
+        self.assertIsNone(live.snapshot())
+        self.assertEqual(BroadcastAudit.objects.filter(action="extend").count(), 1)
+
+    def test_expiry_between_review_and_confirmation(self):
+        row = self.confirm("bind", binding=self.binding)
+        current = self.confirm("live", row.pk)
+        token = self.review("extend", row.pk)
+        BroadcastSource.objects.filter(pk=row.pk).update(
+            observed_at=current.observed_at-timedelta(hours=5),
+            expires_at=current.expires_at-timedelta(hours=5))
+        with patch.object(live,"verify_assertion"), self.assertRaises(ValidationError):
+            live.confirm(self.key, token, "test")
+        self.assertIsNone(live.snapshot())
