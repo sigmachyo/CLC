@@ -8,6 +8,7 @@ INSTALLED_APPS = [
     "apps.core", "apps.accounts", "apps.church", "apps.events", "apps.content", "apps.library", "apps.registration", "apps.billing",
 ]
 MIDDLEWARE = [
+    "apps.core.diagnostics.Correlation",
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityBoundaryMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -92,3 +93,17 @@ VERSE_FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 ENABLE_REGISTRATION_SANDBOX = False
 ENABLE_FINANCE_SANDBOX = False
 SANDBOX_SIGNAL_TOKEN = ""
+
+# No default Django email/error handlers or request strings in the technical sink.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"diagnostic": {"()": "apps.core.diagnostics.DiagnosticFormatter"}},
+    "handlers": {"diagnostic": {
+        "class": "logging.StreamHandler", "level": "WARNING", "formatter": "diagnostic",
+    }},
+    "loggers": {
+        name: {"handlers": ["diagnostic"], "level": "WARNING", "propagate": False}
+        for name in ("django", "django.server", "django.request", "django.security", "django.db")
+    },
+}
