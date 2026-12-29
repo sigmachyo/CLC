@@ -233,7 +233,7 @@ class BrowserTests(TransactionTestCase):
             page.fill("[name=online_description]", "Тестовый онлайн-формат")
             page.fill("[name=starts_at]", first.strftime("%Y-%m-%dT%H:%M"))
             page.fill("[name=ends_at]", (first + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"))
-            page.fill("[name=interval_weeks]", "1")
+            page.select_option("[name=interval_weeks]", "1")
             page.get_by_text("Сохранить черновик", exact=True).click()
             page.locator("[name=confirm]").check()
             page.get_by_text("Утвердить публикацию").click()

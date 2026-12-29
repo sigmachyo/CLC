@@ -59,6 +59,8 @@ class RecurrenceTests(TestCase):
         self.create_rule()
         with self.assertRaises(ValidationError):
             materialize(event_id=self.event.pk,start=self.start,end=self.start+timedelta(days=91))
+        with self.assertRaises(ValidationError):
+            materialize(event_id=self.event.pk,start=self.start,end=self.start+timedelta(days=31))
         self.event.kind="one_off";self.event.save()
         with self.assertRaises(ValidationError):
             materialize(event_id=self.event.pk,start=self.start,end=self.start+timedelta(days=10))

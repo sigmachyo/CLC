@@ -36,6 +36,8 @@ def inspect(event, data):
     previous = event.recurrence_rules.order_by("-effective_from").first()
     if not previous or start <= previous.effective_from:
         raise ValidationError("Новая версия должна начинаться после начала последней версии расписания.")
+    if data["weeks"] != previous.interval_weeks:
+        raise ValidationError("Нельзя менять интервал существующей серии.")
     old = {s.slot_key: s.weekday for s in previous.slots.all()}
     keys = [s["slot_key"] for s in slots if s["slot_key"]]
     if len(set(keys)) != len(keys) or any(s["slot_key"] and old.get(s["slot_key"]) != s["weekday"] for s in slots):

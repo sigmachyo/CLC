@@ -143,6 +143,8 @@ def _mutate(key, slug, generation, action, verified, *, data=None, number=None, 
             if not source and any(data.get(field) for field in TIMES):
                 raise ValidationError("Используйте изменение расписания для уже созданных встреч.")
             data.update(dict.fromkeys(TIMES))
+        if not source and data.get("interval_weeks") not in (None, 1, getattr(draft or scheduled, "interval_weeks", None)):
+            raise ValidationError("Выберите разовую или еженедельную встречу.")
         if draft and fields(draft, COPY + TIMES) == data and not source:
             return event
         if not draft:

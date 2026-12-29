@@ -313,3 +313,21 @@ class EventEditorTests(TransactionTestCase):
         with self.assertRaises(PermissionDenied):
             apply(self.key, event, fresh)
         self.assertEqual(event.recurrence_rules.count(), 1)
+
+    def test_creation_limited_to_weekly(self):
+        from .cms import EventForm
+        choices = EventForm().fields["interval_weeks"]
+        self.assertIsNone(choices.clean(""))
+        self.assertEqual(choices.clean("1"), 1)
+        with self.assertRaises(ValidationError):
+            choices.clean("2")
+        with self.assertRaises(ValidationError):
+            self.save(interval_weeks=2)
+        self.assertFalse(Event.objects.filter(slug="test").exists())
+
+    def test_cannot_inject_different_frequency(self):
+        from .series import review
+        event, row, data = self.series_setup()
+        with self.assertRaises(ValidationError):
+            review(self.key, event, dict(data, weeks=3))
+        self.assertEqual(event.recurrence_rules.get().interval_weeks, 1)

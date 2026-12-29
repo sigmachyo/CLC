@@ -119,8 +119,8 @@ def publish_rule(*,event_id,effective_from,anchor_date,interval_weeks,slots,effe
 @transaction.atomic
 def materialize(*,event_id,start,end):
     today=local_today()
-    if not 0<(end-start).days<=MAX_WINDOW_DAYS or start<today or end>today+timedelta(days=MAX_WINDOW_DAYS):
-        raise ValidationError("Materialize only within the next 90 local calendar days.")
+    if not 0<(end-start).days<=30 or start<today or end>today+timedelta(days=MAX_WINDOW_DAYS):
+        raise ValidationError("Materialize at most 30 days within the next 90 local calendar days.")
     event=Event.objects.select_for_update().get(pk=event_id)
     if event.kind!=Event.Kind.RECURRING:
         raise ValidationError("Only recurring events can be materialized.")

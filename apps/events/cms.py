@@ -40,8 +40,8 @@ class EventForm(forms.Form):
     is_main_service = forms.BooleanField(label="Основное богослужение", required=False)
     starts_at = date_input("Начало по Красноярску")
     ends_at = date_input("Окончание первой встречи")
-    interval_weeks = forms.IntegerField(label="Повторять через столько недель", min_value=1, max_value=52,
-        required=False, help_text="Без числа — разовая встреча. Для еженедельной встречи укажите 1.")
+    interval_weeks = forms.TypedChoiceField(label="Повтор", coerce=int, required=False, empty_value=None,
+        choices=[("", "Один раз"), (1, "Каждую неделю")])
     default_location_id = forms.ModelChoiceField(label="Место", queryset=locations(), required=False,
                                                  empty_label="Не выбрано")
     online_description = forms.CharField(label="Как участвовать онлайн", required=False, max_length=300)
@@ -52,6 +52,11 @@ class EventForm(forms.Form):
 
     def __init__(self, *args, fixed=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if not fixed and self.initial.get("interval_weeks") not in (None, 1):
+            previous = self.initial["interval_weeks"]
+            self.fields["interval_weeks"].choices = [
+                *self.fields["interval_weeks"].choices, (previous, f"Сохранить прежний интервал в неделях — {previous}")
+            ]
         if fixed:
             for field in TIMES:
                 self.fields[field].disabled = True
@@ -164,7 +169,7 @@ def edit(request, slug=None):
     meetings = event.occurrences.order_by("effective_start_at", "pk") if fixed else []
     if fixed and event.kind == "recurring":
         today = timezone.localdate()
-        computed = virtual(today, today + timedelta(days=90), filters={"event_id": event.pk})
+        computed = virtual(today, today + timedelta(days=30), filters={"event_id": event.pk})
         dated = meetings.filter(effective_end_at__gt=timezone.now())
         meetings = sorted([*dated, *computed], key=order) + list(meetings.filter(schedule_state="postponed"))
     from django.conf import settings
@@ -255,7 +260,7 @@ class SeriesForm(forms.Form):
     start = forms.DateField(label="Начиная с", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     stop = forms.DateField(label="По дату включительно", required=False,
                            widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
-    weeks = forms.IntegerField(label="Интервал в неделях", min_value=1, max_value=52)
+    weeks = forms.IntegerField(widget=forms.HiddenInput, disabled=True)
     keep = forms.BooleanField(label="Сохранить привязанные встречи как исключения", required=False)
 
 

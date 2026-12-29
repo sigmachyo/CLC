@@ -4,7 +4,7 @@
 <section class="reading account-panel">
   <a href="{% url 'cms_event' event.slug %}">К мероприятию</a>
   <h1>{{ event.title }}</h1>
-  <p>Время Красноярска. Отсчёт недель начинается с понедельника выбранной недели.</p>
+  <p>Время Красноярска. {% if form.initial.weeks == 1 %}Встречи повторяются каждую неделю.{% else %}Сохраняется прежний интервал в неделях — {{ form.initial.weeks }}.{% endif %}</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
   <form class="account-form" method="post">
     {% csrf_token %}
