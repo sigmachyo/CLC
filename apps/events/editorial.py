@@ -97,8 +97,8 @@ def apply_revision(event, draft, now):
     draft.save(update_fields=["phase"])
 
 
-def check_cover(revision, verified):
-    if revision.cover_id and (revision.cover_id != verified or not revision.cover.available):
+def check_cover(revision, verified, instant):
+    if revision.cover_id and (revision.cover_id != verified or not revision.cover.available_at(instant)):
         raise ValidationError("Обложка недоступна. Снимите или замените её.")
 
 
@@ -162,17 +162,18 @@ def _mutate(key, slug, generation, action, verified, *, data=None, number=None, 
     elif action == "publish":
         if not draft or draft.number != number or scheduled:
             raise ValidationError("Проверьте версию черновика и запланированные изменения.")
-        check_cover(draft, verified)
         if due:
             grant = grants[cap]
             if timezone.is_naive(due) or due <= now or (grant.valid_until and due >= grant.valid_until):
                 raise ValidationError("Выберите будущее время до истечения права на публикацию.")
+            check_cover(draft, verified, due)
             validate_release(event, draft, due)
             draft.phase, draft.due, draft.grant = "scheduled", due, grant
             draft.grant_version, draft.access_version = grant.revision, session.access_version
             draft.save(update_fields=["phase", "due", "grant", "grant_version", "access_version"])
             action = "schedule"
         else:
+            check_cover(draft, verified, now)
             apply_revision(event, draft, now)
     else:
         if scheduled:
@@ -221,7 +222,7 @@ def _activate(pk, verified):
     if ok:
         try:
             with transaction.atomic():
-                check_cover(rev, verified)
+                check_cover(rev, verified, now)
                 apply_revision(event, rev, now)
         except ValidationError:
             event.refresh_from_db()

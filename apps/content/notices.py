@@ -24,7 +24,7 @@ def projection(revision):
 
 def check(revision, now, *, release=False, verified=None):
     if release and revision.cover_id:
-        if revision.occurrence_id or not revision.cover.available or verified != revision.cover_id:
+        if revision.occurrence_id or not revision.cover.available_at(max(now, revision.show_from)) or verified != revision.cover_id:
             raise ValidationError("Обложка недоступна. Снимите или замените её.")
     revision.full_clean(exclude=["announcement", "grant", "grant_version", "access_version", "source_number"],
                         validate_unique=False)

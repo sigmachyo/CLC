@@ -179,6 +179,7 @@ class BrowserTests(TransactionTestCase):
                 page.set_input_files("[name=image]",dict(name="owned.jpg",mimeType="image/jpeg",buffer=fixture().read()))
                 page.fill("[name=alt]","Панорама")
                 page.fill("[name=rights_ref]","OWN-1")
+                page.check("[name=perpetual]")
                 page.check("[name=own]")
                 page.get_by_text("Сохранить обложку").click()
             add_cover()

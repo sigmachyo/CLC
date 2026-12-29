@@ -20,7 +20,7 @@ class EventCovers(TransactionTestCase):
 
     def add(self):
         return self.client.post(self.url,dict(action="add",generation=1,image=fixture(),
-            alt="Зал",own="on",rights_ref="TEST"),secure=True)
+            alt="Зал",perpetual="on",own="on",rights_ref="TEST"),secure=True)
 
     def test_scoped_cover(self):
         other = mutate(self.key,"other",0,"save",data=self.data.copy(),create=True)
@@ -65,3 +65,13 @@ class EventCovers(TransactionTestCase):
         revision.refresh_from_db()
         self.assertEqual(revision.phase,"blocked")
         self.assertFalse(self.event.occurrences.exists())
+
+    def test_cannot_schedule_after_expiry(self):
+        from datetime import timedelta
+        from django.core.exceptions import ValidationError
+        self.assertEqual(self.add().status_code,302)
+        until = self.now + timedelta(hours=1)
+        EditorialImage.objects.update(rights_until=until)
+        with self.assertRaises(ValidationError):
+            mutate(self.key,"test",2,"publish",number=1,due=until)
+        self.assertTrue(self.event.versions.filter(phase="draft").exists())

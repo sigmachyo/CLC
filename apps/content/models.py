@@ -1,3 +1,4 @@
+from django.utils import timezone
 import uuid
 from django.db import models
 from django.db.models import Q, F
@@ -260,6 +261,7 @@ class EditorialImage(models.Model):
     height = models.PositiveIntegerField()
     alt = models.CharField(max_length=180)
     rights_ref = models.CharField(max_length=80)
+    rights_until = models.DateTimeField(null=True, blank=True)
     creator = models.UUIDField()
     created_at = models.DateTimeField(auto_now_add=True)
     withdrawn_at = models.DateTimeField(null=True)
@@ -270,6 +272,8 @@ class EditorialImage(models.Model):
             models.CheckConstraint(condition=Q(width__range=(1,1600), height__range=(1,1600),
                 size__range=(1,1500000), digest__regex=r"^[0-9a-f]{64}$") & ~Q(alt="") & ~Q(rights_ref=""),
                 name="editorial_valid_image"),
+            models.CheckConstraint(condition=Q(rights_until=None) | Q(rights_until__gt=F("created_at")),
+                                   name="editorial_rights_window"),
             models.CheckConstraint(condition=Q(withdrawn_at=None, withdrawn_by=None) |
                 Q(withdrawn_at__gte=F("created_at"), withdrawn_at__isnull=False, withdrawn_by__isnull=False),
                 name="editorial_withdrawal"),
@@ -277,4 +281,7 @@ class EditorialImage(models.Model):
 
     @property
     def available(self):
-        return not self.withdrawn_at
+        return self.available_at(timezone.now())
+
+    def available_at(self, instant):
+        return self.withdrawn_at is None and (self.rights_until is None or instant < self.rights_until)

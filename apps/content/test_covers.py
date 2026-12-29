@@ -28,7 +28,7 @@ def fixture():
 @override_settings(**SANDBOX)
 class CoverTests(TransactionTestCase):
     endpoint = "/staff/notices/item/sample/cover/"
-    fields = dict(alt="Восход", rights_ref="OWN-1", own="on")
+    fields = dict(alt="Восход", rights_ref="OWN-1", perpetual="on",own="on")
 
     def setUp(self):
         test_notices.NoticeTests.setUp(self)
@@ -127,3 +127,28 @@ class CoverTests(TransactionTestCase):
         self.assertEqual(orphans(True),1)
         self.assertEqual(orphans(True),0)
         self.assertTrue(unknown.exists() and fresh.exists() and kept.exists())
+
+    def test_expiry_boundary(self):
+        from datetime import timedelta
+        from unittest.mock import patch
+        from django.utils import timezone
+        from django.db import IntegrityError, transaction
+        until = timezone.localtime().replace(second=0,microsecond=0) + timedelta(hours=1)
+        self.fields = dict(self.fields,perpetual=False,rights_until=until.strftime("%Y-%m-%dT%H:%M"))
+        image = self.upload()
+        self.assertEqual(image.rights_until,until)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            EditorialImage.objects.update(rights_until=image.created_at)
+        mutate(self.key,"sample",2,"release",number=1)
+        guest = Client()
+        with patch("django.utils.timezone.now",return_value=until-timedelta(seconds=1)):
+            self.assertEqual(guest.get(self.url).status_code,200)
+        with patch("django.utils.timezone.now",return_value=until):
+            self.assertEqual(guest.get(self.url).status_code,404)
+            self.assertNotContains(guest.get("/"),self.url)
+            self.assertContains(guest.get("/"),self.data["title"])
+
+    def test_explicit_rights(self):
+        for fields in ({"perpetual":False},{"rights_until":"2090-01-01T10:00"},
+                       {"perpetual":False,"rights_until":"2000-01-01T10:00"}):
+            self.assertFalse(covers.Upload(dict(self.fields,**fields),{"image":fixture()}).is_valid())

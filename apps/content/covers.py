@@ -27,7 +27,21 @@ class Upload(forms.Form):
     image = forms.FileField(label="JPEG, PNG или WebP до 10 МБ")
     alt = forms.CharField(label="Описание изображения для экранного диктора", max_length=180)
     rights_ref = forms.RegexField(r"^[A-Za-z0-9_-]+$", label="Номер документа о правах без персональных данных", max_length=80)
-    own = forms.BooleanField(label="Это наша работа. Согласия получены, публикация разрешена бессрочно без указания авторства.")
+    rights_until = forms.DateTimeField(required=False, label="Закрыть показ с этой даты и времени (Красноярск)",
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
+    perpetual = forms.BooleanField(required=False, label="Права бессрочные")
+    own = forms.BooleanField(label="Это наша работа. Согласия получены, публикация разрешена без указания авторства.")
+
+    def clean(self):
+        data = super().clean()
+        if "rights_until" not in data:
+            return data
+        until = data["rights_until"]
+        if bool(until) == bool(data.get("perpetual")):
+            raise ValidationError("Укажите срок или подтвердите бессрочные права.")
+        if until and until <= timezone.now():
+            self.add_error("rights_until", "Укажите время в будущем.")
+        return data
 
 
 def process(upload):
@@ -103,7 +117,8 @@ def _change(key, slug, generation, action, caps, upload, target, event):
     try:
         if action == "add":
             image = EditorialImage(width=width, height=height, size=len(data),
-                digest=sha256(data).hexdigest(), alt=fields["alt"], rights_ref=fields["rights_ref"])
+                digest=sha256(data).hexdigest(), alt=fields["alt"], rights_ref=fields["rights_ref"],
+                rights_until=fields["rights_until"])
             file = path(image)
             file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             with NamedTemporaryFile(dir=file.parent, prefix=".stage-") as stream:
@@ -133,6 +148,8 @@ def _change(key, slug, generation, action, caps, upload, target, event):
                     raise ValidationError("Сохраните черновик.")
                 version.cover = None
                 if action == "add":
+                    if not image.available:
+                        raise ValidationError("Срок прав истёк во время обработки.")
                     image.creator = actor
                     image.save(force_insert=True)
                     version.cover = image
