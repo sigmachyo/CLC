@@ -184,3 +184,6 @@
 .invitation a{font-size:12px;padding:10px 8px;gap:4px}
 .landing .hero{padding-top:154px}
 }
+@media(min-width:960px) and (max-width:1300px){
+.landing .hero:before{background-position:center,center,calc(50% - 135px) 48%}
+}
