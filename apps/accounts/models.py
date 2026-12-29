@@ -5,6 +5,12 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 class Account(AbstractBaseUser):
+    support_blocked_at=models.DateTimeField(null=True,blank=True)
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=Q(support_blocked_at=None)|Q(is_active=False),
+            name="blocked_account_inactive")]
+
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     first_name = models.CharField(max_length=100, blank=True)
     last_name = models.CharField(max_length=100, blank=True)
@@ -81,6 +87,7 @@ class StaffAccess(models.Model):
 
 # Only explicit permissions, never a business role hierarchy.
 CAPABILITIES = (
+    "account.support",
     "content.view","content.edit","content.publish",
     "event.view","event.manage","event.publish","event.cancel",
     "registration.view","registration.manage","registration.export",
@@ -309,4 +316,21 @@ class PasskeyIntent(models.Model):
                   public_key__isnull=False) |
                 Q(phase="revoke", target__isnull=False, credential=None, public_key=None)
             ), name="staff_key_intent_phase"),
+        ]
+
+
+class SupportAudit(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    actor=models.UUIDField()
+    subject=models.UUIDField(null=True)
+    action=models.CharField(max_length=8)
+    reason=models.CharField(max_length=8)
+    created_at=models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[
+            models.CheckConstraint(condition=Q(action="lookup",reason__in=["security","help"]) |
+                Q(action__in=["block","unblock"],subject__isnull=False,reason="security"),
+                name="support_reason_required"),
+            models.CheckConstraint(condition=~Q(actor=models.F("subject")),name="support_no_self"),
         ]

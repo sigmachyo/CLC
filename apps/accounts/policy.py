@@ -9,7 +9,7 @@ from django.db.models import F, Q
 from .models import CAPABILITIES, DESK_CAPABILITIES, EmailIdentity, PermissionGrant, StaffSession
 from apps.events.models import EventOccurrence
 
-HIGH_RISK = {"live.configure","live.override","access.manage","system.configure","audit.view","finance.export","registration.export"}
+HIGH_RISK = {"account.support","live.configure","live.override","access.manage","system.configure","audit.view","finance.export","registration.export"}
 
 def allows(*, user_id, session_id, capability, event_id=None, occurrence_id=None, now=None):
     if capability not in CAPABILITIES:

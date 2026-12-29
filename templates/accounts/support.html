@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Поддержка аккаунта — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'workspace' %}">Рабочий стол</a>
+  <h1>Поддержка аккаунта</h1>
+  <p>Только индивидуальные обращения в тестовой среде. Поиск и действия записываются в журнал.</p>
+  {% if errors %}<p role="alert">{{ errors|join:" " }}</p>{% endif %}
+  {% if missing %}<p role="status">Нет доступного аккаунта по этому адресу.</p>{% endif %}
+  {% if found %}
+    <h2>{{ masked }}</h2>
+    <p>Почта подтверждена. {% if blocked %}Вход заблокирован.{% else %}Вход разрешён.{% endif %}</p>
+    <p>Для восстановления пароля владелец самостоятельно запрашивает код на странице входа. Никому не передавайте код.</p>
+    {% if token %}
+      {% if blocked %}<p>Снятие блокировки разрешит новый вход. Завершённые сеансы не восстановятся.</p>
+      {% else %}<p>Блокировка прекратит доступ к аккаунту. Записи на мероприятия останутся без изменений.</p>{% endif %}
+      <form class="account-form" method="post" id="passkey">{% csrf_token %}
+        <input type="hidden" name="action" value="confirm">
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="hidden" name="credential">
+        <button class="button" type="button" disabled>{% if blocked %}Снять блокировку{% else %}Заблокировать вход{% endif %} · подтвердить ключом</button>
+        <p role="status" id="key-status">Нужна поддержка WebAuthn и JavaScript.</p>
+        {{ options|json_script:"key-options" }}
+        <script defer src="{% static 'kclc/js/passkey.js' %}"></script>
+      </form>
+    {% endif %}
+    <a href="{% url 'account_support' %}">Завершить просмотр</a>
+  {% else %}
+    <form method="post" class="account-form">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="button">Проверить аккаунт</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,3 +1,4 @@
+from apps.accounts import support
 from apps.core.system import status as system_status
 from apps.billing.inbox import receive
 from apps.billing import checkout_views
@@ -103,6 +104,7 @@ urlpatterns = [
     path("staff/sessions/review/", devices.review, name="device_review"),
     path("staff/sessions/confirm/", devices.confirm, name="device_confirm"),
     path("staff/audit/", journal, name="staff_audit"),
+    path("manage/support/",support.dashboard,name="account_support"),
     path("manage/system/",system_status,name="system_status"),
     path("manage/", staff.home, name="workspace"),
     path("staff/", staff.home, name="staff_home"),
