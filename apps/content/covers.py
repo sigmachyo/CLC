@@ -19,6 +19,7 @@ from apps.accounts.staff import protected, session_id
 from .models import Announcement, AnnouncementRevision, EditorialImage
 from .notices import record
 from .services import active_announcements
+from .storage import reserve
 
 
 class Upload(forms.Form):
@@ -70,6 +71,13 @@ def change(key, slug, generation, action, *, upload=None, target=None):
         raise Http404
     caps = ["content.publish" if action == "withdraw" else "content.edit"]
     editor(key, caps)
+    if action == "add":
+        with reserve():
+            return _change(key, slug, generation, action, caps, upload, target)
+    return _change(key, slug, generation, action, caps, upload, target)
+
+
+def _change(key, slug, generation, action, caps, upload, target):
     if action == "add":
         if not upload.is_valid():
             raise ValidationError("Проверьте поля обложки.")

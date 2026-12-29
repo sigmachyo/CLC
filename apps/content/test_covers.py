@@ -100,4 +100,30 @@ class CoverTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(pool.map(run,range(2))),1)
         image = EditorialImage.objects.get()
-        self.assertEqual(list(covers.path(image).parent.iterdir()),[covers.path(image)])
+        self.assertEqual(list(covers.path(image).parent.glob("*.jpg")),[covers.path(image)])
+
+    def test_quota_and_orphans(self):
+        import os
+        from .storage import orphans, volume
+        with override_settings(EDITORIAL_QUOTA_BYTES=100):
+            self.assertEqual(self.client.post(self.endpoint,dict(self.fields,image=fixture(),
+                action="add",generation=1),secure=True).status_code,400)
+        self.assertFalse(EditorialImage.objects.exists())
+        image = self.upload()
+        kept = covers.path(image)
+        root = kept.parent
+        stale = root / ("f"*32 + ".jpg")
+        fresh = root / ("a"*32 + ".jpg")
+        unknown = root / "other.jpg"
+        fresh.write_bytes(b"x")
+        for file in (stale, unknown):
+            file.write_bytes(b"x")
+        for file in (stale, unknown, kept):
+            os.utime(file,(1,1))
+        with volume(), self.assertRaises(ValidationError):
+            orphans(True)
+        self.assertEqual(orphans(),1)
+        self.assertTrue(stale.exists())
+        self.assertEqual(orphans(True),1)
+        self.assertEqual(orphans(True),0)
+        self.assertTrue(unknown.exists() and fresh.exists() and kept.exists())

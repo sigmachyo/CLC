@@ -108,3 +108,4 @@ LOGGING = {
     },
 }
 EDITORIAL_STORAGE = BASE_DIR / "private" / "editorial"
+EDITORIAL_QUOTA_BYTES = 256 * 1024 * 1024
