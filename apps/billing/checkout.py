@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.registration.models import Booking,Admission,Registration,RegistrationAudit,GuestProof
+from apps.registration.account_checkout import check_owner
 from apps.registration.services import owner,meeting_lock,active_count
 from apps.registration.tickets import issue
 from .models import Order,OrderLine,Attempt,OrderAudit
@@ -55,12 +56,13 @@ def capacity(policy,lines):
     return limited
 
 
-def review(pk,browser,people,code):
+def review(pk,browser,people,code,*,account=None):
     guard()
     proof=GuestProof.objects.select_related("admission__occurrence__event").filter(pk=pk,
         owner_digest=owner(browser)).first()
     if not proof:
         raise PermissionDenied
+    check_owner(proof,account)
     validate(proof.admission,proof,people)
     lines=price(proof.admission,[x["rate"] for x in people],code)
     capacity(proof.admission,lines)
@@ -104,7 +106,7 @@ def _fulfill(order,policy):
 
 
 @transaction.atomic
-def place(pk,browser,token,consent):
+def place(pk,browser,token,consent,*,account=None):
     guard()
     digest=owner(browser)
     if consent!=TERMS:
@@ -112,6 +114,7 @@ def place(pk,browser,token,consent):
     initial=GuestProof.objects.select_related("admission__occurrence").filter(pk=pk,owner_digest=digest).first()
     if not initial:
         raise PermissionDenied
+    check_owner(initial,account,lock=True)
     meeting=meeting_lock(initial.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
     policy.occurrence=meeting
@@ -131,11 +134,11 @@ def place(pk,browser,token,consent):
     limited=capacity(policy,lines)
     now=timezone.now()
     amount=sum(x["total"] for x in lines)
-    order=Order.objects.create(operation=pk,admission=policy,generation=policy.generation,
+    order=Order.objects.create(account_id=proof.account_id,operation=pk,admission=policy,generation=policy.generation,
         occurrence_revision=meeting.revision,owner_digest=digest,email=proof.email,verified_at=proof.verified_at,
         participants=[{"first_name":x["first_name"],"last_name":x["last_name"]} for x in people],
         amount=amount,reserved=bool(amount and limited),review_at=now+timedelta(minutes=15),
-        access_until=now+timedelta(minutes=30),terms_version=TERMS)
+        access_until=now if proof.account_id else now+timedelta(minutes=30),terms_version=TERMS)
     OrderLine.objects.bulk_create([OrderLine(order=order,position=i,rate_id=x["rate"],promotion_id=x["promo"],
         title=x["title"],terms=x["terms"],rate_version=x["version"],promo_version=x["promo_version"],
         early=x["early"],base=x["base"],discount=x["discount"],total=x["total"]) for i,x in enumerate(lines,1)])

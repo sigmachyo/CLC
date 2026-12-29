@@ -1,6 +1,6 @@
-# kclc — разработка по ТЗ 1.0-RC3
+# kclc · разработка 2.1
 
-Рабочий старт нового релиза на существующем стеке Django. Это **не готовый production**, не замена живого сайта и не полный MVP. Первые вертикальные части R1/R2. Все согласованные модули остаются в целевом объёме. Исходный архив не изменён.
+Ветка development/kclc-2.1 продолжает b72597e (итерация 69). Работа идёт в локальном sandbox. Для статуса по направлениям см. [сопоставление](docs/scope-2.1.md), [проверки](docs/implementation-status.md) и [внешние условия](docs/gates-2.1.md). Полная приёмка впереди.
 
 ## Локальный запуск (чистая тестовая БД)
 
@@ -17,8 +17,8 @@ Windows: активируйте .venv через .venv\Scripts\activate. Адр�
 
 ## Документация
 
-- docs/kclc_Master_Specification.md — единый источник требований.
-- docs/kclc_Review_and_Open_Questions.md — обзор.
+- docs/kclc_Master_Specification.md — исторический документ RC3.
+- docs/kclc_Review_and_Open_Questions.md — исторический журнал RC3.
 - docs/implementation-status.md — реальное покрытие/блокеры и следующий шаг.
 - docs/source-provenance.md — происхождение и ограничения исходной миграции.
 - AGENTS.md — постоянные инструкции для дальнейшей реализации в Codex.
@@ -29,7 +29,7 @@ Windows: активируйте .venv через .venv\Scripts\activate. Адр�
 
 Тестовая PostgreSQL: `docker compose -f compose.test.yml up -d` с переменной KCLC_TEST_DB_PASSWORD; установите DB_NAME=kclc_ci, DB_USER=kclc_ci, DB_HOST=127.0.0.1, DB_PORT=55439 и DB_PASSWORD, соответствующий тестовой БД. Используйте только изолированную тестовую среду. Данные в tmpfs не сохраняются при пересоздании контейнера. Выполните migrate и test. Workflow .github/workflows/tests.yml подготовлен, но удалённый GitHub CI пока не запускался.
 
-После миграций PostgreSQL можно запустить `python manage.py schedule_kclc_jobs`, затем `python manage.py run_kclc_worker --once`; повторное расписание одного часа идемпотентно. Обработчик поддерживает только локальную задачу очистки доказательств, не отправляет реальные письма или платежи. Запуск планировщика по расписанию отдельно конфигурируется в будущей среде.
+После миграций PostgreSQL можно запустить `python manage.py schedule_kclc_jobs`, затем `python manage.py run_kclc_worker --once`; повторное расписание одного часа идемпотентно. Обработчик выполняет локальные задачи, включая очистку подтверждений и проверку тестовых операций. Запуск планировщика по расписанию отдельно конфигурируется в будущей среде.
 
 Email proof, scoped Staff policy и recurrence доступны как доменные сервисы. На момент итерации 02 публичный вход и CMS **ещё не были открыты**, поскольку реальный MFA, права изменения, step-up, аудит, привязка серверных сессий, доставка и юридические гейты ещё не завершены. Email proof включается только в development с KCLC_AUTH_SANDBOX=1 и in-memory email backend; реальные письма не отправляются. Production флаг выключен.
 

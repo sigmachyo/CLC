@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>{{ proof.admission.occurrence.event.title }}</h1>
+  {% if proof.account_id %}<p>Заказ появится в кабинете. Почта оформителя — {{ proof.email }}</p>{% endif %}
   <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Тестовая среда</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
   <form method="post" class="account-form">{% csrf_token %}

@@ -3,6 +3,7 @@
 {% block content %}
 <section class="reading">
   <h1>Запись недоступна</h1>
+  {% include "registration/pending_order.html" %}
   <p>Период записи закончился, недостаточно мест или условия изменились. Проверьте актуальные сведения на странице мероприятия.</p>
   <a href="{% url 'events' %}">К мероприятиям</a>
 </section>

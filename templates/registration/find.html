@@ -16,7 +16,7 @@
         <h2>{{ row.admission.occurrence.event.title }}</h2>
         <p>Оформлено {{ row.created_at|date:"d.m.Y H:i" }}</p>
         <a href="{% url 'guest_receipt' row.pk %}">Открыть запись № {{ row.pk }}</a>
-        {% if can_link %}
+        {% if row.saved %}<a href="{% url 'my_bookings' %}">Уже в кабинете</a>{% elif can_link %}
           <form method="post" action="{% url "link_booking" row.pk proof.pk %}">{% csrf_token %}
             <p>Если запись оформлена на почту вашего аккаунта, её можно сохранить в кабинете.</p>
             <button type="submit" class="button" name="confirm" value="yes">Добавить в мой кабинет</button>

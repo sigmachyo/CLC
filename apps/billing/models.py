@@ -75,6 +75,7 @@ class PricingAudit(models.Model):
 
 
 class Order(models.Model):
+    account=models.ForeignKey("accounts.Account",null=True,on_delete=models.SET_NULL)
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     operation=models.UUIDField(unique=True)
     admission=models.ForeignKey("registration.Admission",on_delete=models.PROTECT,related_name="orders")
@@ -102,6 +103,7 @@ class Order(models.Model):
                 name="order_fulfillment"),
         ]
         indexes=[models.Index(fields=["state","review_at"],name="order_recheck"),
+            models.Index(fields=["account","-created_at","id"],condition=Q(account__isnull=False),name="orders_by_account"),
             models.Index(fields=["email","-created_at","id"],condition=Q(state__in=["pending","review"]),
                          name="open_order_recovery")]
 

@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods,require_GET
 
 from apps.registration.views import Person,browser,gated,participant_defaults
 from apps.registration.services import owner
+from apps.registration.account_checkout import check_owner
 from apps.registration.models import GuestProof
 from . import checkout,pricing
 from .models import Order
@@ -39,6 +40,7 @@ def select(request,pk):
     proof=get_object_or_404(GuestProof.objects.select_related("admission__occurrence__event"),pk=pk,
         owner_digest=owner(client),verified_at__isnull=False,expires_at__gt=timezone.now(),
         admission__occurrence__event__registration_mode="paid",admission__occurrence__event__status="published")
+    check_owner(proof,request.user)
     if proof.used_at:
         return redirect("order",pk=get_object_or_404(Order,operation=pk).pk)
     rates=offers(proof.admission)
@@ -55,11 +57,11 @@ def select(request,pk):
     context=dict(member=request.user.is_authenticated,people=people,rates=rates,proof=proof,promo=promo,terms=checkout.TERMS)
     try:
         if post is not None and "quote" in post:
-            order=checkout.place(pk,client,post["quote"],post.get("consent"))
+            order=checkout.place(pk,client,post["quote"],post.get("consent"),account=request.user)
             return redirect("order",pk=order.pk)
         if editing is not None and promo.is_valid() and all(person.is_valid() for person in people):
             rows=[person.cleaned_data for person in people]
-            lines,quote=checkout.review(pk,client,rows,promo.cleaned_data["code"])
+            lines,quote=checkout.review(pk,client,rows,promo.cleaned_data["code"],account=request.user)
             for line,person in zip(lines,rows):
                 line.update(person=person,amount=pricing.rubles(line["total"]),saving=pricing.rubles(line["discount"]))
             context.update(lines=lines,quote=quote,total=pricing.rubles(sum(x["total"] for x in lines)))
@@ -68,14 +70,20 @@ def select(request,pk):
     return render(request,"billing/select.html",context,status=400 if post is not None and "quote" not in context else 200)
 
 
+def accessible_orders(request):
+    digest=owner(browser(request))
+    now=timezone.now()
+    renewed=Order.objects.filter(orderaccess__recovery__owner_digest=digest,
+        orderaccess__recovery__verified_at__isnull=False,orderaccess__recovery__expires_at__gt=now)
+    scope=Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=renewed)
+    if request.user.is_authenticated:
+        scope |= Q(account=request.user,account__is_active=True,account__auth_version=request.user.auth_version)
+    return Order.objects.filter(scope)
+
+
 @gated
 @require_GET
 def order(request,pk):
     pricing.guard()
-    digest=owner(browser(request))
-    now=timezone.now()
-    renewed=Order.objects.filter(pk=pk,orderaccess__recovery__owner_digest=digest,
-        orderaccess__recovery__verified_at__isnull=False,orderaccess__recovery__expires_at__gt=now)
-    item=get_object_or_404(Order.objects.select_related("admission__occurrence__event"),
-        Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=renewed),pk=pk)
+    item=get_object_or_404(accessible_orders(request).select_related("admission__occurrence__event"),pk=pk)
     return render(request,"billing/order.html",dict(item=item,total=pricing.rubles(item.amount)))

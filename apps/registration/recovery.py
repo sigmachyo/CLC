@@ -15,6 +15,15 @@ from .models import Booking, Recovery, BookingAccess
 from .services import guard, owner
 
 
+def account_scope(account):
+    scope = Q(accountbooking__account_id=account.pk,accountbooking__account__is_active=True,
+              accountbooking__account__auth_version=account.auth_version)
+    if settings.ENABLE_FINANCE_SANDBOX:
+        scope |= Q(purchase__account_id=account.pk,purchase__account__is_active=True,
+                   purchase__account__auth_version=account.auth_version)
+    return scope
+
+
 def owned(browser,account=None):
     guard()
     now=timezone.now()
@@ -23,8 +32,7 @@ def owned(browser,account=None):
                                         recovery__expires_at__gt=now)
     scope=Q(owner_digest=digest,access_until__gt=now)|Q(pk__in=claims.values("booking_id"))
     if account and account.is_authenticated:
-        scope |= Q(accountbooking__account_id=account.pk,accountbooking__account__is_active=True,
-                   accountbooking__account__auth_version=account.auth_version)
+        scope |= account_scope(account)
     return Booking.objects.filter(scope)
 
 
@@ -110,6 +118,8 @@ def link(account,browser,booking_id,challenge):
         raise PermissionDenied
     now=timezone.now()
     if proof.expires_at<=now:
+        raise PermissionDenied
+    if hasattr(booking,"purchase") and booking.purchase.account_id not in (None,actor.pk):
         raise PermissionDenied
     record,_=AccountBooking.objects.get_or_create(booking=booking,defaults={
         "account":actor,"verified_at":proof.verified_at,"linked_at":now})

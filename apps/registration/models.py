@@ -32,6 +32,8 @@ class Admission(models.Model):
 
 
 class GuestProof(models.Model):
+    account = models.ForeignKey("accounts.Account",null=True,on_delete=models.CASCADE)
+    auth_version = models.PositiveBigIntegerField(null=True)
     id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
     admission = models.ForeignKey(Admission,on_delete=models.PROTECT)
     generation = models.PositiveIntegerField()
@@ -48,6 +50,8 @@ class GuestProof(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(quantity__range=(1,10),failures__lte=5),name="guest_proof_bounds"),
+            models.CheckConstraint(condition=Q(account=None,auth_version=None) | Q(account__isnull=False,
+                auth_version__isnull=False,verified_at__isnull=False,verifier="",failures=0),name="checkout_verified_account"),
             models.CheckConstraint(condition=Q(used_at=None)|Q(verified_at__isnull=False,verifier="",email=""),
                                    name="guest_proof_consumed"),
         ]

@@ -3,7 +3,9 @@
 {% block content %}
 <section class="reading account-panel">
   <h1>Тестовый заказ</h1>
-  <a href="{% url "guest_find" %}">Найти мои билеты и заказы</a>
+  {% if item.account_id and item.account_id == request.user.pk %}
+    <a href="{% url 'my_bookings' %}">Мои билеты и заказы</a>
+  {% else %}<a href="{% url "guest_find" %}">Найти мои билеты и заказы</a>{% endif %}
   <p>№ {{ item.pk }}</p>
   <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
   {% if item.state == "confirmed" %}

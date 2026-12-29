@@ -2,7 +2,7 @@
 {% block title %}Участники — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
-  <p>Шаг 3 из 3 · Бесплатно</p>
+  <p>{% if proof.account_id %}Запись в кабинете{% else %}Шаг 3 из 3{% endif %} · Бесплатно</p>
   <h1>Проверьте запись</h1>
   <h2>{{ proof.admission.occurrence.event.title }}</h2>
   <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Красноярск</p>

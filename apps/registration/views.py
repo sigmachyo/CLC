@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.events.models import EventOccurrence
-from . import services,recovery
+from . import services,recovery,account_checkout
 from .models import Admission, GuestProof, Booking
 
 
@@ -110,8 +110,14 @@ def start(request,uid):
     policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid,
         occurrence__event__status="published",occurrence__event__registration_mode__in=["free","paid"] if settings.ENABLE_FINANCE_SANDBOX else ["free"])
     paid=policy.occurrence.event.registration_mode=="paid"
+    pending=None
+    if paid and (request.user.is_authenticated or "guest_browser" in request.session):
+        from apps.billing.checkout_views import accessible_orders
+        pending=accessible_orders(request).filter(admission=policy,state__in=["pending","review"]).order_by(
+            "-created_at","id").values_list("pk",flat=True).first()
     if not services.available(policy,paid=paid):
-        return render(request,"registration/closed.html",status=409)
+        return render(request,"registration/closed.html",dict(pending=pending),status=409)
+    personal=request.method=="POST" and request.POST.get("checkout_mode")=="account"
     prefill=request.method=="POST" and "use_profile" in request.POST
     if prefill:
         if not request.user.is_authenticated:
@@ -120,15 +126,23 @@ def start(request,uid):
         form=Start(initial={"email":address or "","quantity":request.POST.get("quantity","1")})
     else:
         form=Start(request.POST if request.method=="POST" else None)
+    if personal:
+        form=Start({"quantity":request.POST.get("quantity")})
+        form.fields["email"].required=False
+        if not request.user.is_authenticated:
+            raise Http404
     if form.is_valid():
         try:
+            if personal:
+                proof=account_checkout.begin(policy,browser(request),request.user,form.cleaned_data["quantity"])
+                return redirect("checkout" if paid else "guest_finish",pk=proof.pk)
             proof=services.request_code(policy,browser(request),**form.cleaned_data)
             if proof:
                 return redirect("guest_proof",pk=proof)
             form.add_error(None,"Слишком много попыток. Повторите позже.")
         except ValidationError as error:
             form.add_error(None,error)
-    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid,member=request.user.is_authenticated),
+    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid,pending=pending,member=request.user.is_authenticated),
                   status=400 if form.errors else 200)
 
 
@@ -138,6 +152,7 @@ def start(request,uid):
 def verify(request,pk):
     client=browser(request)
     proof=get_object_or_404(GuestProof,pk=pk,owner_digest=services.owner(client),used_at=None)
+    account_checkout.check_owner(proof,request.user)
     step="checkout" if proof.admission.occurrence.event.registration_mode=="paid" else "guest_finish"
     if proof.verified_at:
         return redirect(step,pk=pk)
@@ -156,6 +171,7 @@ def finish(request,pk):
     client=browser(request)
     proof=get_object_or_404(GuestProof.objects.select_related("admission__occurrence__event"),pk=pk,
         owner_digest=services.owner(client),verified_at__isnull=False,expires_at__gt=timezone.now())
+    account_checkout.check_owner(proof,request.user)
     if proof.used_at:
         return redirect("guest_receipt",pk=get_object_or_404(Booking,operation=pk).pk)
     policy=proof.admission
@@ -171,7 +187,7 @@ def finish(request,pk):
     if post is not None and all(person.is_valid() for person in people):
         try:
             rows=[person.cleaned_data for person in people] if people else [{} for _ in range(proof.quantity)]
-            booking=services.complete(pk,client,rows,consent=post.get("consent"))
+            booking=services.complete(pk,client,rows,consent=post.get("consent"),account=request.user)
             return redirect("guest_receipt",pk=booking.pk)
         except ValidationError as error:
             errors=error.messages
@@ -200,7 +216,7 @@ def receipt(request,pk):
             raise Http404
         except ValidationError as error:
             errors=error.messages
-    return render(request,"registration/receipt.html",dict(booking=booking,errors=errors,linked=request.user.is_authenticated and Booking.objects.filter(pk=pk,accountbooking__account=request.user).exists()),
+    return render(request,"registration/receipt.html",dict(booking=booking,errors=errors,linked=request.user.is_authenticated and Booking.objects.filter(recovery.account_scope(request.user),pk=pk).exists()),
                   status=400 if errors else 200)
 
 
@@ -312,6 +328,10 @@ def find(request,pk=None):
             return redirect("guest_recover",pk=pk)
         rows=Booking.objects.filter(bookingaccess__recovery=item).select_related(
             "admission__occurrence__event").order_by("-created_at")
+        if request.user.is_authenticated:
+            from django.db.models import Exists, OuterRef
+            linked=Booking.objects.filter(recovery.account_scope(request.user),pk=OuterRef("pk"))
+            rows=rows.annotate(saved=Exists(linked))
         orders=[]
         if settings.ENABLE_FINANCE_SANDBOX:
             from apps.billing.models import Order
@@ -341,7 +361,14 @@ def my_bookings(request):
     from django.core.paginator import Paginator
     if not request.user.is_authenticated:
         return redirect("account_login")
-    rows=Booking.objects.filter(accountbooking__account=request.user).select_related(
-        "admission__occurrence__event","purchase").order_by("-accountbooking__linked_at","pk")
+    scope=recovery.account_scope(request.user)
+    orders=None
+    if settings.ENABLE_FINANCE_SANDBOX:
+        from apps.billing.models import Order
+        pending=Order.objects.filter(account=request.user,booking=None).select_related(
+            "admission__occurrence__event").order_by("-created_at","id")
+        orders=Paginator(pending,10).get_page(request.GET.get("orders"))
+    rows=Booking.objects.filter(scope).select_related(
+        "admission__occurrence__event","purchase").order_by("-created_at","pk")
     return render(request,"registration/history.html",dict(page=Paginator(rows,20).get_page(request.GET.get("page")),
-        finance=settings.ENABLE_FINANCE_SANDBOX))
+        orders=orders,finance=settings.ENABLE_FINANCE_SANDBOX))

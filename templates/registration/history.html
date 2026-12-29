@@ -4,13 +4,25 @@
 <section class="reading account-panel">
   <a href="{% url 'account_profile' %}">Мой аккаунт</a>
   <h1>Мои билеты и заказы</h1>
-  <p>Здесь видны записи, которые вы добавили после подтверждения почты. Чтобы найти новый заказ, получите код и откройте список записей.</p>
-  <a class="button" href="{% url 'guest_tickets' %}">Найти запись по почте</a>
+  <a href="{% url 'guest_tickets' %}">Найти гостевую запись по почте</a>
+  {% if orders %}
+    <h2>Заказы без билетов</h2>
+    {% for order in orders %}
+      <article class="notice-card">
+        <h3>{{ order.admission.occurrence.event.title }}</h3>
+        <p>{% if order.state == "review" %}Идёт проверка{% elif order.state == "failed" %}Завершён без оплаты{% else %}Ожидается результат оплаты{% endif %}</p>
+        <a href="{% url 'order' order.pk %}">Открыть заказ от {{ order.created_at|date:"d.m.Y H:i" }}</a>
+      </article>
+    {% endfor %}
+    {% if orders.has_previous %}<a href="?orders={{ orders.previous_page_number }}">Новые заказы</a>{% endif %}
+    {% if orders.has_next %}<a href="?orders={{ orders.next_page_number }}">Ранние заказы</a>{% endif %}
+  {% endif %}
+  <h2>Подтверждённые записи</h2>
   {% for row in page %}
     <article class="notice-card">
       <h2>{{ row.admission.occurrence.event.title }}</h2>
       {% include "components/meeting_time.html" with meeting=row.admission.occurrence %}
-      {% if finance and row.purchase %}<p>Заказ № {{ row.purchase.pk }}</p>{% endif %}
+      {% if finance and row.purchase %}<p>{% if row.purchase.account_id == request.user.pk %}<a href="{% url 'order' row.purchase.pk %}">Открыть заказ</a>{% else %}Заказ № {{ row.purchase.pk }}{% endif %}</p>{% endif %}
       <p><a href="{% url 'guest_receipt' row.pk %}">Открыть запись от {{ row.created_at|date:"d.m.Y H:i" }}</a></p>
     </article>
   {% empty %}<p>Пока нет сохранённых записей.</p>{% endfor %}

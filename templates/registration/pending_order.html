@@ -1,0 +1,6 @@
+{% if pending %}
+<aside class="notice">
+  <p>У вас уже есть заказ на эту встречу. Проверьте его статус перед повторным оформлением.</p>
+  <a class="button" href="{% url 'order' pending %}">Проверить заказ</a>
+</aside>
+{% endif %}

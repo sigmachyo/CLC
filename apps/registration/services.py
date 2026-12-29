@@ -137,7 +137,7 @@ def verify(pk,browser,code):
 
 
 @transaction.atomic
-def complete(pk,browser,participants,*,consent):
+def complete(pk,browser,participants,*,consent,account=None):
     guard()
     if consent!=TERMS:
         raise ValidationError("Подтвердите тестовые условия.")
@@ -145,6 +145,8 @@ def complete(pk,browser,participants,*,consent):
     initial=GuestProof.objects.select_related("admission__occurrence").filter(pk=pk,owner_digest=digest).first()
     if not initial:
         raise PermissionDenied
+    from .account_checkout import check_owner
+    check_owner(initial,account,lock=True)
     row=meeting_lock(initial.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.admission_id)
     policy.occurrence=row
@@ -162,7 +164,10 @@ def complete(pk,browser,participants,*,consent):
     if len(participants)!=proof.quantity:
         raise ValidationError("Количество участников изменилось.")
     booking=Booking.objects.create(operation=pk,admission=policy,email=proof.email,verified_at=proof.verified_at,
-        owner_digest=digest,access_until=now+timedelta(minutes=30),terms_version=TERMS)
+        owner_digest=digest,access_until=now if proof.account_id else now+timedelta(minutes=30),terms_version=TERMS)
+    if proof.account_id:
+        from .models import AccountBooking
+        AccountBooking.objects.create(account_id=proof.account_id,booking=booking,verified_at=proof.verified_at)
     registrations=[]
     for i,person in enumerate(participants,1):
         first,last=(person.get("first_name","").strip(),person.get("last_name","").strip())
