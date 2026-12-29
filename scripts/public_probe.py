@@ -49,6 +49,7 @@ async def probe(path):
 
 
 class PublicProbe(TransactionTestCase):
+    scenario=staticmethod(probe)
     def test_baseline(self):
         db=connection.settings_dict
         self.assertEqual(connection.vendor,"postgresql")
@@ -67,7 +68,7 @@ class PublicProbe(TransactionTestCase):
                     if path.exists():
                         break
                     time.sleep(.05)
-                asyncio.run(probe(path))
+                asyncio.run(self.scenario(path))
             finally:
                 server.terminate()
                 server.wait(timeout=15)
