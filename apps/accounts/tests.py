@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction, connection, close_old_connect
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from apps.events.services import create_one_off
-from .models import Account, EmailIdentity, SocialIdentity, VerificationChallenge, StaffAccess, StaffSession, PermissionGrant
+from .models import SecurityEvent, Account, EmailIdentity, SocialIdentity, VerificationChallenge, StaffAccess, StaffSession, PermissionGrant
 from .verification import issue_signup,verify_signup,complete_signup,password_account
 from .policy import allows
 
@@ -234,6 +234,8 @@ class SandboxBrowserFlowTests(TestCase):
             fetch_redirect_response=False)
         self.assertFalse(Account.objects.filter(pk=account.pk).exists())
         self.assertFalse(EmailIdentity.objects.filter(account_id=account.pk).exists())
+        self.assertEqual(SecurityEvent.objects.filter(subject=account.public_id,action="profile.delete").count(),1)
+        self.assertEqual(SecurityEvent.objects.filter(subject=account.public_id,action="profile.delete.denied").count(),1)
         self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
 
     def test_staff_deletion_blocked(self):

@@ -123,3 +123,19 @@ class SupportTests(TransactionTestCase):
         self.assertNotContains(last,self.address)
         self.assertEqual(post(cursor=cursor,journal="security").status_code,404)
         self.assertFalse(post(actor=str(self.target.public_id)).context["rows"])
+
+    @skipUnless(connection.vendor=="postgresql","row locks")
+    def test_two_deletion_requests(self):
+        from .deletion import delete_owned_profile
+        from .models import SecurityEvent
+        barrier=Barrier(2)
+        def run(_):
+            try:
+                owner=Account.objects.get(pk=self.target.pk)
+                barrier.wait(timeout=5)
+                return delete_owned_profile(owner,owner.auth_version,PASS)
+            finally:
+                close_old_connections()
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(list(pool.map(run,range(2))).count(None),1)
+        self.assertEqual(SecurityEvent.objects.filter(subject=self.target.public_id,action="profile.delete").count(),1)

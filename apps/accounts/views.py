@@ -12,7 +12,8 @@ from django.shortcuts import render,redirect
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods,require_POST
 from .forms import EmailForm,CodeForm,SetPasswordForm,LoginForm,ProfileForm,DeleteForm
-from .models import Account,StaffAccess,VerificationChallenge
+from .models import Account
+from .deletion import delete_owned_profile
 from .verification import issue_signup,verify_signup,complete_signup,take_login_budget
 
 def sandbox(view):
@@ -158,24 +159,13 @@ def delete_profile(request):
     if not request.user.is_authenticated: return redirect("account_login")
     form=DeleteForm(request.POST if request.method=="POST" else None)
     if request.method=="POST" and form.is_valid():
-        # A Staff account requires organizational revocation and retained audit, not this sandbox.
-        email=request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()
-        if not take_login_budget(email) or not request.user.check_password(form.cleaned_data["password"]):
-            form.add_error(None,"Не удалось подтвердить действие.")
+        error=delete_owned_profile(request.user,request.session.get("kclc_auth_version"),form.cleaned_data["password"])
+        if error:
+            form.add_error(None,error)
         else:
-            with transaction.atomic():
-                account=Account.objects.select_for_update().filter(pk=request.user.pk,is_active=True,
-                    auth_version=request.session.get("kclc_auth_version")).first()
-                if not account or StaffAccess.objects.filter(account=account).exists():
-                    form.add_error(None,"Удаление сейчас недоступно.")
-                else:
-                    # AccountBooking links cascade. Independent bookings and transaction records remain.
-                    emails=list(account.emails.values_list("email",flat=True))
-                    VerificationChallenge.objects.filter(email__in=emails).delete()
-                    account.delete()
-                    logout(request)
-                    return redirect("home")
-    return _auth_page(request,"Удалить аккаунт",form,"Личные данные тестового аккаунта будут удалены. Эта операция необратима.",action="Удалить аккаунт")
+            logout(request)
+            return redirect("home")
+    return _auth_page(request,"Удалить аккаунт",form,"Профиль и связи с билетами будут удалены безвозвратно. Записи на мероприятия, билеты и заказы сохранятся. Для доступа к ним используйте почту, указанную при регистрации.",action="Удалить аккаунт")
 
 
 @sandbox

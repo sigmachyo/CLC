@@ -11,7 +11,7 @@ from django.test import Client,TransactionTestCase,override_settings
 from django.utils import timezone
 
 from apps.accounts.models import Account,EmailIdentity
-from apps.accounts.tests import SANDBOX
+from apps.accounts.tests import SANDBOX,PASS
 from . import recovery,test_tickets
 from .models import AccountBooking,Recovery,Ticket
 
@@ -60,7 +60,12 @@ class HistoryTests(TransactionTestCase):
         self.assertContains(fresh.get(self.path,secure=True),self.receipt)
         for path in (self.receipt,self.base,self.base+"1.png",self.base+"1.pdf"):
             self.assertEqual(fresh.get(path,secure=True).status_code,200)
-        self.actor.delete()
+        self.actor.set_password(PASS)
+        self.actor.save()
+        owner=self.signin()
+        self.assertContains(owner.get("/profile/delete/",secure=True),"билеты и заказы сохранятся")
+        self.assertEqual(owner.post("/profile/delete/",{"password":PASS,"confirm":"on"},secure=True).status_code,302)
+        self.assertFalse(Account.objects.filter(pk=self.actor.pk).exists())
         self.assertFalse(AccountBooking.objects.exists())
         self.assertEqual(Ticket.objects.count(),2)
         self.assertEqual(fresh.get(self.base,secure=True).status_code,404)

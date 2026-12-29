@@ -16,6 +16,7 @@ from .policy import valid_session
 from .staff import protected, session_id
 
 ACTIONS = {
+    "profile.delete": "Удаление профиля владельцем", "profile.delete.denied": "Отказ в удалении профиля",
     "support.lookup":"Проверка аккаунта","support.block":"Блокировка входа","support.unblock":"Разблокировка входа",
     "grant.issue": "Выдача разрешения", "grant.revoke": "Отзыв разрешения",
     "grant.confirm.denied": "Отказ в изменении разрешений",
