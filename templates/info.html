@@ -11,10 +11,15 @@
 {% if previous %}<p>Изменения относительно версии №{{ previous.version_number }} · {{ changes|join:", "|default:"различий нет" }}</p>{% endif %}
 <p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
 {% endif %}
-<article class="reading{% if phone %} preview-phone{% endif %}"><h1>{{ title }}</h1>
+<article id="hall" class="reading{% if code == "visit" and not revision %} first-visit{% endif %}{% if phone %} preview-phone{% endif %}"><h1>{{ title }}</h1>
 {% if revision %}{{ revision.body|linebreaks }}{% elif code == "visit" %}
-<p>Приходите в воскресенье к 11:00. Мы встречаемся в Красноярске на улице Бограда, 134. Богослужение проходит в основном зале ДК «Комбайностроителей».</p>
-<a class="button" href="{% url 'live' %}">Смотреть онлайн</a>
+<div class="visit-card">
+<p class="service-hour">Воскресенье · 11:00</p>
+<p>Богослужение проходит в основном зале ДК «Комбайностроителей».</p>
+{% include "components/address.html" with address="Красноярск, ул. Бограда, 134" %}
+</div>
+<div class="visit-links"><a href="{% url 'events' %}">Расписание →</a><a href="{% url 'live' %}">Смотреть онлайн →</a></div>
+<script defer src="{% static 'kclc/js/address.js' %}"></script>
 {% elif code == "about" %}
 <p>Церковь Христианской Жизни в Красноярске объединяет людей, которые хотят жить по Евангелию. По воскресеньям мы собираемся на богослужение, а в течение недели встречаемся в домашних группах.</p>
 <a class="button" href="{% url 'visit' %}">Как нас найти</a>
@@ -41,6 +46,6 @@
     {% if contacts %}<a href="{% url 'visit' %}#contacts">Уточнить участие у организаторов</a>{% endif %}
   </section>
 {% endif %}
-{% if code == 'visit' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Офис церкви · Бограда, 134, левое крыло, 3 этаж</p><p>+7 (391) 281-11-00<br>office@kclc.ru</p>{% endfor %}</section>{% endif %}
+{% if code == 'visit' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Офис церкви · Бограда, 134, левое крыло, 3 этаж</p><div class="visit-links"><a href="tel:+73912811100">+7 (391) 281-11-00</a><a href="mailto:office@kclc.ru">office@kclc.ru</a></div>{% endfor %}</section>{% endif %}
 </article>
 {% endblock %}

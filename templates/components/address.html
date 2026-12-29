@@ -1,0 +1,8 @@
+<div class="address-tools">
+  <p class="address-text">{{ address }}</p>
+  <div>
+    <a class="button" rel="noreferrer noopener" href="https://yandex.ru/maps/?rtext=~{{ address|urlencode:'' }}">Маршрут в Яндекс Картах ↗</a>
+    <button hidden type="button" class="button copy-address">Скопировать адрес</button>
+  </div>
+  <span role="status"></span>
+</div>
