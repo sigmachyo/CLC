@@ -1,0 +1,7 @@
+{% if owner.status == "published" and owner.cover_id %}
+  {% if owner.cover.withdrawn_at %}
+    <p class="notice">Обложка снята после отзыва прав.</p>
+  {% elif owner.cover.rights_until %}
+    <p class="notice">{% if owner.cover.available %}Обложка исчезнет {{ owner.cover.rights_until|date:"d.m.Y в H:i" }} по Красноярску. Для продолжения показа замените её в черновике и опубликуйте версию.{% else %}Обложка скрыта. Срок прав истёк.{% endif %}</p>
+  {% endif %}
+{% endif %}

@@ -81,7 +81,7 @@ def listing(request):
     meetings = EventOccurrence.objects.filter(event=OuterRef("pk"))
     future = meetings.filter(schedule_state="scheduled", effective_end_at__gt=now).order_by("effective_start_at")
     drafts = EventRevision.objects.filter(event=OuterRef("pk"), phase="draft")
-    rows = rows.annotate(upcoming=Subquery(future.values("effective_start_at")[:1]), has_draft=Exists(drafts),
+    rows = rows.select_related("cover").annotate(upcoming=Subquery(future.values("effective_start_at")[:1]), has_draft=Exists(drafts),
         draft_title=Subquery(drafts.values("title")[:1]), cancelled=Exists(meetings.filter(schedule_state="cancelled")))
     query = request.GET.get("q", "").strip()[:100]
     if query:

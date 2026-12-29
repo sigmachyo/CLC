@@ -48,6 +48,7 @@ class EventCovers(TransactionTestCase):
         self.assertEqual(result.status_code,302)
         self.assertEqual(guest.get(public).status_code,404)
         self.assertNotContains(guest.get("/events/test/"),public)
+        self.assertContains(self.client.get("/staff/events/",secure=True),"Обложка снята после отзыва прав")
 
     def test_withdrawal_blocks_scheduled_release(self):
         from datetime import timedelta

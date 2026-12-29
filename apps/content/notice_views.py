@@ -89,7 +89,7 @@ class Decision(forms.Form):
 @require_GET
 def listing(request):
     _, grants = editor(session_id(request), CAPS)
-    rows = Announcement.objects.select_related("event").order_by("-pk")
+    rows = Announcement.objects.select_related("event","cover").order_by("-pk")
     page = Paginator(rows, 25).get_page(request.GET.get("page"))
     ids = [row.pk for row in page]
     live = set(active_announcements().filter(pk__in=ids).values_list("pk", flat=True))

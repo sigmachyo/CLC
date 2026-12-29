@@ -137,10 +137,13 @@ class CoverTests(TransactionTestCase):
         self.fields = dict(self.fields,perpetual=False,rights_until=until.strftime("%Y-%m-%dT%H:%M"))
         image = self.upload()
         self.assertEqual(image.rights_until,until)
+        self.assertNotContains(self.client.get("/staff/notices/",secure=True),"Обложка исчезнет")
         with self.assertRaises(IntegrityError), transaction.atomic():
             EditorialImage.objects.update(rights_until=image.created_at)
         mutate(self.key,"sample",2,"release",number=1)
         guest = Client()
+        self.assertContains(self.client.get("/staff/notices/",secure=True),"Обложка исчезнет")
+        self.assertNotContains(guest.get("/"),"Обложка исчезнет")
         with patch("django.utils.timezone.now",return_value=until-timedelta(seconds=1)):
             self.assertEqual(guest.get(self.url).status_code,200)
         with patch("django.utils.timezone.now",return_value=until):

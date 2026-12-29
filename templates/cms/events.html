@@ -19,6 +19,7 @@
   {% for item in page %}
     <article class="notice-card">
       <h2><a href="{% url 'cms_event' item.slug %}">{{ item.draft_title|default:item.title|default:"Без названия" }}</a></h2>
+      {% include "cms/cover_deadline.html" with owner=item %}
       <p>{{ item.get_kind_display }} · {{ item.get_status_display }}{% if item.has_draft and item.status != 'draft' %} · Есть правки{% endif %}</p>
       <p>{{ item.upcoming|date:"j E Y, H:i"|default:"Предстоящих дат нет" }}</p>
       <p>{{ item.get_registration_mode_display }}</p>

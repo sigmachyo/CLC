@@ -9,6 +9,7 @@
   {% for row in page %}
     <article class="notice-card">
       <h2><a href="{% url 'cms_notice' row.slug %}">{{ row.caption }}</a></h2>
+      {% include "cms/cover_deadline.html" with owner=row %}
       <p>{% if row.visible %}На сайте{% elif row.status == 'hidden' %}Скрыто{% else %}Не показывается{% endif %}{% if row.has_draft %} · Черновик{% endif %}{% if row.planned %} · Запланировано на {{ row.planned|date:"d.m.Y H:i" }}{% endif %}</p>
     </article>
   {% empty %}<p>Объявлений пока нет.</p>{% endfor %}
