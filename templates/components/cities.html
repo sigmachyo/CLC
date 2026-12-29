@@ -1,0 +1,9 @@
+  {% for church in page %}
+    <article class="notice-card">
+      <h2>{{ church.city }} · {{ church.name }}</h2>
+      {% if church.description %}<p>{{ church.description }}</p>{% endif %}
+      {% if church.public_address %}<p>{{ church.public_address }}</p>{% endif %}
+      {% if church.email %}<p><a href="mailto:{{ church.email|urlencode:'@+' }}">{{ church.email }}</a></p>{% endif %}
+      {% if church.website in sites %}<a href="{{ church.website }}" rel="noreferrer noopener">Официальный сайт {{ church.name }}</a>{% endif %}
+    </article>
+  {% empty %}<p>Подтверждённых сведений о других городах пока нет.</p>{% endfor %}

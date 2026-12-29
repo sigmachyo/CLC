@@ -174,14 +174,22 @@ def edit(request, slug=None):
         meetings = sorted([*dated, *computed], key=order) + list(meetings.filter(schedule_state="postponed"))
     from django.conf import settings
     admission_access = False
+    desk_ids = set()
+    rights = {}
     if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode in ("free","paid"):
-        _,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
+        session,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
         admission_access = "registration.manage" in rights or "registration.view" in rights
+        from apps.accounts.mfa import current_grants
+        from apps.registration.desk import CAPS as desk_caps
+        desk_ids = set(current_grants(session.staff, timezone.now()).filter(
+            capability__in=desk_caps, scope_type="occurrence", occurrence__event=event,
+            occurrence__admission__ticketed=True, occurrence__admission__checkin_end__gt=timezone.now()
+        ).values_list("occurrence_id", flat=True))
     from apps.content.covers import Upload
     history = event.versions.select_related("cover").exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
     return render(request, "cms/event.html", {"event": event, "upload": Upload(), "form": form, "errors": errors,
         "draft": draft, "schedule": schedule, "fixed": fixed,
-        "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
+        "desk_ids":desk_ids, "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
         "can_change": bool(event and (
             (event.registration_mode == "none" and ("event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys()))

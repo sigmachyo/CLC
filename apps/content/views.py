@@ -65,3 +65,11 @@ def announcement_detail(request,slug):
 @require_safe
 def legacy_events(request):
     return redirect("events")
+
+
+@require_safe
+def legacy_public(request, target):
+    from django.urls import reverse
+    if target == "cities":
+        return redirect(reverse("places") + "#cities")
+    return redirect(target)

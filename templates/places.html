@@ -3,11 +3,17 @@
 {% block content %}
 <section class="reading">
   <h1>Места в Красноярске</h1>
-  <p><a href="{% url "regions" %}">Церкви в других городах</a></p>
+  <p><a href="#cities">Церкви в других городах</a></p>
   {% for place in page %}
     <article class="notice-card"><h2>{{ place.name }}</h2><p>{{ place.public_address }}</p></article>
   {% empty %}<p>Подтверждённых адресов пока нет.</p>{% endfor %}
   {% include "components/directory_pages.html" %}
   <p><a href="{% url 'visit' %}#contacts">Как связаться с церковью</a></p>
+</section>
+<section class="reading" id="cities">
+  <h2>Церкви в других городах</h2>
+  {% include "components/cities.html" with page=cities %}
+  {% if cities.has_previous %}<a href="?cities={{ cities.previous_page_number }}#cities">Назад</a>{% endif %}
+  {% if cities.has_next %}<a href="?cities={{ cities.next_page_number }}#cities">Дальше</a>{% endif %}
 </section>
 {% endblock %}

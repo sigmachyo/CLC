@@ -255,8 +255,9 @@ class ConferenceDemo(TransactionTestCase):
                         occurrence=row,valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
             database(grant_desk)
             page.set_viewport_size({"width":390,"height":844})
-            page.goto(origin+"/staff/desk/")
-            page.locator("main a").first.click()
+            page.goto(event_url)
+            page.get_by_text("Открыть стойку", exact=True).click()
+            page.wait_for_url(origin+"/manage/events/*/desk/")
             for name,label in (("12-entry","Вход отмечен"),("13-repeat","Вход уже отмечен")):
                 page.fill("[name=code]",token)
                 page.get_by_text("Проверить и отметить вход",exact=True).click()

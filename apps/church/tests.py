@@ -54,15 +54,15 @@ class DirectoryTests(TransactionTestCase):
     def test_location(self):
         change(self.key, self.pk, "location", 0, "save", dict(name="Зал", public_address="Тестовый адрес",
                                                             catalog_visible=True))
-        self.assertNotContains(self.client.get("/map/"), "Тестовый адрес")
+        self.assertNotContains(self.client.get("/locations/"), "Тестовый адрес")
         row = change(self.key, self.pk, "location", 1, "publish", confirmed=True)
         now = timezone.now()
         create_one_off(slug="test", title="Тест", status="published", default_location=row.location,
                        starts_at=now+timedelta(days=1), ends_at=now+timedelta(days=2))
-        for path in ("/map/", "/events/test/"):
+        for path in ("/locations/", "/events/test/"):
             self.assertContains(self.client.get(path), "Тестовый адрес")
         change(self.key, self.pk, "location", 2, "hide", confirmed=True)
-        for path in ("/map/", "/events/test/"):
+        for path in ("/locations/", "/events/test/"):
             self.assertNotContains(self.client.get(path), "Тестовый адрес")
 
     def test_atomic_and_revoked(self):
@@ -121,7 +121,7 @@ class DirectoryTests(TransactionTestCase):
         item.verified_at = timezone.now()-timedelta(days=200)
         item.save()
         self.assertContains(self.client.get("/staff/directory/?review=1", secure=True), "Проверьте сведения")
-        self.assertContains(self.client.get("/map/"), data["public_address"])
+        self.assertContains(self.client.get("/locations/"), data["public_address"])
 
     def test_scoped_editors_do_not_inherit_other_modules(self):
         entry=change(self.key,self.pk,"contact",0,"save",self.data)

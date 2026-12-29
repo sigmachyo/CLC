@@ -37,7 +37,7 @@ class GroupCoverTests(TransactionTestCase):
         self.assertNotEqual(guest.get(preview,secure=True).status_code,200)
         self.assertEqual(guest.get(url).status_code,404)
         groups.change(self.key,self.pk,2,"publish",confirmed=True)
-        for route in (self.public,"/groups/"):
+        for route in (self.public,"/home-meet/"):
             self.assertContains(guest.get(route),url)
         self.assertEqual(guest.get(url).status_code,200)
         groups.change(self.key,self.pk,3,"pause",confirmed=True)

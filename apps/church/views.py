@@ -27,14 +27,23 @@ def selection(request, rows):
 def places(request):
     locations = Location.objects.filter(approved=True, withdrawn_at=None, verified_at__isnull=False,
                                         catalog_visible=True).order_by("name", "pk")
-    return render(request, "places.html", {"page": Paginator(selection(request, locations), 20).get_page(request.GET.get("page"))})
+    allowed = sites()
+    return render(request, "places.html", {
+        "page": Paginator(selection(request, locations), 20).get_page(request.GET.get("page")),
+        "cities": Paginator(region_rows(allowed), 20).get_page(request.GET.get("cities")),
+        "sites": allowed,
+    })
+
+
+def region_rows(allowed):
+    return RegionalChurch.objects.filter(approved=True, withdrawn_at=None, verified_at__gt=due("region", True)
+        ).filter(~Q(email="") | Q(website__in=allowed)).order_by("city", "name", "pk")
 
 
 @require_GET
 def regions(request):
     allowed = sites()
-    rows = RegionalChurch.objects.filter(approved=True, withdrawn_at=None, verified_at__gt=due("region", True)
-        ).filter(~Q(email="") | Q(website__in=allowed)).order_by("city", "name", "pk")
+    rows = region_rows(allowed)
     return render(request, "regions.html", {"sites": allowed,
         "page": Paginator(selection(request, rows), 20).get_page(request.GET.get("page"))})
 

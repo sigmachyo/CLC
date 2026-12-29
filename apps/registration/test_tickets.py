@@ -58,6 +58,11 @@ class TicketTests(TransactionTestCase):
     def test_scan_and_used(self):
         url=f"/staff/desk/{self.meeting.public_id}/"
         self.assertContains(self.client.get("/staff/desk/",secure=True),self.meeting.event.title)
+        current=f"/manage/events/{self.meeting.public_id}/desk/"
+        self.assertEqual(self.guest.get(current,secure=True).status_code,403)
+        response=self.client.get(current,secure=True)
+        self.assertIn("camera=(self)",response["Permissions-Policy"])
+        self.assertIn("noindex",response["X-Robots-Tag"])
         result=self.client.post(url,{"code":self.token},secure=True)
         self.assertContains(result,"<h2>Вход отмечен</h2>")
         self.assertNotContains(result,self.email)

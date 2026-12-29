@@ -265,8 +265,9 @@ class BrowserTests(TransactionTestCase):
             page.locator("[name=confirm]").check()
             page.get_by_text("Опубликовать черновик").click()
             page.get_by_text("На сайте", exact=True).wait_for()
-            page.goto(origin + "/map/")
-            page.get_by_text("Церкви в других городах", exact=True).click()
+            page.goto(origin + "/locations/")
+            page.get_by_role("link", name="Церкви в других городах", exact=True).click()
+            page.wait_for_url(origin+"/locations/#cities")
             page.locator("main a[href='mailto:other@example.invalid']").wait_for()
             page.goto(origin + "/staff/groups/")
             page.get_by_text("Добавить район или формат").click()
@@ -607,7 +608,7 @@ class BrowserTests(TransactionTestCase):
             for width, height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900),(1920,1080)]:
                 page.set_viewport_size({"width":width, "height":height})
                 for path in ("/", "/events/", "/events/browser-test/", "/about/", "/visit/", "/alpha/", "/accounts/recover/",
-                             "/manage/", "/manage/system/", "/manage/support/", "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/home/", "/staff/pages/alpha/", "/staff/pages/home/1/?size=phone", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/map/", "/regional-churches/", "/groups/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, "/staff/payments/", pricing_path.replace("pricing","payments"), pricing_path, pricing_path+"rate/0/", pricing_path+"promo/0/", "/tickets/find/", "/staff/sessions/"):
+                             "/manage/", "/manage/system/", "/manage/support/", "/staff/", "/staff/audit/", "/staff/access/", "/staff/keys/", "/staff/recover/", "/staff/pages/", "/staff/pages/home/", "/staff/pages/alpha/", "/staff/pages/home/1/?size=phone", "/staff/pages/about/", "/staff/notices/", "/staff/notices/new/", "/staff/events/", "/staff/events/new/", series_path, "/staff/directory/", contact_path, "/locations/", "/regional-churches/", "/home-meet/", group_public, group_path, "/staff/groups/", "/ministries/", ministry_public, ministry_path, "/staff/ministries/", "/search/", "/verse/", verse_path, "/staff/verses/", "/library/", "/staff/library/", material_path, material_public, "/staff/library/channels/", channel_path, "/live/", "/staff/live/", start_path, receipt_path, ticket_path, "/staff/desk/", desk_path, lookup_path, onsite_path, print_path, "/staff/payments/", pricing_path.replace("pricing","payments"), pricing_path, pricing_path+"rate/0/", pricing_path+"promo/0/", "/tickets/find/", "/staff/sessions/"):
                     response = page.goto(origin + path)
                     self.assertEqual(response.status, 200, (width, path))
                     self.assertEqual(page.url, origin + path)

@@ -181,35 +181,35 @@ class SandboxBrowserFlowTests(TestCase):
         self.assertRedirects(self.client.post("/accounts/verify/",{"code":code}),
             "/accounts/set-password/",fetch_redirect_response=False)
         self.assertRedirects(self.client.post("/accounts/set-password/",{"password":PASS,"repeat":PASS}),
-            "/profile/",fetch_redirect_response=False)
+            "/account/",fetch_redirect_response=False)
         return Account.objects.get()
 
     def test_account_full_browser_flow(self):
         account=self.register()
-        response=self.client.get("/profile/")
+        response=self.client.get("/account/")
         self.assertContains(response,"browser@example.invalid")
         self.assertEqual(response.headers["Cache-Control"],"no-store")
-        self.assertRedirects(self.client.post("/profile/",{"first_name":"Тест","last_name":"","phone":"+79990000000"}),
-            "/profile/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.post("/account/",{"first_name":"Тест","last_name":"","phone":"+79990000000"}),
+            "/account/",fetch_redirect_response=False)
         account.refresh_from_db()
         self.assertEqual(account.first_name,"Тест")
         self.assertEqual(account.phone,"+79990000000")
         self.assertNotContains(self.client.get("/"),"browser@example.invalid")
-        self.assertRedirects(self.client.post("/profile/",{"first_name":"","last_name":"","phone":""}),
-            "/profile/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.post("/account/",{"first_name":"","last_name":"","phone":""}),
+            "/account/",fetch_redirect_response=False)
         account.refresh_from_db()
         self.assertEqual(account.phone,"")
         self.assertEqual(account.first_name,"")
         self.assertEqual(self.client.get("/accounts/logout/").status_code,405)
         self.assertRedirects(self.client.post("/accounts/logout/"),"/",fetch_redirect_response=False)
-        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/account/"),"/accounts/login/",fetch_redirect_response=False)
         self.assertContains(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":"wrong"}),
             "Не удалось войти")
         self.assertRedirects(self.client.post("/accounts/login/",{"email":"browser@example.invalid","password":PASS}),
-            "/profile/",fetch_redirect_response=False)
+            "/account/",fetch_redirect_response=False)
         account.auth_version+=1
         account.save(update_fields=["auth_version"])
-        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/account/"),"/accounts/login/",fetch_redirect_response=False)
 
     def test_proof_cannot_be_bypassed_or_reused_in_other_session(self):
         from django.test import Client
@@ -236,7 +236,7 @@ class SandboxBrowserFlowTests(TestCase):
         self.assertFalse(EmailIdentity.objects.filter(account_id=account.pk).exists())
         self.assertEqual(SecurityEvent.objects.filter(subject=account.public_id,action="profile.delete").count(),1)
         self.assertEqual(SecurityEvent.objects.filter(subject=account.public_id,action="profile.delete.denied").count(),1)
-        self.assertRedirects(self.client.get("/profile/"),"/accounts/login/",fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/account/"),"/accounts/login/",fetch_redirect_response=False)
 
     def test_staff_deletion_blocked(self):
         account=self.register()
@@ -266,7 +266,7 @@ class SandboxBrowserFlowTests(TestCase):
 
     @override_settings(ENABLE_LOCAL_AUTH_SANDBOX=False)
     def test_public_production_gate(self):
-        for path in ("/accounts/signup/","/accounts/login/","/accounts/verify/","/accounts/set-password/","/profile/","/profile/delete/"):
+        for path in ("/accounts/signup/","/accounts/login/","/accounts/verify/","/accounts/set-password/","/account/","/profile/delete/"):
             self.assertEqual(self.client.get(path).status_code,404)
 
 
@@ -292,14 +292,14 @@ class RecoveryTests(TransactionTestCase):
         from .models import SecurityEvent
         old = Client()
         old.post("/accounts/login/", {"email": self.address, "password": PASS})
-        self.assertEqual(old.get("/profile/").status_code, 200)
+        self.assertEqual(old.get("/account/").status_code, 200)
         self.assertRedirects(self.client.post("/accounts/recover/", {"email": self.address}),
                              "/accounts/reset/")
         code = re.search(r"\d{6}", mail.outbox[-1].body)[0]
         data = dict(code=code, password=self.new, repeat=self.new)
         self.assertRedirects(Client().post("/accounts/reset/", data), "/accounts/recover/")
         self.assertRedirects(self.client.post("/accounts/reset/", data), "/accounts/login/")
-        self.assertEqual(old.get("/profile/").status_code, 302)
+        self.assertEqual(old.get("/account/").status_code, 302)
         self.assertIsNone(password_account(self.address, PASS))
         self.assertEqual(password_account(self.address, self.new), self.owner)
         self.assertTrue(SecurityEvent.objects.filter(subject=self.owner.public_id).exists())

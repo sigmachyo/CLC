@@ -5,7 +5,7 @@ class SecurityBoundaryMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         response["Cache-Control"] = "no-store"
-        if request.path.startswith(("/staff/","/manage/","/accounts/","/profile/","/tickets/","/join/","/checkout/","/orders/","/sandbox/")):
+        if request.path.startswith(("/staff/","/manage/","/accounts/","/account/","/profile/","/tickets/","/join/","/checkout/","/orders/","/sandbox/")):
             response["X-Robots-Tag"]="noindex, nofollow"
             response["Referrer-Policy"]="strict-origin"
         if request.path == "/search/":
@@ -17,7 +17,7 @@ class SecurityBoundaryMiddleware:
             "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
         response["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
-        if getattr(request.resolver_match, "url_name", None) == "desk" and response.status_code == 200:
+        if getattr(request.resolver_match, "url_name", None) in ("desk", "legacy_desk") and response.status_code == 200:
             response["Permissions-Policy"] = "geolocation=(), camera=(self), microphone=()"
         return response
 

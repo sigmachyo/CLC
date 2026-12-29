@@ -46,7 +46,7 @@ class GroupTests(TransactionTestCase):
         decision = dict(action="publish",generation=1,confirm="on")
         self.assertEqual(self.client.post(self.url,decision,secure=True).status_code,302)
         with self.assertNumQueries(5):
-            page = self.client.get("/groups/",{"district":self.data["district"]})
+            page = self.client.get("/home-meet/",{"district":self.data["district"]})
         self.assertContains(page,"Четверг, 19:00")
         self.assertContains(page,"законный представитель")
         self.assertContains(self.client.get(self.public),self.direct.value)
@@ -71,7 +71,7 @@ class GroupTests(TransactionTestCase):
         self.assertNotContains(self.client.get(self.public),self.direct.value)
         self.general.approved=False
         self.general.save()
-        self.assertNotContains(self.client.get("/groups/"),item.title)
+        self.assertNotContains(self.client.get("/home-meet/"),item.title)
         self.assertEqual(self.client.get(self.public).status_code,404)
 
     def test_privacy_and_grants(self):

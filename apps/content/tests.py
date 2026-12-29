@@ -88,3 +88,19 @@ class PublicBoundaryTests(TestCase):
     def test_legacy_redirect_drops_query_and_refuses_post(self):
         self.assertRedirects(self.client.get("/calendar/?email=private"),"/events/",fetch_redirect_response=False)
         self.assertEqual(self.client.post("/calendar/").status_code,405)
+
+
+class PublicPathTests(TestCase):
+    def test_exact_redirects(self):
+        for old, new in (("/o-cerkvi-xristianskoj-zhizni/", "/about/"),
+                         ("/ministries/alfa-kurs/", "/alpha/"),
+                         ("/event-kalendar/", "/events/"), ("/calendar/", "/events/"),
+                         ("/library/events/", "/events/"), ("/groups/", "/home-meet/"),
+                         ("/map/", "/locations/"), ("/cerkvi-v-drugix-gorodax/", "/locations/#cities")):
+            with self.subTest(path=old):
+                response = self.client.get(old, {"next":"https://example.invalid/", "email":"test@example.invalid"})
+                self.assertRedirects(response, new, fetch_redirect_response=False)
+                self.assertEqual(self.client.post(old).status_code, 405)
+                self.assertEqual(self.client.get(new.split("#")[0]).status_code, 200)
+        self.assertContains(self.client.get("/locations/"), 'id="cities"')
+        self.assertEqual(self.client.get("/ministries/never-mapped/").status_code, 404)
