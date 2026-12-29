@@ -1,3 +1,4 @@
+from apps.content.public_notice import conference_date
 from .calendar import calendar_context, calendar_return
 from .resolver import resolve, upcoming_virtual, order
 from django.http import Http404
@@ -9,6 +10,8 @@ from .services import public_occurrences
 @require_safe
 def event_list(request):
     context = calendar_context(request.GET)
+    if not request.GET:
+        context["conference_date"] = conference_date()
     return render(request, "events.html", context, status=400 if context["form"].errors else 200)
 
 

@@ -1,5 +1,4 @@
-from datetime import date
-from django.utils import timezone
+from .public_notice import conference_date
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_safe
 from apps.events.services import next_service
@@ -26,7 +25,7 @@ def home_context(revision=None,offset=0,layout=None):
     landing = layout is None and revision is None
     layout=layout or (snapshot(revision) if revision else home_defaults())
     return dict(homepage_data(offset=offset),intro=layout, landing=landing,
-        conference_notice=landing and timezone.localdate() <= date(2027, 2, 27),
+        conference_date=conference_date() if landing else None,
         sections=[block for block in layout["blocks"] if not block["hidden"]])
 
 @require_safe

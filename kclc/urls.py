@@ -1,3 +1,4 @@
+from apps.content.public_notice import conference
 from django.views.generic import TemplateView
 from apps.accounts import support
 from apps.core.system import status as system_status
@@ -142,6 +143,12 @@ urlpatterns = [
     path("staff/logout/", staff.signout, name="staff_logout"),
     path("",content.home,name="home"),
     path("about/",content.simple_page,{"code":"about"},name="about"),
+    path("events/2027/mens-conference/", conference, name="conference"),
+    path("privacy-policy/privacy/", TemplateView.as_view(template_name="legal/document.html",
+         extra_context={"title": "Политика конфиденциальности", "document": "legal/privacy.html"}), name="privacy_text"),
+    path("privacy-policy/personal/", TemplateView.as_view(template_name="legal/document.html",
+         extra_context={"title": "Политика в отношении обработки персональных данных",
+                        "document": "legal/personal.html"}), name="personal_text"),
     path("privacy-policy/", TemplateView.as_view(template_name="policies.html"), name="policies"),
     path("visit/",content.simple_page,{"code":"visit"},name="visit"),
     path("alpha/",content.simple_page,{"code":"alpha"},name="alpha"),

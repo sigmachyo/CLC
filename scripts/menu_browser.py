@@ -40,8 +40,8 @@ class MenuTests(TransactionTestCase):
                 page.goto(origin+"/")
                 page.locator(".sunday a").nth(1).click()
                 page.wait_for_url(origin+"/visit/#hall")
-                self.assertIn("rtext=~", page.locator(".address-tools a").get_attribute("href"))
-                button = page.locator(".copy-address")
+                self.assertIn("rtext=~", page.locator(".visit-card .address-tools a").get_attribute("href"))
+                button = page.locator(".visit-card .copy-address")
                 self.assertEqual(button.is_visible(), scripts)
                 if scripts:
                     page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)

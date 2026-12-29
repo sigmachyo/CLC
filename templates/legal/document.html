@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · kclc{% endblock %}
+{% block content %}
+<article class="reading legal">
+<a href="{% url 'policies' %}">← Правовая информация</a>
+<h1>{{ title }}</h1>
+<p>Редакция от 25 августа 2026 года</p>
+<p>Справочная копия. Применимость к новой версии сайта требует юридического подтверждения.</p>
+{% include document %}
+</article>
+{% endblock %}

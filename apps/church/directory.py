@@ -32,7 +32,8 @@ class LocationForm(forms.ModelForm):
 
 
 def sites():
-    return tuple("https://" + host + "/" for host in settings.REGION_WEBSITE_HOSTS)
+    return tuple("https://" + host + "/" for host in settings.REGION_WEBSITE_HOSTS
+                 if not ("." + host.lower().rstrip(".")).endswith(".kclc.ru"))
 
 
 class RegionForm(forms.ModelForm):
