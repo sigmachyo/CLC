@@ -143,3 +143,55 @@ class AccountCheckout(TransactionTestCase):
         stranger=self.signin()
         self.assertEqual(stranger.get(result.url,secure=True).status_code,404)
         self.assertNotContains(stranger.get(self.history,secure=True),result.url)
+
+    def test_explicit_repeat_paid(self):
+        rate = self.rate()
+        url = self.begin()
+        data = {**self.people, "person-0-rate":rate.pk}
+        first = self.member.post(url, data, secure=True)
+        self.assertNotContains(first, "Возможна повторная запись")
+        submit = dict(quote=first.context["quote"], consent=checkout.TERMS)
+        order_url = self.member.post(url, submit, secure=True).url
+        self.assertEqual(self.member.post(url, submit, secure=True).url, order_url)
+        next_url = self.member.post(self.path, dict(quantity=1,checkout_mode="account"), secure=True).url
+        self.assertNotEqual(url, next_url)
+        warning = self.member.post(next_url, data, secure=True)
+        self.assertContains(warning, "Возможна повторная запись")
+        other = self.member.post(next_url, {**data,"person-0-first_name":"Другой"}, secure=True)
+        self.assertNotContains(other, "Возможна повторная запись")
+        order = Order.objects.get()
+        settlement.simulate(order.attempt.pk, "success")
+        settlement.check(order.attempt.pk)
+        warning = self.member.post(next_url, data, secure=True)
+        self.assertContains(warning, "Возможна повторная запись")
+        submit["quote"] = warning.context["quote"]
+        self.assertNotEqual(self.member.post(next_url, submit, secure=True).url, order_url)
+        self.assertEqual(Order.objects.count(), 2)
+
+    def test_free_same_name_warning(self):
+        self.meeting.event.registration_mode = "free"
+        self.meeting.event.save()
+        url = self.begin()
+        data = dict(self.people, consent=services.TERMS)
+        first = self.member.post(url, data, secure=True)
+        self.assertContains(self.member.get(first.url, secure=True), "Оформить ещё одну запись")
+        other = self.member.post(self.path, dict(quantity=1,checkout_mode="account"), secure=True).url
+        self.assertContains(self.member.post(other, data, secure=True), "Возможна повторная запись")
+        self.assertEqual(Booking.objects.count(), 1)
+        data["repeat"] = "yes"
+        second = self.member.post(other, data, secure=True)
+        self.assertNotEqual(first.url, second.url)
+        self.assertEqual(self.member.post(other, data, secure=True).url, second.url)
+        self.assertEqual(Booking.objects.count(), 2)
+
+    def test_inaccessible_participant_not_disclosed(self):
+        from django.contrib.auth.models import AnonymousUser
+        from apps.registration.repeats import possible_duplicate
+        self.meeting.event.registration_mode = "free"
+        self.meeting.event.save()
+        url = self.begin()
+        self.member.post(url, dict(self.people, consent=services.TERMS), secure=True)
+        proof = GuestProof.objects.get()
+        person = dict(first_name="Тест", last_name="Пример")
+        self.assertFalse(possible_duplicate(proof, [person], uuid4(), AnonymousUser()))
+        self.assertTrue(possible_duplicate(proof, [person, person], uuid4(), AnonymousUser()))

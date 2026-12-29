@@ -64,6 +64,8 @@ def select(request,pk):
             lines,quote=checkout.review(pk,client,rows,promo.cleaned_data["code"],account=request.user)
             for line,person in zip(lines,rows):
                 line.update(person=person,amount=pricing.rubles(line["total"]),saving=pricing.rubles(line["discount"]))
+            from apps.registration.repeats import possible_duplicate
+            context["duplicate"] = possible_duplicate(proof, rows, client, request.user, accessible_orders(request))
             context.update(lines=lines,quote=quote,total=pricing.rubles(sum(x["total"] for x in lines)))
     except ValidationError as error:
         context["errors"]=error.messages

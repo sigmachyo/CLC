@@ -15,7 +15,12 @@
       <fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>
     {% endfor %}
     <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю тестовые условия и использование только вымышленных данных</label>
-    <button class="button">Подтвердить бесплатную запись</button>
+    {% if duplicate %}
+      {% include "registration/duplicate.html" %}
+      <button class="button" name="repeat" value="yes">Оформить ещё одну запись</button>
+    {% else %}
+      <button class="button">Подтвердить бесплатную запись</button>
+    {% endif %}
   </form>
 </section>
 {% endblock %}

@@ -188,6 +188,11 @@ def finish(request,pk):
     if post is not None and all(person.is_valid() for person in people):
         try:
             rows=[person.cleaned_data for person in people] if people else [{} for _ in range(proof.quantity)]
+            from .repeats import possible_duplicate
+            if post.get("repeat") != "yes" and possible_duplicate(proof, rows, client, request.user):
+                return render(request,"registration/finish.html",dict(
+                    proof=proof, people=people, terms=services.TERMS, duplicate=True,
+                    member=request.user.is_authenticated))
             booking=services.complete(pk,client,rows,consent=post.get("consent"),account=request.user)
             return redirect("guest_receipt",pk=booking.pk)
         except ValidationError as error:

@@ -6,6 +6,9 @@
   <p><a href="{% url "guest_find" %}">Найти мои билеты</a></p>
   <h2>{{ booking.admission.occurrence.event.title }}</h2>
   <p>{% include "components/meeting_time.html" with meeting=booking.admission.occurrence %} · Красноярск</p>
+  {% if booking.admission.enabled and booking.admission.occurrence.schedule_state == "scheduled" %}
+    <p><a href="{% url 'guest_start' booking.admission.occurrence.public_id %}">Оформить ещё одну запись</a></p>
+  {% endif %}
   <p>Номер операции {{ booking.pk }}</p>
   {% if linked %}<p><a href="{% url "my_bookings" %}">Мои билеты и заказы</a></p>{% else %}<p>Доступ на этом устройстве до {{ booking.access_until|date:"d.m.Y H:i" }} по Красноярску.</p>{% endif %}
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
