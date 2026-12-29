@@ -11,6 +11,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.editorial import editor
+from apps.core.otp import guidance
 from apps.accounts.staff import protected, session_id
 from apps.events.models import EventOccurrence
 from . import services,recovery,account_checkout
@@ -161,7 +162,7 @@ def verify(request,pk):
         if services.verify(pk,client,form.cleaned_data["code"]):
             return redirect(step,pk=pk)
         form.add_error(None,"Код не подошёл или истёк.")
-    return render(request,"registration/verify.html",dict(form=form,proof=proof),status=400 if form.errors else 200)
+    return render(request,"registration/verify.html",dict(form=form,proof=proof,delivery=guidance("registration.guestproof",pk)),status=400 if form.errors else 200)
 
 
 @sensitive_post_parameters()
@@ -343,7 +344,7 @@ def find(request,pk=None):
         if recovery.verify(pk,client,form.cleaned_data["code"]):
             return redirect("guest_recover",pk=pk)
         form.add_error(None,"Код не подошёл или истёк.")
-    return render(request,"registration/find.html",dict(form=form,challenge=True),status=400 if form.errors else 200)
+    return render(request,"registration/find.html",dict(form=form,challenge=True,delivery=guidance("registration.recovery",pk)),status=400 if form.errors else 200)
 
 
 @gated

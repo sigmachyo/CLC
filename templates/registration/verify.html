@@ -2,6 +2,7 @@
 {% block title %}Проверка почты — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
+  {% if delivery %}<p role="status">{{ delivery }}</p>{% endif %}
   <p>Шаг 2 из 3</p>
   <h1>Подтвердите тестовую почту</h1>
   <p>Код для одной записи действует 10 минут. Письмо доступно только в памяти тестового процесса.</p>

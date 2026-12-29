@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
-from django.core.mail import send_mail
+from apps.core.otp import queue
 from django.db import transaction
 from django.utils import timezone
 
@@ -39,13 +39,13 @@ def request_reset(address, flow, peer):
         email__iexact=address, verified_at__isnull=False).first()
     code = f"{secrets.randbelow(1000000):06d}"
     valid = identity and eligible(identity.account)
-    ResetProof.objects.create(
+    if valid:
+        ResetProof.objects.filter(identity=identity).delete()
+    proof = ResetProof.objects.create(
         pk=flow, identity=identity if valid else None, binding=binding(identity, identity.account) if valid else secrets.token_hex(32),
         verifier=_digest("reset-code", flow, code), expires_at=now + timedelta(minutes=10))
     if valid:
-        transaction.on_commit(lambda: send_mail(
-            "Восстановление пароля", f"Код: {code}. Действует 10 минут. Никому не сообщайте код.",
-            "no-reply@example.invalid", [address]))
+        queue(proof, code)
 
 
 def finish_reset(flow, code, password):

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.mail import send_mail
+from apps.core.otp import queue
 from django.db import transaction
 from django.utils import timezone
 
@@ -105,14 +105,14 @@ def request_code(admission,browser,email,quantity):
     for scope,limit,seconds in (("global",60,60),("email:"+email,5,3600),("browser:"+digest,1,60)):
         if not _take_bucket(_digest("guest-rate",scope),now,limit,timedelta(seconds=seconds)):
             return None
+    GuestProof.objects.filter(owner_digest=digest,verified_at=None).update(expires_at=now,verifier="",email="")
     code=f"{secrets.randbelow(100000000):08d}"
     proof=GuestProof(admission=admission,generation=admission.generation,owner_digest=digest,
                      occurrence_revision=admission.occurrence.revision,email=email,quantity=quantity,
                      expires_at=now+timedelta(minutes=10))
     proof.verifier=_digest("guest-code",proof.pk,digest,code)
     proof.save()
-    transaction.on_commit(lambda: send_mail("Подтверждение тестовой записи",
-        f"Код для одной операции {code}", "sandbox@example.invalid",[email]))
+    queue(proof, code)
     return proof.pk
 
 

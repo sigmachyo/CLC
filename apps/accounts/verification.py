@@ -10,7 +10,7 @@ from uuid import uuid4, UUID
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.core.mail import send_mail
+from apps.core.otp import queue
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -70,11 +70,9 @@ def issue_signup(email, *, flow_id):
         revoked_at__isnull=True).update(revoked_at=now,verifier="")
     challenge_id = uuid4()
     code = f"{secrets.randbelow(1000000):06d}"
-    VerificationChallenge.objects.create(id=challenge_id,email=email,flow_digest=flow,
+    challenge = VerificationChallenge.objects.create(id=challenge_id,email=email,flow_digest=flow,
         verifier=_digest("signup-code",challenge_id,flow,code),expires_at=now+timedelta(minutes=10))
-    # Locmem test delivery only. No raw code in database, URL or logs.
-    transaction.on_commit(lambda: send_mail("Код подтверждения",f"Код: {code}",
-        "no-reply@example.invalid",[email],fail_silently=False))
+    queue(challenge, code)
     return challenge_id
 
 @transaction.atomic

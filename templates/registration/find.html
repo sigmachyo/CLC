@@ -2,6 +2,7 @@
 {% block title %}Найти мои билеты — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
+  {% if delivery %}<p role="status">{{ delivery }}</p>{% endif %}
   <h1>Найти мои билеты</h1>
   {% if verified %}
     {% for order in orders %}
@@ -37,6 +38,7 @@
       {{ form.as_div }}
       <button class="button">{% if challenge %}Проверить код{% else %}Получить код для поиска{% endif %}</button>
     </form>
+    {% if challenge %}<p><a href="{% url 'guest_find' %}">Запросить новый код</a></p>{% endif %}
   {% endif %}
 </section>
 {% endblock %}

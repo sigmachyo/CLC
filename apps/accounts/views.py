@@ -86,7 +86,9 @@ def verify(request):
             request.session["kclc_signup_verified"]=True
             return redirect("account_set_password")
         form.add_error(None,"Код неверный или срок его действия истёк.")
-    return _auth_page(request,"Подтвердите почту",form,"Введите код, полученный в письме. Код действует 10 минут.",action="Подтвердить",resend=True)
+    from apps.core.otp import guidance
+    text = guidance("accounts.verificationchallenge", cid) or "Введите код, полученный в письме. Код действует 10 минут."
+    return _auth_page(request,"Подтвердите почту",form,text,action="Подтвердить",resend=True)
 
 @sandbox
 @require_http_methods(["GET","POST"])
@@ -204,5 +206,5 @@ def reset(request):
             return redirect("account_login")
         form.add_error(None, "Код неверен или недействителен. Попробуйте ещё раз или запросите новый.")
     return _auth_page(request, "Новый пароль", form,
-                      "Если восстановление доступно, код придёт на почту. Он действует 10 минут.",
+                      "Если восстановление доступно, код придёт на почту. Он действует 10 минут. Если письма нет, запросите новый код через минуту.",
                       action="Изменить пароль", recovery=True)

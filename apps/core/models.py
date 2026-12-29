@@ -4,6 +4,7 @@ from django.db.models import Q, F
 class Job(models.Model):
     """Durable local queue foundation. No external I/O job types enabled."""
     class Kind(models.TextChoices):
+        OTP = "auth.otp", "Код подтверждения"
         PAYMENT_SIGNAL = "payment.signal", "Сверка входящего сигнала"
         BILLING_NOTICE = "billing.notice", "Тестовое подтверждение заказа"
         PAYMENT_CHECK = "payment.check", "Проверка тестовой попытки"
@@ -15,6 +16,7 @@ class Job(models.Model):
         DONE = "done", "Завершено"
         FAILED = "failed", "Не выполнено"
         EXPIRED = "expired", "Просрочено"
+    encrypted_code = models.BinaryField(null=True, editable=False)
     kind = models.CharField(max_length=32,choices=Kind.choices)
     idempotency_key = models.CharField(max_length=100,unique=True)
     state = models.CharField(max_length=12,choices=State.choices,default=State.QUEUED)
@@ -31,7 +33,11 @@ class Job(models.Model):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=Q(kind__in=["auth.cleanup", "security.notice", "payment.check", "billing.notice", "payment.signal"]),name="core_job_kind_allowed"),
+            models.CheckConstraint(condition=Q(kind__in=["auth.otp", "auth.cleanup", "security.notice", "payment.check", "billing.notice", "payment.signal"]),name="core_job_kind_allowed"),
+            models.CheckConstraint(condition=(
+                Q(kind="auth.otp", state__in=["queued", "running"], encrypted_code__isnull=False)
+                | (Q(encrypted_code=None) & ~(Q(kind="auth.otp") & Q(state__in=["queued", "running"])))
+            ), name="core_otp_live_payload"),
             models.CheckConstraint(condition=Q(state__in=["queued","running","done","failed","expired"]),name="core_job_state_allowed"),
             models.CheckConstraint(condition=Q(priority__lte=3,max_attempts__gte=1,max_attempts__lte=10,attempts__lte=F("max_attempts")),name="core_job_attempt_bounds"),
             models.CheckConstraint(condition=Q(expires_at__gt=F("available_at")),name="core_job_deadline"),

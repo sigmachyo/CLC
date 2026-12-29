@@ -5,7 +5,7 @@ import secrets
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
+from apps.core.otp import queue
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -47,12 +47,12 @@ def start(browser,email,operation=None):
     for scope,limit,seconds in (("global",60,60),("email:"+email,5,3600),("browser:"+digest,1,60)):
         if not _take_bucket(_digest("recovery-rate",scope),now,limit,timedelta(seconds=seconds)):
             return None
+    Recovery.objects.filter(owner_digest=digest,verified_at=None).update(expires_at=now,verifier="",email="")
     code=f"{secrets.randbelow(100000000):08d}"
     item=Recovery(email=email,owner_digest=digest,operation=operation,expires_at=now+timedelta(minutes=10))
     item.verifier=_digest("guest-recovery",item.pk,digest,code)
     item.save()
-    transaction.on_commit(lambda: send_mail("Поиск тестовых билетов",f"Код подтверждения почты {code}",
-                                            "sandbox@example.invalid",[email]))
+    queue(item, code)
     return item.pk
 
 
