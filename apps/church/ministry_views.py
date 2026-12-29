@@ -1,3 +1,4 @@
+from apps.content.covers import Upload
 from uuid import uuid4
 
 from django import forms
@@ -26,7 +27,7 @@ def listing(request, pk=None):
     rows = ministries.visible()
     if pk:
         item = get_object_or_404(rows, pk=pk)
-        return render(request,"ministry.html",{"card":ministries.details(item)})
+        return render(request,"ministry.html",{"card":ministries.details(item),"item":item})
     form = Filter(request.GET)
     directions = MinistryDirection.objects.filter(pk__in=rows.values("direction_id"))
     form.fields["direction"].choices = [("", "Все"), *directions.values_list("pk","title")]
@@ -37,7 +38,7 @@ def listing(request, pk=None):
             rows = rows.filter(title__icontains=form.cleaned_data["q"])
     else:
         rows = rows.none()
-    page = Paginator(rows.values("pk","title","summary","direction__title"),12).get_page(request.GET.get("page"))
+    page = Paginator(rows,12).get_page(request.GET.get("page"))
     query = request.GET.copy()
     query.pop("page",None)
     return render(request,"ministries.html",dict(form=form,page=page,query=query.urlencode()),
@@ -98,6 +99,6 @@ def edit(request, pk):
             return redirect("cms_ministry",pk=pk)
         except ValidationError as error:
             errors = error.messages
-    return render(request,"cms/ministry.html",dict(item=item,form=form,errors=errors,preview=preview,
+    return render(request,"cms/ministry.html",dict(item=item,upload=Upload(),form=form,errors=errors,preview=preview,
         edit="ministry.edit" in grants,publish="ministry.manage" in grants,
         actions=ministries.actions(item) if item else {}),status=400 if post is not None else 200)

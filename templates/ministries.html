@@ -12,7 +12,8 @@
   </form>
   {% for item in page %}
     <article class="notice-card">
-      {% if item.direction__title %}<small>{{ item.direction__title }}</small>{% endif %}
+      {% include "components/ministry_image.html" %}
+      {% if item.direction.title %}<small>{{ item.direction.title }}</small>{% endif %}
       <h2><a href="{% url 'ministry' item.pk %}">{{ item.title }}</a></h2>
       <p>{{ item.summary }}</p>
     </article>

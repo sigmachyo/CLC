@@ -4,6 +4,7 @@
 <section class="reading">
   <a href="{% url 'ministries' %}">Все служения</a>
   <h1>{{ card.title }}</h1>
+  {% include "components/ministry_image.html" %}
   {% include "components/ministry.html" %}
 </section>
 {% endblock %}

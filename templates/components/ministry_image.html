@@ -1,0 +1,3 @@
+{% if item.cover.available %}
+<img class="notice-cover" loading="lazy" decoding="async" src="{% url 'ministry_image' item.pk item.cover.public_id %}" alt="{{ item.cover.alt }}" width="{{ item.cover.width }}" height="{{ item.cover.height }}">
+{% endif %}

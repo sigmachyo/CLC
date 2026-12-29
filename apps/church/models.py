@@ -161,6 +161,8 @@ class MinistryDirection(models.Model):
 
 
 class Ministry(models.Model):
+    cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    draft_cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=120)
     summary = models.CharField(max_length=350)
@@ -186,6 +188,8 @@ class Ministry(models.Model):
                 name="ministry_visibility"),
             models.CheckConstraint(condition=Q(participation__in=["info","team","visit"]), name="ministry_mode"),
             models.CheckConstraint(condition=Q(note="") | Q(event=None), name="ministry_schedule"),
+            models.CheckConstraint(condition=(Q(draft_cover=None) | ~Q(draft={})) &
+                (~Q(status="withdrawn") | Q(cover=None,draft_cover=None)),name="ministry_cover_state"),
         ]
         indexes = [models.Index(fields=["direction","title","id"], condition=Q(status="published"),
                                 name="ministry_directory")]
@@ -202,5 +206,5 @@ class MinistryAudit(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["ministry","generation"], name="ministry_version"),
             models.CheckConstraint(condition=Q(action__in=["save","publish","pause","resume","verify",
-                "hide","archive","withdraw"]), name="ministry_action"),
+                "hide","archive","withdraw","cover.add","cover.remove","cover.revoke"]), name="ministry_action"),
         ]

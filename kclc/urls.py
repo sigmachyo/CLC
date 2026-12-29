@@ -9,6 +9,7 @@ from apps.library import live_views
 from apps.library import views as library
 from apps.content import verse_views
 from apps.core.search import search
+from apps.church import ministry_covers
 from apps.church import ministry_views
 from apps.church import group_views
 from apps.church import views as church
@@ -70,6 +71,9 @@ urlpatterns = [
     path("verse/<str:day>/<int:revision>.jpg", verse_views.download, name="verse_image"),
     path("staff/verses/", verse_views.dashboard, name="cms_verses"),
     path("search/", search, name="search"),
+    path("ministries/<uuid:pk>/cover/<uuid:uid>/", ministry_covers.public, name="ministry_image"),
+    path("staff/ministries/<uuid:pk>/cover/", ministry_covers.update, name="ministry_cover_update"),
+    path("staff/ministries/<uuid:pk>/cover/<uuid:uid>/", ministry_covers.preview, name="ministry_preview_image"),
     path("ministries/", ministry_views.listing, name="ministries"),
     path("ministries/<uuid:pk>/", ministry_views.listing, name="ministry"),
     path("staff/ministries/", ministry_views.dashboard, name="cms_ministries"),

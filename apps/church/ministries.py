@@ -81,8 +81,19 @@ def actions(item):
     return {code:ACTIONS[code] for code in codes + ["withdraw"]}
 
 
-@transaction.atomic
 def change(key, pk, version, action, data=None, *, confirmed=False):
+    verified = None
+    if action == "publish":
+        from apps.content.covers import readable
+        editor(key, ["ministry.manage"])
+        current = Ministry.objects.select_related("draft_cover").filter(pk=pk,generation=version).first()
+        if current and readable(current.draft_cover):
+            verified = current.draft_cover_id
+    return _change(key, pk, version, action, data, confirmed, verified)
+
+
+@transaction.atomic
+def _change(key, pk, version, action, data, confirmed, verified):
     session, _ = editor(key, ["ministry.edit" if action=="save" else "ministry.manage"], write=True)
     item = Ministry.objects.select_for_update().filter(pk=pk).first()
     if (item and (item.generation != version or item.status=="withdrawn")) or (
@@ -98,8 +109,14 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
             item = form.save(commit=False)
             item.pk = pk
         if action=="save":
+            if not item.draft:
+                item.draft_cover_id = item.cover_id
             item.draft = form.snapshot()
         else:
+            if item.draft_cover_id and (item.draft_cover_id != verified or not item.draft_cover.available):
+                raise ValidationError("Уберите или замените недоступную обложку.")
+            item.cover_id = item.draft_cover_id
+            item.draft_cover = None
             for field, value in form.cleaned_data.items():
                 setattr(item, field, value)
             item.status = "published"
@@ -108,6 +125,7 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
         item.title = item.summary = item.description = item.instructions = item.note = ""
         item.contact = item.direction = item.event = None
         item.draft = {}
+        item.cover = item.draft_cover = None
         item.status = "withdrawn"
     elif action in ("hide","archive"):
         item.status = "hidden" if action=="hide" else "archived"
@@ -130,7 +148,7 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
 
 
 def visible():
-    return Ministry.objects.filter(status="published").select_related("direction","contact","event")
+    return Ministry.objects.filter(status="published").select_related("direction","contact","event","cover")
 
 
 def details(item):

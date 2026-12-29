@@ -1,0 +1,15 @@
+{% if image %}
+<p>{{ label }} · {{ image.alt }} · документ {{ image.rights_ref }}</p>
+{% if image.available %}
+<p>{% if image.rights_until %}Показ до {{ image.rights_until|date:"d.m.Y H:i" }} по Красноярску{% else %}Права бессрочные{% endif %}</p>
+{% if publish %}
+<details><summary>Отозвать права на эту обложку</summary>
+<form method="post" action="{% url 'ministry_cover_update' item.pk %}">{% csrf_token %}
+<input type="hidden" name="generation" value="{{ item.generation }}">
+<input type="hidden" name="target" value="{{ image.public_id }}">
+<label><input required type="checkbox" name="confirm"> Закрыть доступ в публикации и черновике без восстановления</label>
+<button name="action" value="withdraw" class="button">Отозвать права</button>
+</form></details>
+{% endif %}
+{% elif image.withdrawn_at %}<p>Права отозваны.</p>{% else %}<p>Срок прав истёк.</p>{% endif %}
+{% endif %}

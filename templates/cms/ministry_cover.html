@@ -1,0 +1,20 @@
+{% include "cms/ministry_rights.html" with image=item.cover label="Основная обложка" %}
+{% if item.draft %}
+{% if item.draft_cover_id != item.cover_id %}
+{% include "cms/ministry_rights.html" with image=item.draft_cover label="Обложка черновика" %}
+{% endif %}
+{% if edit %}
+<details class="cms-question"><summary>Обложка черновика служения</summary>
+<p>Сначала сохраните текст. Загрузка меняет только черновик. Используйте изображение без личных данных.</p>
+{% if item.draft_cover_id %}
+<form action="{% url 'ministry_cover_update' item.pk %}" method="post">{% csrf_token %}
+<input type="hidden" name="generation" value="{{ item.generation }}">
+<button name="action" value="remove" class="button">Убрать из черновика</button></form>
+{% endif %}
+<form action="{% url 'ministry_cover_update' item.pk %}" method="post" enctype="multipart/form-data" class="account-form">{% csrf_token %}
+<input type="hidden" name="generation" value="{{ item.generation }}">
+{{ upload.as_p }}
+<button name="action" value="add" class="button">Сохранить обложку</button>
+</form></details>
+{% endif %}
+{% endif %}

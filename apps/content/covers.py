@@ -1,5 +1,6 @@
 """Private, immutable JPEG derivatives of owned editorial images."""
 import os
+from contextlib import contextmanager
 from tempfile import NamedTemporaryFile
 from hashlib import sha256
 from io import BytesIO
@@ -101,34 +102,7 @@ def change(key, slug, generation, action, *, upload=None, target=None, event=Fal
         raise Http404
     caps = ["publish" if action == "withdraw" else "edit"]
     scope(key, slug, event, caps)
-    if action == "add":
-        with reserve():
-            return _change(key, slug, generation, action, caps, upload, target, event)
-    return _change(key, slug, generation, action, caps, upload, target, event)
-
-
-def _change(key, slug, generation, action, caps, upload, target, event):
-    if action == "add":
-        if not upload.is_valid():
-            raise ValidationError("Проверьте поля обложки.")
-        fields = upload.cleaned_data
-        (width, height), data = process(fields["image"])
-    created = None
-    try:
-        if action == "add":
-            image = EditorialImage(width=width, height=height, size=len(data),
-                digest=sha256(data).hexdigest(), alt=fields["alt"], rights_ref=fields["rights_ref"],
-                rights_until=fields["rights_until"])
-            file = path(image)
-            file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            with NamedTemporaryFile(dir=file.parent, prefix=".stage-") as stream:
-                stream.write(data)
-                stream.flush()
-                os.fsync(stream.fileno())
-                os.link(stream.name, file)
-                created = file
-            if not readable(image):
-                raise OSError("storage verification")
+    with staged(action, upload) as image:
         with transaction.atomic():
             session, owner = scope(key, slug, event, caps, write=True)
             actor = session.staff.account.public_id
@@ -160,6 +134,40 @@ def _change(key, slug, generation, action, caps, upload, target, event):
                 log_event(item, actor, "cover." + action, version.number)
             else:
                 record(item, actor, "cover." + action, version.number)
+
+
+@contextmanager
+def staged(action, upload):
+    if action != "add":
+        yield None
+        return
+    with reserve():
+        with _stage_upload(upload) as image:
+            yield image
+
+
+@contextmanager
+def _stage_upload(upload):
+    if not upload.is_valid():
+        raise ValidationError("Проверьте поля обложки.")
+    fields = upload.cleaned_data
+    (width, height), data = process(fields["image"])
+    created = None
+    try:
+        image = EditorialImage(width=width, height=height, size=len(data),
+            digest=sha256(data).hexdigest(), alt=fields["alt"], rights_ref=fields["rights_ref"],
+            rights_until=fields["rights_until"])
+        file = path(image)
+        file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=file.parent, prefix=".stage-") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.link(stream.name, file)
+            created = file
+        if not readable(image):
+            raise OSError("storage verification")
+        yield image
     except Exception:
         if created:
             created.unlink(missing_ok=True)
