@@ -24,7 +24,7 @@ class SecurityBoundaryMiddleware:
 
 class CoverRequestLimit:
     """Reject oversized requests before the CSRF middleware parses multipart data."""
-    routes = {"cover_update", "event_cover_update", "ministry_cover_update"}
+    routes = {"cover_update", "event_cover_update", "ministry_cover_update", "group_cover_update"}
     limit = 10_000_000 + 64 * 1024
 
     def __init__(self, get_response):

@@ -1,3 +1,4 @@
+from .card_covers import GroupUpload
 from uuid import uuid4
 
 from django import forms
@@ -97,6 +98,6 @@ def edit(request, pk):
             return redirect("cms_group",pk=pk)
         except ValidationError as error:
             errors = error.messages
-    return render(request,"cms/group.html",dict(item=item,form=form,errors=errors,preview=preview,
+    return render(request,"cms/group.html",dict(item=item,upload=GroupUpload(),form=form,errors=errors,preview=preview,
         edit="groups.edit" in grants, publish="groups.manage" in grants,
         actions=groups.actions(item) if item else {}),status=400 if post is not None else 200)

@@ -91,8 +91,19 @@ def actions(item):
     return {code:ACTIONS[code] for code in codes}
 
 
-@transaction.atomic
 def change(key, pk, version, action, data=None, *, confirmed=False):
+    verified = None
+    if action == "publish":
+        from apps.content.covers import readable
+        editor(key, ["groups.manage"])
+        current = HomeGroup.objects.select_related("draft_cover").filter(pk=pk,generation=version).first()
+        if current and readable(current.draft_cover):
+            verified = current.draft_cover_id
+    return _change(key, pk, version, action, data, confirmed, verified)
+
+
+@transaction.atomic
+def _change(key, pk, version, action, data, confirmed, verified):
     session, _ = editor(key, ["groups.edit" if action=="save" else "groups.manage"], write=True)
     item = HomeGroup.objects.select_for_update().filter(pk=pk).first()
     if (item and (item.generation != version or item.status=="withdrawn")) or (
@@ -107,8 +118,14 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
         if not item:
             item = HomeGroup(pk=pk, **form.cleaned_data)
         if action=="save":
+            if not item.draft:
+                item.draft_cover_id = item.cover_id
             item.draft = form.snapshot()
         else:
+            if item.draft_cover_id and (item.draft_cover_id != verified or not item.draft_cover.available):
+                raise ValidationError("Уберите или замените недоступную обложку.")
+            item.cover_id = item.draft_cover_id
+            item.draft_cover = None
             for field, value in form.cleaned_data.items():
                 if field != "availability" or item.availability != "paused":
                     setattr(item, field, value)
@@ -118,6 +135,7 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
         item.title = item.summary = ""
         item.contact = item.category = item.weekday = item.clock = None
         item.draft = {}
+        item.cover = item.draft_cover = None
         item.status = "withdrawn"
     elif action in ("hide","archive"):
         item.status = "hidden" if action=="hide" else "archived"
@@ -141,7 +159,7 @@ def change(key, pk, version, action, data=None, *, confirmed=False):
 def visible():
     return HomeGroup.objects.filter(status="published", availability__in=["open","check"],
         fallback__approved=True, fallback__withdrawn_at=None, fallback__verified_at__isnull=False
-        ).select_related("district","category","contact","fallback").order_by("district__name","title","pk")
+        ).select_related("cover","district","category","contact","fallback").order_by("district__name","title","pk")
 
 
 def public_card(item):
@@ -149,6 +167,6 @@ def public_card(item):
     direct = item.contact
     if not fresh or not direct or not direct.approved or direct.withdrawn_at or not direct.verified_at or direct==item.fallback:
         direct = None
-    return dict(pk=item.pk, title=item.title, district=item.district.name, category=item.category.name if item.category else "",
+    return dict(pk=item.pk, cover=item.cover, title=item.title, district=item.district.name, category=item.category.name if item.category else "",
                 summary=item.summary, youth=item.youth, fallback=item.fallback, contact=direct, accepting=fresh,
                 weekday=DAYS[item.weekday-1] if fresh and item.weekday else "", clock=item.clock if fresh else None)

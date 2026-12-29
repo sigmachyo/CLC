@@ -12,7 +12,7 @@ from apps.accounts.models import PermissionGrant
 from apps.content.test_covers import fixture
 from apps.content.models import EditorialImage
 from apps.content.covers import Decision, Upload
-from . import test_ministries, ministries, ministry_covers
+from . import test_ministries, ministries, card_covers
 from .models import MinistryAudit
 
 
@@ -71,7 +71,7 @@ class CoverTests(TransactionTestCase):
                 if action=="publish":
                     ministries.change(self.key,self.pk,2,"publish",confirmed=True)
                 else:
-                    ministry_covers.change(self.key,self.pk,Decision(dict(action="remove",generation=2)),Upload())
+                    card_covers.change(self.key,self.pk,Decision(dict(action="remove",generation=2)),Upload())
                 return True
             except ValidationError:
                 return False

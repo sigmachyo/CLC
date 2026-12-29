@@ -1,4 +1,4 @@
 {% extends "base.html" %}
 {% block content %}<section class="reading"><h1>Обложка не изменена</h1>
 {% for error in errors %}<p role="alert">{{ error }}</p>{% endfor %}
-{{ form.errors }}<a href="{% url 'cms_ministry' pk %}">К служению</a></section>{% endblock %}
+{{ form.errors }}{% if group %}<a href="{% url 'cms_group' pk %}">К группе</a>{% else %}<a href="{% url 'cms_ministry' pk %}">К служению</a>{% endif %}</section>{% endblock %}

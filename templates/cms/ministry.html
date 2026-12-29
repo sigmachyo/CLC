@@ -6,7 +6,7 @@
   <h1>Карточка служения</h1>
   {% if errors %}<p class="errorlist" role="alert">{{ errors|join:" " }}</p>{% endif %}
   {% if item.status == "published" %}<p>{% if item.paused %}Приём на паузе{% else %}{{ item.get_participation_display }}{% endif %} · <a href="{% url 'ministry' item.pk %}">Проверить видимость</a></p>{% endif %}
-  {% if item %}{% include "cms/ministry_cover.html" %}{% endif %}
+  {% if item %}{% include "cms/ministry_cover.html" with cover_route="ministry_cover_update" section_name="служения" %}{% endif %}
   {% if edit %}
     <p>Не указывайте домашний адрес, личные контакты или данные участников. Для точной даты выберите мероприятие из календаря.</p>
     <form class="account-form" method="post">{% csrf_token %}

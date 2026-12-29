@@ -103,6 +103,8 @@ class GroupTerm(models.Model):
 
 
 class HomeGroup(models.Model):
+    cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    draft_cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=100)
     district = models.ForeignKey(GroupTerm, on_delete=models.PROTECT, related_name="local_groups")
@@ -124,6 +126,8 @@ class HomeGroup(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(status__in=["draft","hidden","archived","withdrawn"]) |
                 (Q(status="published", verified_at__isnull=False) & ~Q(title="")), name="group_visibility"),
+            models.CheckConstraint(condition=(Q(draft_cover=None) | ~Q(draft={})) &
+                (~Q(status="withdrawn") | Q(cover=None,draft_cover=None)),name="group_cover_state"),
             models.CheckConstraint(condition=Q(availability__in=["open","check","paused"]), name="group_availability"),
             models.CheckConstraint(condition=Q(weekday=None, clock=None) |
                 Q(weekday__isnull=False, weekday__range=(1,7), clock__isnull=False), name="group_time"),
@@ -143,7 +147,7 @@ class GroupAudit(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["group","generation"], name="group_action_unique"),
             models.CheckConstraint(condition=Q(action__in=["save","publish","pause","resume","verify",
-                "hide","archive","withdraw"]), name="group_action"),
+                "hide","archive","withdraw","cover.add","cover.remove","cover.revoke"]), name="group_action"),
         ]
 
 

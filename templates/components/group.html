@@ -1,4 +1,5 @@
 <article class="notice-card">
+  {% if card.cover.available %}<img class="notice-cover" loading="lazy" decoding="async" src="{% url 'group_image' card.pk card.cover.public_id %}" alt="{{ card.cover.alt }}" width="{{ card.cover.width }}" height="{{ card.cover.height }}">{% endif %}
   {% if compact %}<h2><a href="{% url 'group' card.pk %}">{{ card.title }}</a></h2>{% endif %}
   <p>{{ card.district }}{% if card.category %} · {{ card.category }}{% endif %}</p>
   {% if card.summary %}<p>{{ card.summary }}</p>{% endif %}
