@@ -54,6 +54,9 @@ def workspace(session,active,grants,now):
             orders=orders.filter(admission__occurrence__event_id__in=scoped.values("event_id"))
         data["reviews"]=list(orders.order_by("admission__occurrence__event__title","admission__occurrence__public_id")
             .values("admission__occurrence__event__title","admission__occurrence__public_id").distinct()[:5])
+    if settings.ENABLE_FINANCE_SANDBOX and "finance.reconcile" in global_caps:
+        from apps.billing.models import PaymentSignal
+        data["unmatched"]=PaymentSignal.objects.filter(unmatched=True).exists()
     if "system.status" in global_caps:
         data["job_problems"]=Job.objects.filter(Q(state="failed")|Q(state="expired")|
             Q(state="running",lease_until__lte=now)).order_by("-created_at").values("kind","state","created_at")[:5]

@@ -26,7 +26,7 @@ class Quiet(WSGIRequestHandler):
 
 
 @contextmanager
-def local_https():
+def local_https(*,with_ca=False):
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
     now = timezone.now()
@@ -54,7 +54,7 @@ def local_https():
         thread.start()
         try:
             with override_settings(STAFF_ORIGIN=origin):
-                yield origin
+                yield (origin,cert.public_bytes(serialization.Encoding.PEM).decode("ascii")) if with_ca else origin
         finally:
             server.shutdown()
             thread.join()

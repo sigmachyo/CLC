@@ -50,7 +50,7 @@ def claim_job(now=None):
     eligible=Job.objects.filter(Q(state="queued")|Q(state="running",lease_until__lte=now),
                                  available_at__lte=now,expires_at__gt=now,attempts__lt=F("max_attempts"))
     if not settings.ENABLE_FINANCE_SANDBOX:
-        eligible=eligible.exclude(kind__in=[Job.Kind.PAYMENT_CHECK,Job.Kind.BILLING_NOTICE])
+        eligible=eligible.exclude(kind__in=[Job.Kind.PAYMENT_CHECK,Job.Kind.BILLING_NOTICE,Job.Kind.PAYMENT_SIGNAL])
     # Old maintenance receives a turn after 30min. Actual per-kind quotas follow D13.2.
     eligible=eligible.annotate(effective_priority=Case(
         When(available_at__lte=now-timedelta(minutes=30),then=Value(0)),
@@ -74,7 +74,10 @@ def execute_claim(claim,now=None):
     now=now or timezone.now()
     job=Job.objects.select_for_update().get(pk=claim.job_id)
     if not _owned(job,claim,now): return False
-    if job.kind == Job.Kind.BILLING_NOTICE:
+    if job.kind == Job.Kind.PAYMENT_SIGNAL:
+        from apps.billing.inbox import process
+        process(job,now)
+    elif job.kind == Job.Kind.BILLING_NOTICE:
         from apps.billing.notifications import simulate
         simulate(job,now)
     elif job.kind == Job.Kind.PAYMENT_CHECK:

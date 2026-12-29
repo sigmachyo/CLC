@@ -9,9 +9,10 @@
     {% if create_material %}<a class="button" href="{% url 'cms_material' create_material %}">Добавить материал</a>{% endif %}
     {% if desk %}<a class="button gold" href="{% url 'desks' %}">Стойка регистрации</a>{% endif %}
   </div>
-  {% if reviews or job_problems %}
+  {% if reviews or job_problems or unmatched %}
     <section class="notice-card">
       <h2>Требует внимания</h2>
+      {% if unmatched %}<p>Есть уведомления без совпадения с платёжной попыткой. Нужна сверка тестового реестра.</p>{% endif %}
       {% for row in reviews %}
         <p><a href="{% url 'payments' row.admission__occurrence__public_id %}">Проверить платежи · {{ row.admission__occurrence__event__title }}</a></p>
       {% endfor %}

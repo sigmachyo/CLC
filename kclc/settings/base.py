@@ -91,3 +91,4 @@ VERSE_STORAGE = BASE_DIR / "private" / "verse"
 VERSE_FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 ENABLE_REGISTRATION_SANDBOX = False
 ENABLE_FINANCE_SANDBOX = False
+SANDBOX_SIGNAL_TOKEN = ""

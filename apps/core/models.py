@@ -4,6 +4,7 @@ from django.db.models import Q, F
 class Job(models.Model):
     """Durable local queue foundation. No external I/O job types enabled."""
     class Kind(models.TextChoices):
+        PAYMENT_SIGNAL = "payment.signal", "Сверка входящего сигнала"
         BILLING_NOTICE = "billing.notice", "Тестовое подтверждение заказа"
         PAYMENT_CHECK = "payment.check", "Проверка тестовой попытки"
         AUTH_CLEANUP = "auth.cleanup", "Очистка проверочных операций"
@@ -30,7 +31,7 @@ class Job(models.Model):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=Q(kind__in=["auth.cleanup", "security.notice", "payment.check", "billing.notice"]),name="core_job_kind_allowed"),
+            models.CheckConstraint(condition=Q(kind__in=["auth.cleanup", "security.notice", "payment.check", "billing.notice", "payment.signal"]),name="core_job_kind_allowed"),
             models.CheckConstraint(condition=Q(state__in=["queued","running","done","failed","expired"]),name="core_job_state_allowed"),
             models.CheckConstraint(condition=Q(priority__lte=3,max_attempts__gte=1,max_attempts__lte=10,attempts__lte=F("max_attempts")),name="core_job_attempt_bounds"),
             models.CheckConstraint(condition=Q(expires_at__gt=F("available_at")),name="core_job_deadline"),

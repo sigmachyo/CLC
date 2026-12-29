@@ -258,3 +258,26 @@ class ExportAudit(models.Model):
 
     class Meta:
         constraints=[models.CheckConstraint(condition=Q(last__gte=F("first")),name="export_interval")]
+
+
+class PaymentSignal(models.Model):
+    """Minimal local simulator envelope. No provider payload or customer data."""
+    event_id = models.UUIDField(primary_key=True)
+    external_id = models.UUIDField(db_index=True)
+    event = models.CharField(max_length=20)
+    job = models.OneToOneField("core.Job", on_delete=models.PROTECT)
+    received_at = models.DateTimeField(auto_now_add=True)
+    processed_at = models.DateTimeField(null=True)
+    verification = models.OneToOneField(PaymentCheck, null=True, on_delete=models.PROTECT)
+    unmatched = models.BooleanField(default=False)
+
+    class Meta:
+        indexes=[models.Index(fields=["received_at","event_id"],condition=Q(unmatched=True),name="unmatched_signals")]
+        constraints = [
+            models.CheckConstraint(condition=Q(event__in=["payment.succeeded","payment.canceled"]),
+                                   name="local_signal_type"),
+            models.CheckConstraint(condition=Q(processed_at=None,verification=None,unmatched=False) |
+                Q(processed_at__isnull=False,verification=None,unmatched=True) |
+                Q(processed_at__isnull=False,verification__isnull=False,unmatched=False),
+                name="local_signal_disposition"),
+        ]

@@ -1,3 +1,4 @@
+from apps.billing.inbox import receive
 from apps.billing import checkout_views
 from apps.billing import views as billing
 from apps.registration import desk_views
@@ -23,6 +24,7 @@ from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
 urlpatterns = [
+    path("sandbox/payments/signal/", receive, name="sandbox_signal"),
     path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
     path("orders/<uuid:pk>/", checkout_views.order, name="order"),
     path("staff/payments/<uuid:uid>/export/", billing.export, name="payment_export"),
