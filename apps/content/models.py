@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.db.models import Q, F
 class Page(models.Model):
@@ -30,6 +31,7 @@ class PageRevision(models.Model):
             models.CheckConstraint(condition=Q(working=False) | Q(published_at=None), name="working_page_private"),
         ]
 class Announcement(models.Model):
+    cover = models.ForeignKey("EditorialImage", null=True, blank=True, on_delete=models.PROTECT)
     class Kind(models.TextChoices):
         INFORMATION = "information", "Информация"
         EVENT = "event", "Мероприятие"
@@ -133,6 +135,7 @@ class PageAudit(models.Model):
 
 
 class AnnouncementRevision(models.Model):
+    cover = models.ForeignKey("EditorialImage", null=True, blank=True, on_delete=models.PROTECT)
     announcement = models.ForeignKey(Announcement, on_delete=models.PROTECT, related_name="versions")
     number = models.PositiveIntegerField()
     author = models.UUIDField()
@@ -180,7 +183,7 @@ class AnnouncementAudit(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["announcement", "generation"], name="notice_generation_audit"),
             models.CheckConstraint(condition=Q(action__in=["save", "restore", "schedule", "publish", "hide",
-                "cancel", "activate", "blocked"]), name="notice_audit_action"),
+                "cancel", "activate", "blocked", "cover.add", "cover.remove", "cover.withdraw"]), name="notice_audit_action"),
         ]
 
 
@@ -246,3 +249,32 @@ class VerseAudit(models.Model):
                 | Q(action__in=["auto","reserve"],actor=None,day__isnull=False)
                 | Q(action="manual",actor__isnull=False,day__isnull=False), name="verse_audit_source"),
         ]
+
+
+class EditorialImage(models.Model):
+    public_id = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
+    file_key = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
+    digest = models.CharField(max_length=64)
+    size = models.PositiveIntegerField()
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    alt = models.CharField(max_length=180)
+    rights_ref = models.CharField(max_length=80)
+    creator = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    withdrawn_at = models.DateTimeField(null=True)
+    withdrawn_by = models.UUIDField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(width__range=(1,1600), height__range=(1,1600),
+                size__range=(1,1500000), digest__regex=r"^[0-9a-f]{64}$") & ~Q(alt="") & ~Q(rights_ref=""),
+                name="editorial_valid_image"),
+            models.CheckConstraint(condition=Q(withdrawn_at=None, withdrawn_by=None) |
+                Q(withdrawn_at__gte=F("created_at"), withdrawn_at__isnull=False, withdrawn_by__isnull=False),
+                name="editorial_withdrawal"),
+        ]
+
+    @property
+    def available(self):
+        return not self.withdrawn_at

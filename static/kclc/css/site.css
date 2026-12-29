@@ -77,3 +77,4 @@ body:has(#site-menu:target){overflow:hidden}
 .workspace{overflow-wrap:anywhere}
 .workspace summary{font-weight:700;min-height:44px;cursor:pointer}
 .workspace .account-actions{margin-block:1.25rem}
+.notice-cover{display:block;max-width:100%;height:auto;max-height:24rem;object-fit:contain;border-radius:1rem;margin-block:1rem}.account-form input[type=file]{min-width:0;max-width:100%}

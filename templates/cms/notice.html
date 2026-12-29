@@ -15,6 +15,10 @@
       </form>
     </details>
   {% endif %}
+  {% include "cms/covers.html" %}
+  {% include "cms/withdraw.html" with version=draft %}
+  {% include "cms/withdraw.html" with version=schedule %}
+  {% if item.live_version %}{% include "cms/withdraw.html" with version=item %}{% endif %}
   <div class="cms-grid">
     {% if edit %}
     <form method="post" class="notice-card account-form">{% csrf_token %}
@@ -67,6 +71,7 @@
           <details class="cms-question">
             <summary>№{{ previous.number }} · {% if previous.phase == "blocked" %}Показ заблокирован{% elif previous.phase == "cancelled" %}Показ отменён{% else %}Опубликовано{% endif %}</summary>
             <p><a href="{% url 'cms_notice_preview' item.slug previous.number %}">Посмотреть версию</a></p>
+            {% include "cms/withdraw.html" with version=previous %}
             <p>Автор {{ previous.author }} · {{ previous.saved_at|date:"d.m.Y H:i" }}</p>
             {% if edit %}
             <form method="post" class="account-form">{% csrf_token %}

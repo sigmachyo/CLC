@@ -13,6 +13,7 @@ from apps.church import ministry_views
 from apps.church import group_views
 from apps.church import views as church
 from apps.events import cms as event_cms
+from apps.content import covers
 from apps.content import notice_views
 from apps.content import cms
 from apps.accounts import keyring
@@ -87,6 +88,9 @@ urlpatterns = [
     path("staff/events/new/", event_cms.edit, name="cms_event_new"),
     path("staff/events/item/<slug:slug>/", event_cms.edit, name="cms_event"),
     path("staff/events/item/<slug:slug>/<int:number>/", event_cms.preview, name="cms_event_preview"),
+    path("covers/<slug:slug>/<uuid:uid>.jpg", covers.public, name="cover_public"),
+    path("staff/notices/item/<slug:slug>/cover/", covers.update, name="cover_update"),
+    path("staff/notices/item/<slug:slug>/<int:number>/cover/", covers.preview, name="cover_preview"),
     path("staff/notices/", notice_views.listing, name="cms_notices"),
     path("staff/notices/new/", notice_views.edit, name="cms_notice_new"),
     path("staff/notices/item/<slug:slug>/", notice_views.edit, name="cms_notice"),

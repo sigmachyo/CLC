@@ -1,4 +1,5 @@
 <article class="notice-card">
+  {% include "components/cover.html" with lazy=True %}
   <h3>{{ a.display_title }}</h3>
   {% include "components/notice_time.html" %}
   {% if a.display_summary %}<p>{{ a.display_summary|truncatechars:240 }}</p>{% endif %}

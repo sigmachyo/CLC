@@ -1,3 +1,3 @@
 {% extends "base.html" %}
 {% block title %}{{ item.display_title }} — kclc{% endblock %}
-{% block content %}<article class="reading"><a href="{% url 'home' %}#announcements">← Объявления</a><h1>{{ item.display_title }}</h1>{{ item.summary|linebreaks }}{% if item.destination %}<p><a class="button" href="{% url item.destination %}">{{ item.destination_label }}</a></p>{% endif %}</article>{% endblock %}
+{% block content %}<article class="reading"><a href="{% url 'home' %}#announcements">← Объявления</a><h1>{{ item.display_title }}</h1>{% include "components/cover.html" with a=item %}{{ item.summary|linebreaks }}{% if item.destination %}<p><a class="button" href="{% url item.destination %}">{{ item.destination_label }}</a></p>{% endif %}</article>{% endblock %}

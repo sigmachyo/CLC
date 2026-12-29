@@ -22,7 +22,10 @@ def projection(revision):
                 event_id=revision.occurrence.event_id if revision.occurrence_id else None)
 
 
-def check(revision, now, *, release=False):
+def check(revision, now, *, release=False, verified=None):
+    if release and revision.cover_id:
+        if revision.occurrence_id or not revision.cover.available or verified != revision.cover_id:
+            raise ValidationError("Обложка недоступна. Снимите или замените её.")
     revision.full_clean(exclude=["announcement", "grant", "grant_version", "access_version", "source_number"],
                         validate_unique=False)
     if revision.occurrence_id:
@@ -45,6 +48,7 @@ def record(item, actor, action, number):
 
 
 def publish(item, revision):
+    item.cover_id = revision.cover_id
     for name, value in projection(revision).items():
         setattr(item, name, value)
     item.status = "published"
@@ -53,8 +57,25 @@ def publish(item, revision):
     revision.save(update_fields=["phase"])
 
 
-@transaction.atomic
+def verified_cover(rows):
+    from .covers import readable
+    revision = rows.select_related("cover").first()
+    if revision and readable(revision.cover):
+        return revision.cover_id
+    return None
+
+
 def mutate(key, slug, generation, action, *, data=None, number=None, meeting=None):
+    verified = None
+    if action == "release":
+        editor(key, ["content.publish"])
+        verified = verified_cover(AnnouncementRevision.objects.filter(
+            announcement__slug=slug, announcement__generation=generation, phase="draft"))
+    return _mutate(key, slug, generation, action, data=data, number=number, meeting=meeting, verified=verified)
+
+
+@transaction.atomic
+def _mutate(key, slug, generation, action, *, verified, data=None, number=None, meeting=None):
     if action not in ("save", "restore", "release", "cancel", "hide"):
         raise ValidationError("Неизвестное действие.")
     cap = "content.edit" if action in ("save", "restore") else "content.publish"
@@ -89,11 +110,16 @@ def mutate(key, slug, generation, action, *, data=None, number=None, meeting=Non
         if not draft:
             last = item.versions.aggregate(last=Max("number"))["last"] or 0
             draft = AnnouncementRevision(announcement=item, number=last + 1)
+            draft.cover_id = scheduled.cover_id if scheduled else item.cover_id
         elif values(draft) == data and not source:
             return item
         for field in FIELDS:
             setattr(draft, field, data[field])
         draft.author = actor
+        if source:
+            draft.cover_id = previous.cover_id
+        if draft.occurrence_id:
+            draft.cover_id = None
         if source:
             draft.source_number = source
         if not source:
@@ -103,7 +129,7 @@ def mutate(key, slug, generation, action, *, data=None, number=None, meeting=Non
     elif action == "release":
         if not draft or draft.number != number or scheduled:
             raise ValidationError("Проверьте черновик и отмените ранее назначенный показ, если он есть.")
-        check(draft, now, release=True)
+        check(draft, now, release=True, verified=verified)
         if draft.show_from > now:
             grant = grants[cap]
             if grant.valid_until and grant.valid_until <= draft.show_from:
@@ -134,8 +160,14 @@ def mutate(key, slug, generation, action, *, data=None, number=None, meeting=Non
     return item
 
 
-@transaction.atomic
 def activate_notice(pk):
+    _require_sandbox()
+    verified = verified_cover(AnnouncementRevision.objects.filter(pk=pk, phase="scheduled"))
+    return _activate_notice(pk, verified)
+
+
+@transaction.atomic
+def _activate_notice(pk, verified):
     _require_sandbox()
     ref = AnnouncementRevision.objects.filter(pk=pk, phase="scheduled").values_list(
         "grant__staff__account_id", "announcement_id").first()
@@ -154,7 +186,7 @@ def activate_notice(pk):
           and staff.status == "active" and staff.access_version == revision.access_version
           and owner.emails.filter(verified_at__isnull=False).exists())
     try:
-        check(revision, now, release=True)
+        check(revision, now, release=True, verified=verified)
     except ValidationError:
         ok = False
     if ok:

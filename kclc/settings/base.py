@@ -107,3 +107,4 @@ LOGGING = {
         for name in ("django", "django.server", "django.request", "django.security", "django.db")
     },
 }
+EDITORIAL_STORAGE = BASE_DIR / "private" / "editorial"

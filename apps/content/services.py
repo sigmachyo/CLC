@@ -10,7 +10,7 @@ def active_announcements(now=None):
             .filter(Q(kind="information") | (Q(kind="event", occurrence=None) & Exists(eligible_event))
                     | Q(kind="event", occurrence__event_id=F("event_id"), event__status="published",
                         occurrence__schedule_state="scheduled", occurrence__effective_end_at__gt=now))
-            .select_related("event", "occurrence__event__default_location", "occurrence__location_override")
+            .select_related("cover", "event", "occurrence__event__default_location", "occurrence__location_override")
             .order_by("-featured", "position", "pk"))
 
 

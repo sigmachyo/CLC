@@ -13,6 +13,7 @@ from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.events.services import upcoming
 from .editorial import CAPS
+from .covers import Upload
 from .models import Announcement, AnnouncementRevision, Page
 from .notices import mutate, values
 from .services import active_announcements
@@ -143,8 +144,9 @@ def edit(request, slug=None):
     history = None
     if item:
         history = Paginator(item.versions.exclude(phase__in=["draft", "scheduled"])
-                            .defer("summary").order_by("-number"), 20).get_page(request.GET.get("page"))
+                            .select_related("cover").defer("summary").order_by("-number"), 20).get_page(request.GET.get("page"))
     return render(request, "cms/notice.html", {
+        "upload": Upload(),
         "form": form, "search": search, "errors": errors, "item": item, "draft": draft, "schedule": schedule,
         "edit": "content.edit" in grants, "publish": "content.publish" in grants, "history": history,
         "visible": item and active_announcements().filter(pk=item.pk).exists(),
@@ -157,6 +159,8 @@ def preview(request, slug, number):
     editor(session_id(request), CAPS)
     item = get_object_or_404(Announcement, slug=slug)
     revision = get_object_or_404(item.versions, number=number)
+    item.cover = revision.cover
+    item.preview_number = number
     meeting = upcoming().filter(pk=revision.occurrence_id).first() if revision.occurrence_id else None
     if meeting:
         item.event = meeting.event

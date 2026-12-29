@@ -1,4 +1,5 @@
 <div class="hero-copy">
+  {% include "components/cover.html" %}
   <h1>{{ a.display_title }}</h1>
   {% include "components/notice_time.html" %}
   {% if a.display_summary %}<p>{{ a.display_summary|truncatechars:240 }}</p>{% endif %}

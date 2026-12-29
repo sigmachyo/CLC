@@ -63,6 +63,11 @@ def local_https(*,with_ca=False):
 @override_settings(**SANDBOX, ENABLE_REGISTRATION_SANDBOX=True, ENABLE_FINANCE_SANDBOX=True)
 class BrowserTests(TransactionTestCase):
     def test_staff(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from apps.content.test_covers import fixture
+        root = self.enterContext(TemporaryDirectory())
+        self.enterContext(override_settings(EDITORIAL_STORAGE=Path(root)))
         password = secrets.token_urlsafe(32)
         member_password=secrets.token_urlsafe(32)
         member=Account.objects.create(is_active=True)
@@ -169,13 +174,21 @@ class BrowserTests(TransactionTestCase):
             page.fill("[name=show_until]", end.strftime("%Y-%m-%dT%H:%M"))
             page.check("[name=featured]")
             page.get_by_text("Сохранить черновик", exact=True).click()
+            page.get_by_text("Обложка черновика №1").click()
+            page.set_input_files("[name=image]",dict(name="owned.jpg",mimeType="image/jpeg",buffer=fixture().read()))
+            page.fill("[name=alt]","Панорама")
+            page.fill("[name=rights_ref]","OWN-1")
+            page.check("[name=own]")
+            page.get_by_text("Сохранить обложку").click()
             page.get_by_text("Предпросмотр черновика №1").click()
+            self.assertEqual(page.locator("img.notice-cover").first.evaluate("async img => { await img.decode(); return img.naturalWidth }"),1600)
             page.locator("main h1", has_text="Пример баннера").wait_for()
             page.get_by_text("К объявлению", exact=True).click()
-            page.locator("[name=confirm]").check()
+            page.locator("[name=confirm]:visible").check()
             page.get_by_text("Утвердить показ", exact=True).click()
             page.get_by_text("Открыть на сайте", exact=True).click()
             page.get_by_text("Подробности встречи", exact=True).wait_for()
+            self.assertEqual(page.locator("img.notice-cover").first.evaluate("async img => { await img.decode(); return img.naturalWidth }"),1600)
             page.goto(origin + "/events/")
             page.select_option("[name=category]", "test")
             page.select_option("[name=span]", "7")
