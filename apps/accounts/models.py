@@ -328,6 +328,10 @@ class SupportAudit(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        indexes = [
+            models.Index(fields=["-created_at", "-id"], name="support_recent"),
+            models.Index(fields=["actor", "-created_at", "-id"], name="support_by_actor"),
+        ]
         constraints=[
             models.CheckConstraint(condition=Q(action="lookup",reason__in=["security","help"]) |
                 Q(action__in=["block","unblock"],subject__isnull=False,reason="security"),

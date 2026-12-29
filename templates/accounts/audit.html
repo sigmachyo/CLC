@@ -16,6 +16,10 @@
       <h2>{{ row.label }}</h2>
       <p>{{ row.when|date:"d.m.Y H:i:s" }} · {% if row.failed %}Отказ или ошибка{% else %}Выполнено{% endif %}</p>
       <p>Аккаунт <code>{{ row.actor }}</code></p>
+      {% if row.support %}
+        <p>{{ row.reason }}</p>
+        <p>Обращение по аккаунту <code>{{ row.recipient|default:"нет доступного аккаунта" }}</code></p>
+      {% endif %}
       {% if row.grant %}
         <p>Получатель <code>{{ row.recipient }}</code></p>
         <p>Разрешение №{{ row.grant }} · {{ row.capability }} · {{ row.scope }} {% if row.ref %}№{{ row.ref }}{% endif %}</p>

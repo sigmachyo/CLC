@@ -101,3 +101,25 @@ class SupportTests(TransactionTestCase):
         with patch.object(support,"verify_assertion"),ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(pool.map(run,tokens)),1)
         self.assertEqual(SupportAudit.objects.filter(action="block").count(),1)
+
+    def test_support_journal(self):
+        self.grant()
+        support.lookup(self.key,self.address,"help")
+        entry=SupportAudit.objects.get()
+        payload=dict(journal="support",days=1,action="support.lookup",actor=str(entry.actor))
+        def post(**extra):
+            return self.client.post("/staff/audit/",dict(payload,**extra),secure=True)
+        self.assertEqual(post().status_code,404)
+        PermissionGrant.objects.create(staff=self.staff,capability="audit.view",
+            scope_type="global",valid_from=timezone.now())
+        SupportAudit.objects.bulk_create([SupportAudit(actor=entry.actor,action="lookup",reason="security")
+                                          for _ in range(25)])
+        first=post()
+        self.assertEqual(len(first.context["rows"]),25)
+        cursor=first.context["cursor"]
+        last=post(cursor=cursor)
+        self.assertContains(last,str(self.target.public_id))
+        self.assertContains(last,"Запрос владельца")
+        self.assertNotContains(last,self.address)
+        self.assertEqual(post(cursor=cursor,journal="security").status_code,404)
+        self.assertFalse(post(actor=str(self.target.public_id)).context["rows"])

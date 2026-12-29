@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from django import forms
 from django.core import signing
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods
 
 from .grants import REASONS
 from .mfa import audit, current_grants
-from .models import GrantAudit, SecurityEvent
+from .models import GrantAudit, SecurityEvent, SupportAudit
 from .policy import valid_session
 from .staff import protected, session_id
 
@@ -42,7 +42,7 @@ PAGE = 25
 
 
 class Filters(forms.Form):
-    journal = forms.ChoiceField(label="Журнал", choices=[("access", "Разрешения"), ("security", "Безопасность")])
+    journal = forms.ChoiceField(label="Журнал", choices=[("access", "Разрешения"), ("security", "Безопасность"), ("support", "Поддержка")])
     days = forms.TypedChoiceField(label="Период", coerce=int, choices=[(1, "Сутки"), (7, "7 дней"), (30, "30 дней")])
     action = forms.ChoiceField(label="Действие", required=False,
                                choices=[("", "Все действия"), *ACTIONS.items()])
@@ -55,8 +55,11 @@ class Filters(forms.Form):
 
 def read_page(session, filters, cursor, now):
     access = filters["journal"] == "access"
+    support = filters["journal"] == "support"
     key = [str(filters[name] or "") for name in Filters.base_fields]
     rows = GrantAudit.objects.all() if access else SecurityEvent.objects.filter(action__in=ACTIONS.keys() - GRANTS)
+    if support:
+        rows = SupportAudit.objects.annotate(occurred_at=F("created_at"))
     if cursor:
         try:
             values, stamp, pk = signing.loads(cursor, salt=f"staff.audit.{session.pk}", max_age=600)
@@ -69,8 +72,13 @@ def read_page(session, filters, cursor, now):
     rows = rows.filter(occurred_at__gte=now - timedelta(days=filters["days"]), occurred_at__lte=now)
     action, scope, outcome = filters["action"], filters["scope"], filters["outcome"]
     if filters["actor"]:
-        rows = rows.filter(**{"actor" if access else "subject": filters["actor"]})
-    if access:
+        rows = rows.filter(**{"actor" if access or support else "subject": filters["actor"]})
+    if support:
+        if scope or outcome == "failed" or (action and not action.startswith("support.")):
+            rows = rows.none()
+        elif action:
+            rows = rows.filter(action=action.removeprefix("support."))
+    elif access:
         if outcome == "failed" or (action and action not in GRANTS):
             rows = rows.none()
         if action:
@@ -88,10 +96,14 @@ def read_page(session, filters, cursor, now):
     next_page = None
     if len(records) > PAGE:
         last = records[PAGE - 1]
-        next_page = signing.dumps([key, last.occurred_at.isoformat(), last.pk], salt=f"staff.audit.{session.pk}")
+        next_page = signing.dumps([key, last.occurred_at.isoformat(), str(last.pk)], salt=f"staff.audit.{session.pk}")
     result = []
     for row in records[:PAGE]:
-        if access:
+        if support:
+            code = "support." + row.action
+            item = dict(actor=row.actor, recipient=row.subject, support=True,
+                        reason={"security": "Проверка безопасности", "help": "Запрос владельца"}[row.reason])
+        elif access:
             code = "grant.revoke" if row.revoked else "grant.issue"
             item = dict(actor=row.actor, recipient=row.recipient, capability=row.capability,
                         scope=SCOPES.get(row.scope_type), ref=row.scope_ref, until=row.until,
