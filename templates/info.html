@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — kclc{% endblock %}
 {% block content %}
+{% load static %}
+{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/18.jpg' %}" alt="">{% endif %}
 {% if preview %}
 <nav class="account-actions" aria-label="Предпросмотр">
   <a href="{% url 'cms_page' code %}">К редактору</a>

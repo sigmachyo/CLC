@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Служения — kclc{% endblock %}
 {% block content %}
+{% load static %}
+{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/16.jpg' %}" alt="">{% endif %}
 <section class="reading account-panel">
   <h1>Служения</h1>
   <p>Узнайте, чем занимаются команды церкви и как принять участие.</p>

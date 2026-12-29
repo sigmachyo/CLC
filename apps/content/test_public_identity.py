@@ -27,3 +27,12 @@ class PublicIdentityTests(TestCase):
             with patch("apps.content.views.timezone.localdate", return_value=date(2027, 2, day)):
                 page = self.client.get("/")
                 self.assertEqual("Мужская конференция" in page.content.decode(), day == 27)
+
+    def test_showcase_directory(self):
+        from showcase import load_public_examples
+        load_public_examples()
+        page = self.client.get(reverse("ministries"), {"q": "Медиа"})
+        self.assertContains(page, "Работа с видео")
+        self.assertNotContains(page, "Знакомство с христианством")
+        detail = self.client.get(reverse("ministry", args=[page.context["page"][0].pk]))
+        self.assertContains(detail, "Работа с видео")

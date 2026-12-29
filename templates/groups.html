@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Домашние группы — kclc{% endblock %}
 {% block content %}
+{% load static %}
+{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/18.jpg' %}" alt="">{% endif %}
 <section class="reading account-panel">
   <h1>Домашние группы</h1>
   <p>Небольшие встречи в Красноярске для общения, молитвы и совместного изучения Библии. Чтобы познакомиться с группой, свяжитесь с церковью и назовите район.</p>

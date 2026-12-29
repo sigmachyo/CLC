@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Медиатека — kclc{% endblock %}
 {% block content %}
+{% load static %}
+{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/38.jpg' %}" alt="">{% endif %}
 <section>
   <h1>Медиатека</h1>
   <nav class="main-nav" aria-label="Категории медиатеки">
@@ -15,7 +17,7 @@
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
         {% if item.summary %}<p>{{ item.summary|truncatechars:145 }}</p>{% endif %}
       </article>
-    {% empty %}<p>Доступных записей пока нет.</p>{% endfor %}
+    {% empty %}<p>Доступных записей пока нет. <a href="{% url 'live' %}">Каналы церкви</a></p>{% endfor %}
   </div>
   {% if page.has_previous %}<a href="?kind={{ kind }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
   {% if page.has_next %}<a href="?kind={{ kind }}&amp;page={{ page.next_page_number }}">Дальше</a>{% endif %}
