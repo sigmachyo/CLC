@@ -14,7 +14,7 @@
       <h2>Требует внимания</h2>
       {% if unmatched %}<p>Есть уведомления без совпадения с платёжной попыткой. Нужна сверка тестового реестра.</p>{% endif %}
       {% for row in reviews %}
-        <p><a href="{% url 'payments' row.admission__occurrence__public_id %}">Проверить платежи · {{ row.admission__occurrence__event__title }}</a></p>
+        <p><a href="{% url 'payments' row.admission__occurrence__public_id %}?state=attention">Проверить платежи · {{ row.admission__occurrence__event__title }}</a></p>
       {% endfor %}
       {% for row in job_problems %}
         <p>Фоновая задача {{ row.kind }} · {{ row.created_at|date:"j E H:i" }} · {% if row.state == "running" %}истекло время захвата{% elif row.state == "failed" %}ошибка{% else %}просрочена{% endif %}</p>

@@ -80,7 +80,7 @@ class BrowserTests(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","account.support","system.status","finance.view","finance.export","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
+        for cap in ("groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage","account.support","system.status","finance.view","finance.reconcile","finance.export","pricing.manage","registration.manage","live.configure","live.override","media.manage", "media.publish", "audit.view", "access.manage", "content.edit", "content.publish", "event.manage", "event.publish", "event.cancel"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=cap == "content.edit")
         from apps.events.models import EventCategory
@@ -574,6 +574,28 @@ class BrowserTests(TransactionTestCase):
             self.assertTrue(guest.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             guest.get_by_text("Открыть заказ от",exact=False).click()
             guest.wait_for_url(personal_order)
+            def prepare_recheck():
+                from django.db import connections
+                try:
+                    payment=Attempt.objects.get(order__account=member)
+                    result=check(payment.pk)
+                    simulate(payment.pk,"success")
+                    return result
+                finally:
+                    connections.close_all()
+            with ThreadPoolExecutor(1) as pool:
+                self.assertEqual(pool.submit(prepare_recheck).result(),"unknown")
+            page.goto(origin+"/staff/payments/")
+            page.get_by_text("Проверить расхождения и задержки").click()
+            page.get_by_text("Сверить со статусом симулятора").click()
+            page.get_by_text("Поступление подтверждено",exact=True).wait_for()
+            page.get_by_text("К оставшимся расхождениям").click()
+            page.get_by_text("Платежей нет.",exact=True).wait_for()
+            guest.reload()
+            guest.get_by_text("Мои билеты",exact=True).click()
+            guest.get_by_text("Билет участника 1",exact=True).click()
+            guest.locator("img.ticket-qr").evaluate("img => img.decode()")
+            self.assertTrue(guest.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             guest.close()
             page.goto(origin+"/manage/support/")
             for label in ("Заблокировать вход","Снять блокировку"):

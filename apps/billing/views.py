@@ -45,31 +45,15 @@ def manage(request,uid,kind=None,pk=0):
 @protected
 @require_http_methods(["GET"])
 def payments(request,uid):
-    from django.core.paginator import Paginator
-    from django.db.models import Count,Exists,OuterRef
-    from .models import PaymentCheck
-
+    from .report import report
     pricing.guard()
     policy=get_object_or_404(Admission.objects.select_related("occurrence__event"),occurrence__public_id=uid)
-    from .ledger import summary
     session,permissions=editor(session_id(request),["finance.view","finance.reconcile","finance.export"],event_id=policy.occurrence.event_id)
     if "finance.view" not in permissions:
         return redirect("payment_reconcile" if "finance.reconcile" in permissions else "payment_export",uid=uid)
-    rows=policy.orders.filter(amount__gt=0).select_related("attempt").annotate(
-        size=Count("lines"),conflict=Exists(PaymentCheck.objects.filter(
-            attempt__order_id=OuterRef("pk"),result="conflict"))).order_by("-created_at","pk")
-    states={"pending":"Ожидание","confirmed":"Подтверждён","failed":"Отказ","review":"Проверка"}
-    selected=request.GET.get("state","")
-    if selected in states:
-        rows=rows.filter(state=selected)
-    elif selected:
-        raise Http404
-    page=Paginator(rows,25).get_page(request.GET.get("page"))
-    for item in page:
-        item.label=pricing.rubles(item.amount)
-        item.status=states[item.state]
-    return render(request,"billing/payments.html",dict(page=page,policy=policy,states=states,selected=selected,
-        totals=summary(policy),can_export=session.method=="webauthn" and "finance.export" in permissions,can_reconcile="finance.reconcile" in permissions))
+    context=report(policy,session.pk,request.GET.get("state",""),request.GET.get("page"))
+    return render(request,"billing/payments.html",dict(context,policy=policy,
+        can_export=session.method=="webauthn" and "finance.export" in permissions,can_reconcile="finance.reconcile" in permissions))
 
 
 @protected
@@ -95,6 +79,8 @@ def payment_index(request):
     if not grants.filter(scope_type="global").exists():
         rows=rows.filter(occurrence__event_id__in=grants.filter(scope_type="event").values("event_id"))
     page=Paginator(rows.order_by("-occurrence__effective_start_at","pk"),25).get_page(request.GET.get("page"))
+    from .report import mark_page
+    mark_page(page,grants,now)
     return render(request,"billing/payment_index.html",dict(page=page))
 
 
@@ -147,3 +133,16 @@ def export(request,uid):
     except ValidationError as error:
         context["errors"]=error.messages
     return render(request,"billing/export.html",context,status=400 if post is not None and "token" not in context else 200)
+
+
+@protected
+@require_http_methods(["POST"])
+def recheck(request,uid,pk):
+    from .report import RESULTS
+    from .settlement import recheck as verify_snapshot
+
+    try:
+        result=verify_snapshot(session_id(request),uid,pk)
+    except ValidationError as error:
+        return render(request,"billing/check_result.html",dict(uid=uid,errors=error.messages),status=409)
+    return render(request,"billing/check_result.html",dict(uid=uid,result=RESULTS[result]))

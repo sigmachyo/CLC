@@ -60,3 +60,14 @@ class DashboardTests(TransactionTestCase):
         self.assertContains(page,"Фоновая задача")
         self.assertNotContains(page,str(self.pk))
         self.assertNotContains(page,"Создать объявление")
+
+    def test_conflict_after_terminal_state_on_dashboard(self):
+        self.grant("finance.view",self.meeting)
+        settlement.simulate(self.pk,"failed")
+        settlement.check(self.pk)
+        self.assertNotContains(self.client.get("/manage/",secure=True),"Проверить платежи")
+        settlement.simulate(self.pk,"success")
+        settlement.check(self.pk)
+        page=self.client.get("/manage/",secure=True)
+        self.assertContains(page,f"/staff/payments/{self.meeting.public_id}/?state=attention")
+        self.assertNotContains(page,self.second.event.title)

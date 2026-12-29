@@ -31,6 +31,7 @@ urlpatterns = [
     path("sandbox/payments/signal/", receive, name="sandbox_signal"),
     path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
     path("orders/<uuid:pk>/", checkout_views.order, name="order"),
+    path("staff/payments/<uuid:uid>/check/<uuid:pk>/", billing.recheck, name="payment_recheck"),
     path("staff/payments/<uuid:uid>/export/", billing.export, name="payment_export"),
     path("staff/payments/<uuid:uid>/reconcile/", billing.reconcile, name="payment_reconcile"),
     path("staff/payments/", billing.payment_index, name="payment_index"),

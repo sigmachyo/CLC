@@ -181,12 +181,17 @@ class SandboxSnapshot(models.Model):
 
 
 class PaymentCheck(models.Model):
+    requested_by=models.UUIDField(null=True)
     signal=models.UUIDField(primary_key=True,default=uuid.uuid4)
     attempt=models.ForeignKey(Attempt,on_delete=models.PROTECT)
     result=models.CharField(max_length=16)
     checked_at=models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        indexes=[
+            models.Index(fields=["attempt","-checked_at","-signal"],name="payment_recent_check"),
+            models.Index(fields=["attempt"],condition=Q(result="conflict"),name="payment_conflict"),
+        ]
         constraints=[models.CheckConstraint(condition=Q(result__in=["pending","success","failed","unknown",
             "mismatch","conflict","review"]),name="payment_check_result")]
 
@@ -283,3 +288,19 @@ class PaymentSignal(models.Model):
                 Q(processed_at__isnull=False,verification__isnull=False,unmatched=False),
                 name="local_signal_disposition"),
         ]
+
+
+class PaymentRead(models.Model):
+    actor = models.UUIDField()
+    admission = models.ForeignKey("registration.Admission", on_delete=models.PROTECT)
+    selection = models.CharField(max_length=10)
+    shown = models.PositiveSmallIntegerField()
+    occurred_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(shown__lte=25,
+                selection__in=["all","attention","pending","confirmed","failed","review"]),
+                name="payment_read_scope"),
+        ]
+        indexes = [models.Index(fields=["admission","-occurred_at"],name="payment_read_time")]

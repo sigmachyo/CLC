@@ -48,7 +48,8 @@ def workspace(session,active,grants,now):
         data["admissions"]=list(admissions.order_by("effective_start_at","pk")[:5])
     if data["payments"] and "finance.view" in event_caps:
         from apps.billing.models import Order
-        orders=Order.objects.filter(Q(state="review")|Q(state="pending",review_at__lte=now))
+        from apps.billing.report import flagged_rows, attention
+        orders=flagged_rows(Order.objects.filter(amount__gt=0)).filter(attention(now))
         if "finance.view" not in global_caps:
             scoped=active.filter(capability="finance.view",scope_type="event")
             orders=orders.filter(admission__occurrence__event_id__in=scoped.values("event_id"))

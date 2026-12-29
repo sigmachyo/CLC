@@ -11,8 +11,10 @@
   {% if can_export %}<p><a href="{% url "payment_export" policy.occurrence.public_id %}">Выгрузить сводку в CSV</a></p>{% endif %}
   {% if can_reconcile %}<p><a href="{% url "payment_reconcile" policy.occurrence.public_id %}">Сверить документ</a></p>{% endif %}
   <h2>Заказы</h2>
+  {% if selected == "attention" %}<p><a href="?">Все заказы</a></p>
+  {% else %}<p><a href="?state=attention">Требуют проверки</a></p>{% endif %}
   <form method="get">
-    <label>Статус заказа
+    <label>Отбор заказов
       <select name="state">
         <option value="">Все</option>
         {% for key,value in states.items %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ value }}</option>{% endfor %}
@@ -23,9 +25,17 @@
   {% for item in page %}
     <article>
       <h2>{{ item.label }} · {{ item.status }}</h2>
-      {% if item.conflict %}<strong>Обнаружено противоречие в результатах сверки</strong>{% endif %}
+      {% for issue in item.issues %}<p class="notice">{{ issue }}</p>{% endfor %}
+      <p>{{ item.check_label }}{% if item.last_check %} · {{ item.last_check|date:"d.m.Y H:i" }}{% endif %}</p>
+      {% if item.receipt_label %}<p>Поступило {{ item.receipt_label }}</p>{% endif %}
+      {% if item.reserved %}<p>Места в резерве</p>{% endif %}
       <p>{{ item.created_at }} · Участников {{ item.size }}</p>
-      <p>Заказ № {{ item.pk }}<br>Попытка {{ item.attempt.pk }}</p>
+      <p>Заказ № {{ item.pk }}<br>Попытка {{ item.attempt_ref }}</p>
+      {% if can_reconcile and item.retry %}
+      <form method="post" action="{% url 'payment_recheck' policy.occurrence.public_id item.attempt_ref %}">{% csrf_token %}
+        <button class="button">Сверить со статусом симулятора</button>
+      </form>
+      {% endif %}
     </article>
   {% empty %}<p>Платежей нет.</p>{% endfor %}
   {% if page.has_previous %}<a href="?state={{ selected }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}

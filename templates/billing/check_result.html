@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Результат сверки — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Сверка с симулятором</h1>
+  {% if errors %}<p role="alert">{{ errors|join:" " }}</p>{% else %}
+    <p role="status">{{ result }}</p>
+    <p>Проверено по данным симулятора. Повторный платёж не создавался.</p>
+  {% endif %}
+  <a class="button" href="{% url 'payments' uid %}?state=attention">К оставшимся расхождениям</a>
+  <a href="{% url 'payments' uid %}">Все заказы встречи</a>
+</section>
+{% endblock %}

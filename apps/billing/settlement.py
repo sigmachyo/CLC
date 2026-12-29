@@ -1,7 +1,8 @@
 """Isolated simulation. No outbound traffic and no public payment mutation."""
+from datetime import timedelta
 from uuid import uuid4
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import transaction
 from django.utils import timezone
 
@@ -20,15 +21,47 @@ def simulate(pk,status):
         amount=attempt.amount+int(status=="mismatch"),status="success" if status=="mismatch" else status))
 
 
-@transaction.atomic
 def check(pk,signal=None):
+    return _check(pk,signal)
+
+
+def recheck(key, uid, pk):
+    return _check(pk,None,staff_request=(key,uid))
+
+
+def can_recheck(state, review_at, last_manual, now):
+    return (state=="review" or (state=="pending" and review_at<=now)) and (
+        last_manual is None or last_manual<=now-timedelta(minutes=1))
+
+
+@transaction.atomic
+def _check(pk,signal,*,staff_request=None):
     guard()
     signal=signal or uuid4()
-    initial=Attempt.objects.select_related("order__admission__occurrence").get(pk=pk)
+    actor=None
+    attempts=Attempt.objects.select_related("order__admission__occurrence")
+    if staff_request:
+        from apps.accounts.editorial import editor
+        key,uid=staff_request
+        initial=attempts.filter(pk=pk,order__admission__occurrence__public_id=uid).first()
+        if not initial:
+            raise PermissionDenied
+        event_id=initial.order.admission.occurrence.event_id
+        session,rights=editor(key,["finance.view","finance.reconcile"],event_id=event_id,write=True)
+        if not {"finance.view","finance.reconcile"} <= rights.keys():
+            raise PermissionDenied
+        actor=session.staff.account.public_id
+    else:
+        initial=attempts.get(pk=pk)
     row=meeting_lock(initial.order.admission.occurrence)
     policy=Admission.objects.select_for_update().get(pk=initial.order.admission_id)
     order=Order.objects.select_for_update().get(pk=initial.order_id)
     attempt=Attempt.objects.select_for_update().get(pk=pk)
+    if staff_request:
+        last=PaymentCheck.objects.filter(attempt=attempt,requested_by__isnull=False).order_by(
+            "-checked_at").values_list("checked_at",flat=True).first()
+        if not can_recheck(order.state,order.review_at,last,timezone.now()):
+            raise ValidationError("Статус изменился или сверка уже запрошена. Обновите список.")
     previous=PaymentCheck.objects.filter(pk=signal).first()
     if previous:
         if previous.attempt_id!=pk:
@@ -75,5 +108,5 @@ def check(pk,signal=None):
             if result!="pending":
                 milestone(result)
         order.save()
-    PaymentCheck.objects.create(signal=signal,attempt=attempt,result=result)
+    PaymentCheck.objects.create(signal=signal,attempt=attempt,result=result,requested_by=actor)
     return result
