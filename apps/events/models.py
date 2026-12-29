@@ -18,6 +18,7 @@ class EventCategory(models.Model):
 
 
 class Event(models.Model):
+    cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT)
     generation = models.PositiveBigIntegerField(default=0)
     live_version = models.PositiveIntegerField(blank=True, null=True)
     category = models.ForeignKey(EventCategory, on_delete=models.PROTECT, null=True, blank=True)
@@ -130,6 +131,7 @@ class RecurrenceSlot(models.Model):
 
 
 class EventRevision(models.Model):
+    cover = models.ForeignKey("content.EditorialImage", null=True, blank=True, on_delete=models.PROTECT)
     event = models.ForeignKey(Event, related_name="versions", on_delete=models.PROTECT)
     number = models.PositiveIntegerField()
     author = models.UUIDField()
@@ -186,6 +188,6 @@ class EventAudit(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["event", "generation"], name="event_audit_generation"),
             models.CheckConstraint(condition=Q(action__in=["save", "publish", "restore", "schedule", "activate",
-                "blocked", "unschedule", "hide", "archive", "move", "postpone", "cancel", "extra", "rule"]),
+                "blocked", "unschedule", "hide", "archive", "move", "postpone", "cancel", "extra", "rule", "cover.add", "cover.remove", "cover.withdraw"]),
                 name="event_audit_action"),
         ]

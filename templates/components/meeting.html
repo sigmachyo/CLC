@@ -1,6 +1,7 @@
 <article class="meeting">
   <div class="date"><span>{{ meeting.effective_start_at|date:"j" }}</span><small>{{ meeting.effective_start_at|date:"E" }}</small></div>
   <div class="meeting-body"><h3><a href="{% url 'event_detail' meeting.event.slug %}?{{ meeting.link_query }}">{{ meeting.event.title }}</a></h3>
+    {% include "components/event_cover.html" with a=meeting.event lazy=True %}
     {% if meeting.schedule_state == 'cancelled' %}<p class="notice">Отменено</p>{% elif meeting.rescheduled_at %}<p class="notice">Перенесено</p>{% endif %}
     <p>{% include "components/meeting_time.html" %}</p>
     <p>{% if meeting.public_location %}{{ meeting.public_location.name }}{% elif meeting.event.online_description %}Онлайн{% else %}Место уточняется{% endif %}</p>

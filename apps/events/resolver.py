@@ -39,7 +39,7 @@ def virtual(start, end, *, filters=None, first_only=False, threshold=None, runni
     rules = list(RecurrenceRule.objects.filter(
         event__kind="recurring", event__status="published", effective_from__lt=end, **(filters or {})
     ).filter(Q(effective_to=None) | Q(effective_to__gt=start)).select_related(
-        "event__default_location", "event__category").prefetch_related("slots"))
+        "event__cover","event__default_location", "event__category").prefetch_related("slots"))
     if not rules:
         return []
     occupied = set(EventOccurrence.objects.filter(

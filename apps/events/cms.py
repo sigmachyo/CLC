@@ -171,8 +171,9 @@ def edit(request, slug=None):
     if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode in ("free","paid"):
         _,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
         admission_access = "registration.manage" in rights or "registration.view" in rights
-    history = event.versions.exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
-    return render(request, "cms/event.html", {"event": event, "form": form, "errors": errors,
+    from apps.content.covers import Upload
+    history = event.versions.select_related("cover").exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
+    return render(request, "cms/event.html", {"event": event, "upload": Upload(), "form": form, "errors": errors,
         "draft": draft, "schedule": schedule, "fixed": fixed,
         "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
@@ -186,6 +187,8 @@ def edit(request, slug=None):
 def preview(request, slug, number):
     event, _ = get_event(session_id(request), slug)
     revision = get_object_or_404(event.versions, number=number)
+    event.cover = revision.cover
+    event.preview_number = number
     for name in COPY:
         setattr(event, name, getattr(revision, name))
     meeting = event.occurrences.filter(effective_end_at__gt=timezone.now()).order_by("effective_start_at").first()

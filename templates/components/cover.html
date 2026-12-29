@@ -1,3 +1,7 @@
+{% if a.event_id %}
+  {% include "components/event_cover.html" with a=a.event %}
+{% else %}
 {% if a.cover.available %}
 <img src="{% if a.preview_number %}{% url 'cover_preview' a.slug a.preview_number %}{% else %}{% url 'cover_public' a.slug a.cover.public_id %}{% endif %}" alt="{{ a.cover.alt }}" width="{{ a.cover.width }}" height="{{ a.cover.height }}" class="notice-cover" decoding="async" {% if lazy %}loading="lazy"{% endif %}>
+{% endif %}
 {% endif %}

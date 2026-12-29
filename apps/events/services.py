@@ -5,7 +5,7 @@ from .resolver import upcoming_virtual, order
 from .models import Event, EventOccurrence
 def public_occurrences():
     return EventOccurrence.objects.filter(event__status=Event.Status.PUBLISHED).select_related(
-        "event","event__default_location","event__category","location_override"
+        "event","event__cover","event__default_location","event__category","location_override"
     )
 def upcoming(now=None):
     now = now or timezone.now()

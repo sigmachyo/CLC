@@ -8,6 +8,7 @@
 {% endif %}
 <article class="reading{% if phone %} preview-phone{% endif %}">
   <a class="back" href="{% url 'events' %}">← Мероприятия</a><h1>{{ event.title }}</h1>
+  {% include "components/event_cover.html" with a=event %}
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {% if occurrence %}
     {% if occurrence.schedule_state == 'cancelled' %}<p class="notice">Мероприятие отменено.</p>{% elif occurrence.schedule_state == 'postponed' %}<p class="notice">Мероприятие перенесено.</p>{% elif ended %}<p class="notice">Мероприятие завершено.</p>{% elif occurrence.rescheduled_at %}<p class="notice">Время мероприятия изменилось.</p>{% endif %}

@@ -3,7 +3,7 @@
 <p>Обложка · {{ version.cover.alt }} · документ {{ version.cover.rights_ref }}</p>
 {% if publish %}
 <details><summary>Отозвать права на обложку</summary>
-<form method="post" action="{% url 'cover_update' item.slug %}">{% csrf_token %}
+<form method="post" action="{% if event %}{% url 'event_cover_update' item.slug %}{% else %}{% url 'cover_update' item.slug %}{% endif %}">{% csrf_token %}
 <input type="hidden" name="generation" value="{{ item.generation }}">
 <input type="hidden" name="target" value="{{ version.cover.public_id }}">
 <label><input required type="checkbox" name="confirm"> Закрыть доступ во всех версиях без возможности восстановления</label>

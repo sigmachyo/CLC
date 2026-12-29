@@ -3,12 +3,12 @@
   <summary>Обложка черновика №{{ draft.number }}</summary>
   <p>Перед загрузкой сохраните текст. Замена изображения влияет только на черновик.</p>
   {% if draft.cover_id %}
-  <form method="post" action="{% url 'cover_update' item.slug %}">{% csrf_token %}
+  <form method="post" action="{% if event %}{% url 'event_cover_update' item.slug %}{% else %}{% url 'cover_update' item.slug %}{% endif %}">{% csrf_token %}
     <input type="hidden" name="generation" value="{{ item.generation }}">
     <button class="button" name="action" value="remove">Убрать из черновика</button>
   </form>
   {% endif %}
-  <form class="account-form" method="post" enctype="multipart/form-data" action="{% url 'cover_update' item.slug %}">{% csrf_token %}
+  <form class="account-form" method="post" enctype="multipart/form-data" action="{% if event %}{% url 'event_cover_update' item.slug %}{% else %}{% url 'cover_update' item.slug %}{% endif %}">{% csrf_token %}
     <input type="hidden" name="generation" value="{{ item.generation }}">
     {{ upload.as_p }}
     <button class="button" name="action" value="add">Сохранить обложку</button>

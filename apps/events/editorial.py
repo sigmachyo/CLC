@@ -77,6 +77,7 @@ def validate_release(event, draft, now):
 
 def apply_revision(event, draft, now):
     validate_release(event, draft, now)
+    event.cover_id = draft.cover_id
     for name in COPY:
         setattr(event, name, getattr(draft, name))
     if not event.occurrences.exists() and not event.recurrence_rules.exists():
@@ -96,8 +97,24 @@ def apply_revision(event, draft, now):
     draft.save(update_fields=["phase"])
 
 
-@transaction.atomic
+def check_cover(revision, verified):
+    if revision.cover_id and (revision.cover_id != verified or not revision.cover.available):
+        raise ValidationError("Обложка недоступна. Снимите или замените её.")
+
+
 def mutate(key, slug, generation, action, *, data=None, number=None, due=None, create=False):
+    verified = None
+    if action == "publish":
+        from apps.content.notices import verified_cover
+        event_id = Event.objects.filter(slug=slug).values_list("pk", flat=True).first()
+        editor(key, ["event.publish"], event_id=event_id)
+        verified = verified_cover(EventRevision.objects.filter(
+            event_id=event_id, event__generation=generation, phase="draft"))
+    return _mutate(key, slug, generation, action, verified, data=data, number=number, due=due, create=create)
+
+
+@transaction.atomic
+def _mutate(key, slug, generation, action, verified, *, data=None, number=None, due=None, create=False):
     if action not in ("save", "restore", "publish", "hide", "archive", "unschedule"):
         raise ValidationError("Неизвестное действие.")
     cap = "event.manage" if action in ("save", "restore") else "event.publish"
@@ -131,6 +148,9 @@ def mutate(key, slug, generation, action, *, data=None, number=None, due=None, c
         if not draft:
             last = event.versions.aggregate(last=Max("number"))["last"] or 0
             draft = EventRevision(event=event, number=last+1)
+            draft.cover_id = scheduled.cover_id if scheduled else event.cover_id
+        if source:
+            draft.cover_id = source.cover_id
         for field in COPY + TIMES:
             setattr(draft, field, data[field])
         draft.author = actor
@@ -142,6 +162,7 @@ def mutate(key, slug, generation, action, *, data=None, number=None, due=None, c
     elif action == "publish":
         if not draft or draft.number != number or scheduled:
             raise ValidationError("Проверьте версию черновика и запланированные изменения.")
+        check_cover(draft, verified)
         if due:
             grant = grants[cap]
             if timezone.is_naive(due) or due <= now or (grant.valid_until and due >= grant.valid_until):
@@ -170,8 +191,15 @@ def mutate(key, slug, generation, action, *, data=None, number=None, due=None, c
     return event
 
 
-@transaction.atomic
 def activate(pk):
+    from apps.content.notices import verified_cover
+    _require_sandbox()
+    verified = verified_cover(EventRevision.objects.filter(pk=pk, phase="scheduled"))
+    return _activate(pk, verified)
+
+
+@transaction.atomic
+def _activate(pk, verified):
     _require_sandbox()
     ref = EventRevision.objects.filter(pk=pk, phase="scheduled").values_list(
         "grant__staff__account_id", "event_id").first()
@@ -193,6 +221,7 @@ def activate(pk):
     if ok:
         try:
             with transaction.atomic():
+                check_cover(rev, verified)
                 apply_revision(event, rev, now)
         except ValidationError:
             event.refresh_from_db()

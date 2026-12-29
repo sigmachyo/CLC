@@ -16,10 +16,11 @@ from PIL import Image, ImageOps
 
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
-from .models import Announcement, AnnouncementRevision, EditorialImage
+from .models import Announcement, EditorialImage
 from .notices import record
 from .services import active_announcements
 from .storage import reserve
+from apps.events.models import Event
 
 
 class Upload(forms.Form):
@@ -66,18 +67,33 @@ def readable(image):
             return data
 
 
-def change(key, slug, generation, action, *, upload=None, target=None):
+def scope(key, slug, event, actions, *, write=False):
+    if event:
+        owner = Event.objects.filter(slug=slug).first()
+        if not owner:
+            raise Http404
+        caps = ["event.manage" if a == "edit" else "event." + a for a in actions]
+        session, _ = editor(key, caps, event_id=owner.pk, write=write)
+    else:
+        session, _ = editor(key, ["content." + a for a in actions], write=write)
+        owner = Announcement.objects.filter(slug=slug).first()
+        if not owner:
+            raise Http404
+    return session, owner
+
+
+def change(key, slug, generation, action, *, upload=None, target=None, event=False):
     if action not in ("add", "remove", "withdraw"):
         raise Http404
-    caps = ["content.publish" if action == "withdraw" else "content.edit"]
-    editor(key, caps)
+    caps = ["publish" if action == "withdraw" else "edit"]
+    scope(key, slug, event, caps)
     if action == "add":
         with reserve():
-            return _change(key, slug, generation, action, caps, upload, target)
-    return _change(key, slug, generation, action, caps, upload, target)
+            return _change(key, slug, generation, action, caps, upload, target, event)
+    return _change(key, slug, generation, action, caps, upload, target, event)
 
 
-def _change(key, slug, generation, action, caps, upload, target):
+def _change(key, slug, generation, action, caps, upload, target, event):
     if action == "add":
         if not upload.is_valid():
             raise ValidationError("Проверьте поля обложки.")
@@ -99,9 +115,9 @@ def _change(key, slug, generation, action, caps, upload, target):
             if not readable(image):
                 raise OSError("storage verification")
         with transaction.atomic():
-            session, _ = editor(key, caps, write=True)
+            session, owner = scope(key, slug, event, caps, write=True)
             actor = session.staff.account.public_id
-            item = Announcement.objects.select_for_update().filter(slug=slug, generation=generation).first()
+            item = type(owner).objects.select_for_update().filter(pk=owner.pk, generation=generation).first()
             if not item:
                 raise ValidationError("Версия изменилась. Обновите редактор.")
             if action == "withdraw":
@@ -110,9 +126,11 @@ def _change(key, slug, generation, action, caps, upload, target):
                         withdrawn_at=timezone.now(), withdrawn_by=actor):
                     raise ValidationError("Обложка уже недоступна.")
             else:
-                version = item.versions.filter(phase="draft", occurrence=None).first()
+                version = item.versions.filter(phase="draft").first()
+                if not event and version and version.occurrence_id:
+                    raise ValidationError("Обложка загружается в редакторе мероприятия.")
                 if not version or (action == "remove" and not version.cover_id):
-                    raise ValidationError("Сохраните информационный черновик.")
+                    raise ValidationError("Сохраните черновик.")
                 version.cover = None
                 if action == "add":
                     image.creator = actor
@@ -120,7 +138,11 @@ def _change(key, slug, generation, action, caps, upload, target):
                     version.cover = image
                 version.author = actor
                 version.save(update_fields=["author", "cover"])
-            record(item, actor, "cover." + action, version.number)
+            if event:
+                from apps.events.editorial import record as log_event
+                log_event(item, actor, "cover." + action, version.number)
+            else:
+                record(item, actor, "cover." + action, version.number)
     except Exception:
         if created:
             created.unlink(missing_ok=True)
@@ -138,7 +160,12 @@ def serve(image):
 
 
 @require_safe
-def public(request, slug, uid):
+def public(request, slug, uid, event=False):
+    if event:
+        item = Event.objects.select_related("cover").filter(slug=slug, status="published", cover__public_id=uid).first()
+        if not item:
+            raise Http404
+        return serve(item.cover)
     item = active_announcements().filter(slug=slug, kind="information", cover__public_id=uid).first()
     if not item:
         raise Http404
@@ -147,10 +174,9 @@ def public(request, slug, uid):
 
 @protected
 @require_safe
-def preview(request, slug, number):
-    editor(session_id(request), ["content.edit", "content.publish"])
-    version = AnnouncementRevision.objects.select_related("cover").filter(
-        announcement__slug=slug, number=number).first()
+def preview(request, slug, number, event=False):
+    _, owner = scope(session_id(request), slug, event, ["view","edit","publish"])
+    version = owner.versions.select_related("cover").filter(number=number).first()
     if not version:
         raise Http404
     return serve(version.cover)
@@ -165,9 +191,9 @@ class Decision(forms.Form):
 
 @protected
 @require_POST
-def update(request, slug):
+def update(request, slug, event=False):
     key = session_id(request)
-    editor(key, ["content.edit","content.publish"])
+    scope(key, slug, event, ["edit","publish"])
     decision = Decision(request.POST)
     upload = Upload(request.POST, request.FILES)
     if not decision.is_valid():
@@ -176,9 +202,9 @@ def update(request, slug):
     if fields["action"] == "withdraw" and not (fields["confirm"] and fields["target"]):
         raise Http404
     try:
-        change(key, slug, fields["generation"], fields["action"], upload=upload, target=fields["target"])
+        change(key, slug, fields["generation"], fields["action"], upload=upload, target=fields["target"], event=event)
     except (ValidationError, OSError) as exc:
-        return render(request, "cms/cover_error.html", {"slug": slug,
+        return render(request, "cms/cover_error.html", {"slug": slug, "event": event,
             "errors": exc.messages if isinstance(exc, ValidationError) else ["Хранилище недоступно."],
             "form": upload if fields["action"] == "add" else None}, status=400)
-    return redirect("cms_notice", slug=slug)
+    return redirect("cms_event" if event else "cms_notice", slug=slug)

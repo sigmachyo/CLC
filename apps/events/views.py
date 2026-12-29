@@ -14,7 +14,7 @@ def event_list(request):
 
 @require_safe
 def event_detail(request,slug):
-    event = get_object_or_404(Event,status=Event.Status.PUBLISHED,slug=slug)
+    event = get_object_or_404(Event.objects.select_related("cover"),status=Event.Status.PUBLISHED,slug=slug)
     rows = public_occurrences().filter(event=event)
     occurrence_id = request.GET.get("occurrence")
     if occurrence_id:
