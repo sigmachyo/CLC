@@ -65,7 +65,7 @@ class ConferenceDemo(TransactionTestCase):
         email = "browser@example.invalid"
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
-        for cap in ("registration.view","finance.view","finance.reconcile","pricing.manage","registration.manage",
+        for cap in ("content.view","registration.view","finance.view","finance.reconcile","pricing.manage","registration.manage",
                     "event.manage","event.publish"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=False)
@@ -91,7 +91,11 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Создать ключ", exact=True).click()
             page.get_by_text("Подтвердить вход", exact=True).click()
             page.wait_for_url(origin + "/staff/")
+            self.assertEqual(page.locator("nav.workspace-menu a").count(), 4)
             show(page,"01-staff")
+            page.set_viewport_size({"width":768, "height":1024})
+            show(page,"01-tablet")
+            page.set_viewport_size({"width":1366,"height":844})
             first = timezone.localtime() + datetime.timedelta(hours=2)
             page.goto(origin+"/staff/events/new/")
             page.fill("[name=title]","Конференция «Вместе»")
@@ -103,6 +107,7 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Сохранить черновик",exact=True).click()
             page.locator("[name=confirm]").check()
             event_url=page.url
+            show(page,"02-draft")
             page.get_by_text("Утвердить публикацию").click()
             page.get_by_text("Настроить регистрацию").click()
             page.locator("[name=enabled]").check()
@@ -112,7 +117,6 @@ class ConferenceDemo(TransactionTestCase):
             page.locator("[name=confirm]").check()
             page.get_by_text("Сохранить условия").click()
             page.get_by_text("Тарифы и промокоды",exact=True).click()
-            pricing_path=page.url.removeprefix(origin)
             page.get_by_text("Добавить тариф",exact=True).click()
             page.fill("[name=title]","Основной")
             page.fill("[name=amount]","1000.00")
@@ -269,7 +273,8 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Участники · 3").wait_for()
             show(page,"14-people")
             page.set_viewport_size({"width":1366,"height":844})
-            page.goto(origin+pricing_path.replace("pricing","payments"))
+            page.goto(event_url)
+            page.get_by_text("Платежи и сверка", exact=True).click()
             page.get_by_text("Подтверждённые заказы · 2", exact=False).wait_for()
             show(page,"15-payments")
             browser.close()

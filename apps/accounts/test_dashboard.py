@@ -71,3 +71,23 @@ class DashboardTests(TransactionTestCase):
         page=self.client.get("/manage/",secure=True)
         self.assertContains(page,f"/staff/payments/{self.meeting.public_id}/?state=attention")
         self.assertNotContains(page,self.second.event.title)
+
+    def test_workspace_sections_and_event_links(self):
+        self.grant("event.manage", self.meeting)
+        url = f"/staff/events/item/{self.meeting.event.slug}/"
+        page = self.client.get("/manage/", secure=True)
+        for anchor in ("today", "meetings", "access"):
+            self.assertContains(page, f'href="#{anchor}"')
+        self.assertNotContains(page, 'href="#site"')
+        limited = self.client.get(url, secure=True)
+        self.assertNotContains(limited, "Платежи и сверка")
+        self.assertNotContains(limited, "Список участников")
+        self.grant("content.view")
+        self.grant("finance.view", self.meeting)
+        self.grant("registration.view", self.meeting)
+        page = self.client.get("/manage/", secure=True)
+        self.assertContains(page, 'href="#site"')
+        expanded = self.client.get(url, secure=True)
+        self.assertContains(expanded, "Платежи и сверка")
+        self.assertContains(expanded, "Список участников")
+        self.assertNotContains(expanded, "Открыть стойку")

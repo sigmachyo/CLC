@@ -1,6 +1,6 @@
 # kclc · разработка 2.2
 
-Ветка development/kclc-2.2 продолжает 79c43ff. [Кликабельный стенд](docs/demo-72.md) · [ТЗ 2.2](docs/kclc_TZ_development_v2.2.md) · [Проверки](docs/implementation-status.md) · [Внешние условия](docs/gates-2.2.md).
+Ветка development/kclc-2.2 продолжает 79c43ff. [Кликабельный стенд](docs/demo-72.md) · [ТЗ 2.2](docs/kclc_TZ_development_v2.2.md) · [Проверки](docs/implementation-status.md) · [Внешние условия](docs/gates-2.2.md). · [Готовность к пилоту](docs/readiness-2.2.md)
 
 ## Локальный запуск (чистая тестовая БД)
 

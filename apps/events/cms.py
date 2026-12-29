@@ -177,7 +177,7 @@ def edit(request, slug=None):
     desk_ids = set()
     rights = {}
     if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode in ("free","paid"):
-        session,rights = editor(key, [*CAPS,"registration.manage","registration.view"], event_id=event.pk)
+        session,rights = editor(key, [*CAPS,"registration.manage","registration.view","pricing.manage","finance.view"], event_id=event.pk)
         admission_access = "registration.manage" in rights or "registration.view" in rights
         from apps.accounts.mfa import current_grants
         from apps.registration.desk import CAPS as desk_caps
@@ -185,10 +185,15 @@ def edit(request, slug=None):
             capability__in=desk_caps, scope_type="occurrence", occurrence__event=event,
             occurrence__admission__ticketed=True, occurrence__admission__checkin_end__gt=timezone.now()
         ).values_list("occurrence_id", flat=True))
+    if fixed and event.kind != "recurring":
+        meetings = meetings.select_related("admission")
     from apps.content.covers import Upload
     history = event.versions.select_related("cover").exclude(phase__in=["draft", "scheduled"]).order_by("-number") if event else []
     return render(request, "cms/event.html", {"event": event, "upload": Upload(), "form": form, "errors": errors,
         "draft": draft, "schedule": schedule, "fixed": fixed,
+        "roster_access":"registration.view" in rights,
+        "pricing_access":settings.ENABLE_FINANCE_SANDBOX and "pricing.manage" in rights,
+        "payments_access":settings.ENABLE_FINANCE_SANDBOX and "finance.view" in rights,
         "desk_ids":desk_ids, "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
         "can_change": bool(event and (

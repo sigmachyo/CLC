@@ -3,6 +3,17 @@
 {% block content %}
 <section class="page-head workspace">
   <h1>Рабочий стол</h1>
+  <nav class="workspace-menu" aria-label="Разделы рабочего стола">
+    <a href="#today">Сегодня</a>
+    {% if site_section %}<a href="#site">Сайт</a>{% endif %}
+    {% if events_section %}<a href="#meetings">Мероприятия</a>{% endif %}
+    <a href="#access">Доступ и система</a>
+  </nav>
+  <section id="today">
+  <h2>Сегодня</h2>
+  {% if not reviews and not job_problems and not unmatched and not upcoming and not desk %}
+    <p>Срочных задач нет.</p>
+  {% endif %}
   <div class="account-actions">
     {% if create_notice %}<a class="button" href="{% url 'cms_notice_new' %}">Создать объявление</a>{% endif %}
     {% if create_event %}<a class="button" href="{% url 'cms_event_new' %}">Создать мероприятие</a>{% endif %}
@@ -11,7 +22,7 @@
   </div>
   {% if reviews or job_problems or unmatched %}
     <section class="notice-card">
-      <h2>Требует внимания</h2>
+      <h3>Требует внимания</h3>
       {% if unmatched %}<p>Есть уведомления без совпадения с платёжной попыткой. Нужна сверка тестового реестра.</p>{% endif %}
       {% for row in reviews %}
         <p><a href="{% url 'payments' row.admission__occurrence__public_id %}?state=attention">Проверить платежи · {{ row.admission__occurrence__event__title }}</a></p>
@@ -22,50 +33,40 @@
     </section>
   {% endif %}
   {% if upcoming %}
-    <h2>Ближайшие встречи</h2>
+    <h3>Ближайшие встречи</h3>
     {% for row in upcoming %}
       <p><a href="{% url 'cms_event' row.event.slug %}">{{ row.effective_start_at|date:"j E H:i" }} · {{ row.event.title }}</a></p>
     {% endfor %}
   {% endif %}
+  </section>
   <div class="work-sections">
-    {% if pages or "verse" in modules %}
-      <section class="notice-card">
-        <h2>Сайт и контент</h2>
+    {% if site_section %}
+      <section id="site" class="notice-card">
+        <h2>Сайт</h2>
         {% if pages %}
           <a href="{% url 'cms_page' 'home' %}">Главная</a>
           <a href="{% url 'cms_pages' %}">Страницы сайта</a>
           <a href="{% url 'cms_notices' %}">Объявления</a>
         {% endif %}
         {% if "verse" in modules %}<a href="{% url 'cms_verses' %}">Стих дня</a>{% endif %}
-      </section>
-    {% endif %}
-    {% if events or admissions %}
-      <section class="notice-card">
-        <h2>Мероприятия</h2>
-        {% if events %}<a href="{% url 'cms_events' %}">Управление мероприятиями</a>{% endif %}
-        {% for row in admissions %}<a href="{% url 'cms_admission' row.public_id %}">Регистрация · {{ row.event.title }} · {{ row.effective_start_at|date:"j E H:i" }}</a>{% endfor %}
-      </section>
-    {% endif %}
-    {% if live or library %}
-      <section class="notice-card">
-        <h2>Медиа</h2>
         {% if library %}<a href="{% url 'cms_library' %}">Медиатека</a>{% endif %}
         {% if live %}<a href="{% url 'cms_live' %}">Управление эфиром</a>{% endif %}
-      </section>
-    {% endif %}
-    {% if "places" in modules or "contact" in modules or "groups" in modules or "ministry" in modules %}
-      <section class="notice-card">
-        <h2>Справочники</h2>
         {% if "places" in modules or "contact" in modules %}<a href="{% url 'cms_directory' %}">Контакты и места</a>{% endif %}
         {% if "groups" in modules %}<a href="{% url 'cms_groups' %}">Домашние группы</a>{% endif %}
         {% if "ministry" in modules %}<a href="{% url 'cms_ministries' %}">Служения</a>{% endif %}
       </section>
     {% endif %}
-    {% if payments %}
-      <section class="notice-card"><h2>Платежи</h2><a href="{% url 'payment_index' %}">Выбрать встречу</a></section>
+    {% if events_section %}
+      <section id="meetings" class="notice-card">
+        <h2>Мероприятия</h2>
+        {% if events %}<a href="{% url 'cms_events' %}">Управление мероприятиями</a>{% endif %}
+        {% for row in admissions %}<a href="{% url 'cms_admission' row.public_id %}">Регистрация · {{ row.event.title }} · {{ row.effective_start_at|date:"j E H:i" }}</a>{% endfor %}
+        {% if payments %}<a href="{% url 'payment_index' %}">Платежи по встречам</a>{% endif %}
+        {% if desk %}<a href="{% url 'desks' %}">Назначенные стойки</a>{% endif %}
+      </section>
     {% endif %}
-    <section class="notice-card">
-      <h2>Администрирование</h2>
+    <section id="access" class="notice-card">
+      <h2>Доступ и система</h2>
       {% if "account" in modules %}<a href="{% url "account_support" %}">Поддержка аккаунта</a>{% endif %}
       {% if system_status %}<a href="{% url "system_status" %}">Состояние системы</a>{% endif %}
   {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
