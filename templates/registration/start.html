@@ -9,7 +9,9 @@
   <p>{% include "components/meeting_time.html" with meeting=policy.occurrence %} · Красноярск</p>
   <p>За один раз можно записать до {{ policy.per_booking }} человек. {% if policy.named %}Понадобятся имя и фамилия каждого участника.{% else %}Имена участников не нужны.{% endif %}</p>
   <p class="notice">Тестовая среда. Используйте вымышленные сведения и адрес в домене example.invalid. Настоящие письма не отправляются.</p>
-  {% if not member %}
+  {% if request.user.is_authenticated and not member %}
+    <p>Для участия нужна подтверждённая почта. Оформите гостевую запись с проверкой адреса.</p>
+  {% elif not member %}
     <p>Продолжайте как гость или <a href="{% url "join_login" policy.occurrence.public_id %}">войдите для оформления в кабинете</a>.</p>
   {% endif %}
   <form method="post" class="account-form">{% csrf_token %}

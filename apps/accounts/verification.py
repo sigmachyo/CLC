@@ -175,4 +175,7 @@ def cleanup_expired_proofs(*, now=None, limit=200):
         ProofRateBucket.objects.filter(pk__in=keys,window_start__lt=cutoff).delete()
     resets = list(ResetProof.objects.filter(expires_at__lte=now).order_by("expires_at").values_list("pk", flat=True)[:limit])
     ResetProof.objects.filter(pk__in=resets).delete()
-    return len(expired)+len(keys)+len(resets)
+    from .models import SocialFlow
+    social = list(SocialFlow.objects.filter(expires_at__lte=now).order_by("expires_at").values_list("pk", flat=True)[:limit])
+    SocialFlow.objects.filter(pk__in=social).delete()
+    return len(expired)+len(keys)+len(resets)+len(social)

@@ -338,3 +338,24 @@ class SupportAudit(models.Model):
                 name="support_reason_required"),
             models.CheckConstraint(condition=~Q(actor=models.F("subject")),name="support_no_self"),
         ]
+
+
+class SocialFlow(models.Model):
+    """Short-lived server intent. State and browser binding are stored as digests."""
+    state_digest = models.CharField(max_length=64, primary_key=True)
+    browser_digest = models.CharField(max_length=64)
+    provider = models.CharField(max_length=12, choices=SocialIdentity.Provider.choices)
+    action = models.CharField(max_length=10)
+    account = models.ForeignKey(Account, null=True, on_delete=models.CASCADE)
+    auth_version = models.PositiveBigIntegerField(null=True)
+    expires_at = models.DateTimeField(db_index=True)
+    consumed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(provider__in=["yandex","vk"]), name="social_flow_provider"),
+            models.CheckConstraint(condition=(
+                Q(action="login", account=None, auth_version=None) |
+                Q(action__in=["link","unlink","delete"], account__isnull=False, auth_version__isnull=False)
+            ), name="social_flow_owner"),
+        ]

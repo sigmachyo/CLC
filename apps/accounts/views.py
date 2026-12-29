@@ -128,7 +128,8 @@ def signin(request,uid=None):
             _login(request,account)
             return destination()
         form.add_error(None,"Не удалось войти. Проверьте данные или повторите попытку позже.")
-    return _auth_page(request,"Войти",form,action="Войти",register=True)
+    from .social import choices
+    return _auth_page(request,"Войти",form,action="Войти",register=True,issuers=choices(request) if uid is None else [])
 
 @sandbox
 @require_POST
@@ -153,7 +154,8 @@ def profile(request):
             for field in fields: setattr(account,field,form.cleaned_data[field])
             account.save(update_fields=list(fields))
         return redirect("account_profile")
-    return render(request,"accounts/profile.html",{"form":form,"email":request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()})
+    from .social import choices
+    return render(request,"accounts/profile.html",{"form":form,"issuers":choices(request),"email":request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()})
 
 @sandbox
 @require_http_methods(["GET","POST"])

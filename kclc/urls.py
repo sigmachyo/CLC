@@ -27,6 +27,8 @@ from apps.core.views import health,liveness
 from apps.content import views as content
 from apps.events import views as events
 from apps.accounts import views as accounts
+from apps.accounts import social_views
+
 urlpatterns = [
     path("sandbox/payments/signal/", receive, name="sandbox_signal"),
     path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
@@ -149,6 +151,8 @@ urlpatterns = [
     path("healthz/",health),
     path("livez/",liveness),
     path("readyz/",health),
+    path("accounts/social/<slug:provider>/", social_views.start, name="social_start"),
+    path("accounts/social/<slug:provider>/confirm/", social_views.approve, name="social_approve"),
     path("accounts/signup/",accounts.signup,name="account_signup"),
     path("accounts/verify/",accounts.verify,name="account_verify"),
     path("accounts/set-password/",accounts.set_password,name="account_set_password"),

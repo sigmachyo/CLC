@@ -143,7 +143,7 @@ def start(request,uid):
             form.add_error(None,"Слишком много попыток. Повторите позже.")
         except ValidationError as error:
             form.add_error(None,error)
-    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid,pending=pending,member=request.user.is_authenticated),
+    return render(request,"registration/start.html",dict(form=form,policy=policy,paid=paid,pending=pending,member=request.user.is_authenticated and request.user.emails.filter(verified_at__isnull=False).exists()),
                   status=400 if form.errors else 200)
 
 

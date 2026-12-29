@@ -8,9 +8,26 @@
 {% if email %}<p>Подтверждённая почта: {{ email }}</p>{% endif %}
 <p>Все указанные ниже поля необязательны. Они не видны другим посетителям.</p>
 <form method="post" class="account-form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Сохранить</button></form>
+{% if issuers %}
+  <h2>Способы входа · симулятор</h2>
+  {% for provider,label,linked in issuers %}
+    {% if request.user.has_usable_password %}
+      <form class="account-form" method="post" action="{% url 'social_start' provider %}">{% csrf_token %}
+        <label>Текущий пароль аккаунта<input type="password" name="password" autocomplete="current-password" required></label>
+        {% if linked %}<button class="button" name="action" value="unlink">Отключить {{ label }}</button>
+        {% else %}<button class="button" name="action" value="link">Подключить {{ label }}</button>{% endif %}
+      </form>
+    {% elif linked %}
+      <p>{{ label }} — единственный способ входа.</p>
+      <form class="account-form" method="post" action="{% url 'social_start' provider %}">{% csrf_token %}
+        <button class="button" name="action" value="delete">Удалить аккаунт с подтверждением через {{ label }}</button>
+      </form>
+    {% endif %}
+  {% endfor %}
+{% endif %}
 <div class="account-actions">
 <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="button" type="submit">Выйти</button></form>
-<a href="{% url 'account_delete' %}">Удалить аккаунт</a>
+{% if request.user.has_usable_password %}<a href="{% url 'account_delete' %}">Удалить аккаунт</a>{% endif %}
 </div>
 </section>
 {% endblock %}
