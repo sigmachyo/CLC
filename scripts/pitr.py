@@ -1,6 +1,7 @@
 """Disposable PostgreSQL PITR drill. Never connects to an existing cluster."""
 import os
 import pwd
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,9 @@ from pathlib import Path
 
 
 def drill(root):
+    files=root/"files"
+    snapshot=root/"snapshot"
+    restored=root/"restored"
     source=root/"primary"
     target=root/"backup"
     wal=root/"archive"
@@ -63,7 +67,34 @@ archive_command='test ! -f {wal}/%f && cp %p {wal}/%f'
 from django.utils import timezone
 now=timezone.now()
 create_one_off(slug='drill',title='Drill',starts_at=now,ends_at=now+timezone.timedelta(days=1))""")
+        # Two synthetic files at the recovery point, then a later rights withdrawal.
+        setup = """from apps.content.models import EditorialImage
+from apps.content.covers import readable, path
+from django.conf import settings
+from django.utils import timezone
+from pathlib import Path
+from uuid import uuid4
+from hashlib import sha256
+from io import BytesIO
+from PIL import Image
+"""
+        manage("shell","-c",setup+f"""
+settings.EDITORIAL_STORAGE=Path({str(files)!r})
+settings.EDITORIAL_STORAGE.mkdir()
+for name in ['valid','revoked']:
+    out=BytesIO()
+    Image.new('RGB',(16,12),'orange').save(out,'JPEG')
+    data=out.getvalue()
+    image=EditorialImage.objects.create(creator=uuid4(),size=len(data),width=16,height=12,
+        digest=sha256(data).hexdigest(),alt=name,rights_ref='OWN')
+    path(image).write_bytes(data)
+""")
+        shutil.copytree(files,snapshot)
         sql("select pg_create_restore_point('kclc_drill')")
+        sql("update content_editorialimage set withdrawn_at=now(), withdrawn_by=creator where alt='revoked'")
+        withdrawals=sql("select public_id,withdrawn_at,withdrawn_by from content_editorialimage where withdrawn_at is not null")
+        if not withdrawals:
+            raise RuntimeError("no withdrawal to replay")
         sql("update events_event set title='After'")
         if sql("select title from events_event where slug='drill'")!="After":
             raise RuntimeError("missing post-target write")
@@ -97,9 +128,29 @@ recovery_target_action='promote'
             raise RuntimeError("target mismatch")
         if sql("select count(*) from django_migrations")!=count:
             raise RuntimeError("migration mismatch")
+        shutil.copytree(snapshot,restored)
+        manage("shell","-c",setup+f"""
+settings.EDITORIAL_STORAGE=Path({str(restored)!r})
+images=EditorialImage.objects.all()
+if images.count()!=2 or not all(readable(i) for i in images):
+    raise RuntimeError('snapshot mismatch')
+valid=images.get(alt='valid')
+file=path(valid)
+original=file.read_bytes()
+file.write_bytes(b'X'+original[1:])
+if readable(valid):
+    raise RuntimeError('corruption missed')
+file.write_bytes(original)
+for entry in {withdrawals!r}.splitlines():
+    uid,stamp,actor=entry.split('|')
+    if images.filter(public_id=uid,withdrawn_at=None).update(withdrawn_at=stamp,withdrawn_by=actor)!=1:
+        raise RuntimeError('rights replay mismatch')
+if readable(images.get(alt='revoked')) or not readable(valid):
+    raise RuntimeError('wrong restored access')
+""")
         manage("migrate","--check")
         manage("check")
-        print(f"verified migrations={count} restore_and_checks={time.monotonic()-start_time:.3f}s")
+        print(f"verified images=2 withdrawals=1 migrations={count} restore_and_checks={time.monotonic()-start_time:.3f}s")
     finally:
         stop(target)
 
