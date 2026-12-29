@@ -193,3 +193,16 @@ class AccountBooking(models.Model):
             models.CheckConstraint(condition=Q(linked_at__gte=F("verified_at")), name="booking_link_after_proof")
         ]
         indexes = [models.Index(fields=["account", "-linked_at"], name="account_booking_recent")]
+
+
+class RosterRead(models.Model):
+    admission = models.ForeignKey(Admission, on_delete=models.PROTECT)
+    actor = models.UUIDField()
+    at = models.DateTimeField(auto_now_add=True)
+    page = models.PositiveIntegerField()
+    shown = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(page__gte=1, shown__lte=30), name="roster_read_bounds")
+        ]

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.church.models import Location
+from . import exceptions
 from .editorial import allowed_events, mutate, CAPS, COPY, TIMES, fields
 from .models import Event, EventCategory, EventRevision, EventOccurrence
 
@@ -177,7 +178,9 @@ def edit(request, slug=None):
         "draft": draft, "schedule": schedule, "fixed": fixed,
         "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
-        "can_change": "event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys(),
+        "can_change": bool(event and (
+            (event.registration_mode == "none" and ("event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys()))
+            or (exceptions.paid_move(event) and {"event.manage", "event.publish", "registration.manage"} <= rights.keys()))),
         "edit": "event.manage" in grants, "publish": "event.publish" in grants},
         status=400 if errors else 200)
 
@@ -213,7 +216,6 @@ class ExceptionForm(forms.Form):
 @protected
 @require_http_methods(["GET", "POST"])
 def exception(request, slug, ref):
-    from . import exceptions
     key = session_id(request)
     event = get_object_or_404(Event, slug=slug, status="published")
     from django.http import Http404
@@ -221,9 +223,10 @@ def exception(request, slug, ref):
         row = exceptions.lookup(event, ref)
     except ValidationError:
         raise Http404
-    _, grants = editor(key, CAPS, event_id=event.pk, occurrence_id=row.pk)
+    _, grants = editor(key, [*CAPS, "registration.manage"], event_id=event.pk, occurrence_id=row.pk)
     choices = [(code, label) for code, label in exceptions.ACTIONS.items()
-               if set(exceptions.requirements(code)) <= grants.keys()]
+               if (not exceptions.paid_move(event) or code == "move")
+               and set(exceptions.requirements(code, event)) <= grants.keys()]
     if not choices:
         raise Http404
     initial = {"start": row.effective_start_at, "end": row.effective_end_at, "location": row.location_override_id}

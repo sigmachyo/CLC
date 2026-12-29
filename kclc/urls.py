@@ -50,6 +50,7 @@ urlpatterns = [
     path("tickets/<uuid:pk>/<int:version>.pdf", registration.file, {"kind":"pdf"}, name="ticket_pdf"),
     path("staff/desk/", registration.desks, name="desks"),
     path("staff/desk/<uuid:uid>/", registration.desk, name="desk"),
+    path("staff/admission/<uuid:uid>/participants/", registration.roster, name="roster"),
     path("staff/admission/<uuid:uid>/", registration.manage, name="cms_admission"),
     path("join/<uuid:uid>/login/",accounts.signin,name="join_login"),
     path("join/<uuid:uid>/", registration.start, name="guest_start"),

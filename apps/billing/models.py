@@ -205,11 +205,13 @@ class DeliveryIntent(models.Model):
     class Meta:
         constraints=[
             models.CheckConstraint(condition=Q(simulated_at=None)|Q(suppressed_at=None),name="delivery_one_result"),
+            models.UniqueConstraint(fields=["order", "revision"], name="billing_notice_per_change"),
             models.CheckConstraint(condition=Q(job=None,contact_binding="",simulated_at=None,suppressed_at=None)|
                 (Q(job__isnull=False)&~Q(contact_binding="")),name="delivery_contact_binding"),
         ]
 
-    order=models.OneToOneField(Order,on_delete=models.PROTECT)
+    revision=models.PositiveBigIntegerField(default=0)  # 0 = confirmation, otherwise occurrence revision
+    order=models.ForeignKey(Order,on_delete=models.PROTECT)
     created_at=models.DateTimeField(auto_now_add=True)
 
 

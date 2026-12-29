@@ -7,6 +7,7 @@ def guest_navigation(request):
     selected={"home":"home","events":"events","event_detail":"events","live":"live",
               "library":"library","material":"library"}.get(name,"more")
     return {
+        "conference_demo": getattr(settings, "CONFERENCE_DEMO", False),
         "guest_navigation": settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure(),
         "account_nav": settings.ENABLE_LOCAL_AUTH_SANDBOX and request.is_secure(),
         "public_nav": bool(name) and not private,

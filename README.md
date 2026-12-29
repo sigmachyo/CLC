@@ -1,6 +1,6 @@
 # kclc · разработка 2.2
 
-Ветка development/kclc-2.2 продолжает 79c43ff (итерация 70). Работа идёт в локальном sandbox. Для статуса по направлениям см. [сопоставление](docs/scope-2.1.md), [проверки](docs/implementation-status.md) и [внешние условия](docs/gates-2.2.md). Полная приёмка впереди.
+Ветка development/kclc-2.2 продолжает 79c43ff. [Кликабельный стенд](docs/demo-72.md) · [ТЗ 2.2](docs/kclc_TZ_development_v2.2.md) · [Проверки](docs/implementation-status.md) · [Внешние условия](docs/gates-2.2.md).
 
 ## Локальный запуск (чистая тестовая БД)
 

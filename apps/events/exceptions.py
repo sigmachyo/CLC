@@ -2,6 +2,7 @@
 from datetime import datetime
 from uuid import UUID
 
+from django.conf import settings
 from django.core import signing
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import transaction
@@ -44,15 +45,39 @@ def affected(row):
                 .order_by("pk").values_list("pk", "generation"))
 
 
-def requirements(action):
+def paid_move(event):
+    return (event.registration_mode == "paid" and settings.ENABLE_REGISTRATION_SANDBOX
+            and settings.ENABLE_FINANCE_SANDBOX)
+
+
+def impact(event, row, start):
+    if not paid_move(event):
+        return None
+    from apps.registration.models import Admission, Ticket
+    from apps.registration.services import active_count
+    policy = Admission.objects.filter(occurrence=row).first()
+    if not policy or not policy.ticketed:
+        raise ValidationError("Настройте выдачу билетов.")
+    if policy.orders.filter(state__in=["pending", "review"]).exists():
+        raise ValidationError("Сначала завершите сверку незакрытых заказов.")
+    if Ticket.objects.filter(participant__booking__admission=policy, checked_at__isnull=False).exists():
+        raise ValidationError("После начала допуска перенос недоступен.")
+    if start < policy.closes_at or not policy.checkin_start <= start < policy.checkin_end:
+        raise ValidationError("Проверьте сроки регистрации и допуска для нового начала.")
+    return [policy.generation, active_count(policy)]
+
+
+def requirements(action, event):
     if action not in ACTIONS:
         raise ValidationError("Неизвестная операция.")
+    if paid_move(event):
+        return ["event.manage", "event.publish", "registration.manage"]
     return ["event.cancel"] if action == "cancel" else ["event.manage", "event.publish"]
 
 
 def check(event, row, action, start, end, location):
-    if event.status != "published" or event.registration_mode != "none":
-        raise ValidationError("Операция доступна только для опубликованных встреч со свободным входом.")
+    if event.status != "published" or (event.registration_mode != "none" and not (paid_move(event) and action == "move")):
+        raise ValidationError("Для этой встречи операция недоступна.")
     if row.schedule_state == "cancelled" or (row.effective_start_at and row.effective_start_at <= timezone.now()):
         raise ValidationError("Встреча уже началась или отменена.")
     if action == "postpone" and not row.effective_start_at:
@@ -78,13 +103,13 @@ def check(event, row, action, start, end, location):
 
 def review(key, event, ref, action, start=None, end=None, location=None):
     row = lookup(event, ref)
-    required = requirements(action)
+    required = requirements(action, event)
     _, grants = editor(key, required, event_id=event.pk, occurrence_id=row.pk)
     if not set(required) <= grants.keys():
         raise PermissionDenied
     check(event, row, action, start, end, location)
     links = affected(row)
-    data = {"event": event.pk, "generation": event.generation, "ref": ref, "revision": row.revision,
+    data = {"impact": impact(event, row, start), "event": event.pk, "generation": event.generation, "ref": ref, "revision": row.revision,
             "action": action, "start": start.isoformat() if start else None, "end": end.isoformat() if end else None,
             "location": location, "links": links}
     return signing.dumps(data, salt=f"meeting-change.{key}"), len(links)
@@ -99,8 +124,8 @@ def apply(key, token, event_id):
     if event_id != data["event"]:
         raise PermissionDenied
     action = data["action"]
-    required = requirements(action)
     original = Event.objects.get(pk=event_id)
+    required = requirements(action, original)
     row = lookup(original, data["ref"])
     session, grants = editor(key, required, write=True, event_id=event_id, occurrence_id=row.pk)
     if not set(required) <= grants.keys():
@@ -115,6 +140,9 @@ def apply(key, token, event_id):
     start = datetime.fromisoformat(data["start"]) if data["start"] else None
     end = datetime.fromisoformat(data["end"]) if data["end"] else None
     check(event, row, action, start, end, data["location"])
+    if (not set(requirements(action, event)) <= grants.keys()
+            or data.get("impact") != impact(event, row, start)):
+        raise ValidationError("Условия или число участников изменились. Повторите проверку.")
     before = row.effective_start_at, row.effective_end_at
     if action == "cancel":
         if not row.effective_start_at:
@@ -136,4 +164,7 @@ def apply(key, token, event_id):
     row.full_clean()
     row.save()
     record(event, session.staff.account.public_id, action, event.live_version, row, before)
+    if paid_move(event):
+        from apps.billing.notifications import enqueue_move
+        enqueue_move(row)
     return row

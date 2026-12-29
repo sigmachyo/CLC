@@ -7,6 +7,7 @@
   <h2>{{ meeting.event.title }}</h2>
   <p>{% include "components/meeting_time.html" with meeting=meeting %} · Красноярск</p>
   <p>Действующих регистраций — {{ count }}</p>
+  {% if roster %}<p><a href="{% url "roster" meeting.public_id %}">Список участников</a></p>{% endif %}
   <p>Локальный тест. Временные ограничения и анкета действуют только для этой встречи.</p>
   {% if edit %}
     <form method="post" class="account-form">{% csrf_token %}

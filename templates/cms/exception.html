@@ -6,6 +6,9 @@
   <h1>{{ event.title }}</h1>
   <p>Только эта встреча · {% include "components/meeting_time.html" with meeting=row %}</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
+  {% if event.registration_mode == "paid" %}
+    <p>Билеты сохранятся. Сроки продаж и допуска останутся прежними. На каждый подтверждённый заказ запланируем одно тестовое уведомление. Настоящие письма не отправляются.</p>
+  {% endif %}
   {% if token %}
     <h2>{{ label }}</h2>
     {% if action == 'move' %}
@@ -21,7 +24,7 @@
       <button class="button">Подтвердить изменение встречи</button>
     </form>
   {% else %}
-    <p>Для отмены или переноса без даты не заполняйте новое время и место.</p>
+    {% if event.registration_mode == "none" %}<p>Для отмены или переноса без даты не заполняйте новое время и место.</p>{% endif %}
     <form method="post" class="account-form">{% csrf_token %}
       {{ form.as_p }}
       <button class="button">Проверить последствия</button>

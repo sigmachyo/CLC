@@ -209,3 +209,25 @@ def cancel(booking_id,participant_id,browser,account=None):
     participant.save(update_fields=["cancelled_at"])
     RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="cancel",booking=booking,
                                     participant=participant)
+
+
+@transaction.atomic
+def roster(key, occurrence, page):
+    from django.core.paginator import Paginator
+    from .models import RosterRead
+    guard()
+    session, _ = editor(key, ["registration.view"], write=True, event_id=occurrence.event_id)
+    row = meeting_lock(occurrence)
+    if row.event.registration_mode != "free" and not (
+            row.event.registration_mode == "paid" and settings.ENABLE_FINANCE_SANDBOX):
+        raise PermissionDenied
+    policy = Admission.objects.get(occurrence=row)
+    participants = Registration.objects.filter(
+        booking__admission=policy, cancelled_at=None
+    ).order_by("last_name", "first_name", "pk").values(
+        "first_name", "last_name", "ticket__number", "ticket__checked_at", "ticket__revoked_at")
+    result = Paginator(participants, 30).get_page(page)
+    result.object_list = list(result.object_list)
+    RosterRead.objects.create(admission=policy, actor=session.staff.account.public_id,
+                              page=result.number, shown=len(result))
+    return row, result

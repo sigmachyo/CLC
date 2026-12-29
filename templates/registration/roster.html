@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Участники — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <a href="{% url 'cms_admission' meeting.public_id %}">К условиям регистрации</a>
+  <h1>{{ meeting.event.title }}</h1>
+  <p>{% include 'components/meeting_time.html' %} · Красноярск</p>
+  <h2>Участники · {{ people.paginator.count }}</h2>
+  <p>Для допуска на входе проверьте QR на стойке.</p>
+  {% for person in people %}
+    <article class="notice-card">
+      <h3>{% if person.last_name %}{{ person.last_name }} {{ person.first_name }}{% else %}Без имени{% endif %}</h3>
+      {% if person.ticket__number %}
+        <p>№ {{ person.ticket__number }}</p>
+        <p>{% if person.ticket__revoked_at %}Билет отозван{% elif person.ticket__checked_at %}Вход отмечен {{ person.ticket__checked_at|date:"j E, H:i" }}{% else %}Вход не отмечен{% endif %}</p>
+      {% endif %}
+    </article>
+  {% empty %}<p>Действующих записей пока нет.</p>{% endfor %}
+  {% if people.has_previous %}<a href="?page={{ people.previous_page_number }}">Назад</a>{% endif %}
+  {% if people.has_next %}<a href="?page={{ people.next_page_number }}">Далее</a>{% endif %}
+</section>
+{% endblock %}

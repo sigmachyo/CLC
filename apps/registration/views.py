@@ -68,7 +68,7 @@ def manage(request,uid):
             return redirect("cms_admission",uid=uid)
         except ValidationError as error:
             form.add_error(None,error)
-    return render(request,"registration/manage.html",dict(meeting=row,form=form,edit="registration.manage" in grants,
+    return render(request,"registration/manage.html",dict(meeting=row,form=form,roster=policy and "registration.view" in grants,edit="registration.manage" in grants,
         pricing="pricing.manage" in grants and policy and row.event.registration_mode=="paid",
         count=services.active_count(policy) if policy else 0),status=400 if request.method=="POST" else 200)
 
@@ -372,3 +372,14 @@ def my_bookings(request):
         "admission__occurrence__event","purchase").order_by("-created_at","pk")
     return render(request,"registration/history.html",dict(page=Paginator(rows,20).get_page(request.GET.get("page")),
         orders=orders,finance=settings.ENABLE_FINANCE_SANDBOX))
+
+
+@protected
+@gated
+@require_http_methods(["GET"])
+def roster(request, uid):
+    row = get_object_or_404(EventOccurrence, public_id=uid, admission__isnull=False)
+    meeting, participants = services.roster(session_id(request), row, request.GET.get("page"))
+    response = render(request, "registration/roster.html", {"meeting": meeting, "people": participants})
+    response["Cache-Control"] = "private, no-store"
+    return response

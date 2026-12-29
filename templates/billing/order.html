@@ -9,13 +9,15 @@
   <p>№ {{ item.pk }}</p>
   <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
   {% if item.state == "confirmed" %}
+    <h2>Оплачено</h2>
     <p>Регистрация подтверждена</p>
     <a class="button" href="{% url 'guest_receipt' item.booking_id %}">Мои билеты</a>
-  {% elif item.state == "review" %}<p>Платёж проверяется. Не создавайте повторный заказ.</p><a href="{% url "order" item.pk %}">Обновить статус</a>
-  {% elif item.state == "failed" %}<p>Операция завершена без оплаты.</p>
+  {% elif item.state == "review" %}<h2>Нужна помощь</h2><p>Платёж проверяется. Не создавайте повторный заказ.</p><a href="{% url "order" item.pk %}">Проверить оплату</a>
+  {% elif item.state == "failed" %}<h2>Не оплачено</h2><p>Операция завершена без оплаты.</p>
   {% else %}
+    <h2>Ожидает оплаты</h2>
     <p>Ожидается результат симулятора. Реальная оплата недоступна. Не создавайте повторный заказ.</p>
-    <a href="{% url 'order' item.pk %}">Обновить статус</a>
+    <a href="{% url 'order' item.pk %}">Проверить оплату</a>
   {% endif %}
 </section>
 {% endblock %}

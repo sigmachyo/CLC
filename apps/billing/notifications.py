@@ -18,20 +18,32 @@ def binding(booking):
 
 
 @transaction.atomic
-def enqueue(order):
+def enqueue(order, *, revision=0):
     guard()
     now=timezone.now()
-    job,created=Job.objects.get_or_create(idempotency_key=f"billing.notice:{order.pk}",
+    key = f"billing.notice:{order.pk}"
+    if revision:
+        key += f":move:{revision}"
+    job,created=Job.objects.get_or_create(idempotency_key=key,
         defaults={"kind":Job.Kind.BILLING_NOTICE,"priority":1,"available_at":now,
                   "expires_at":now+timedelta(days=1)})
     if created:
-        DeliveryIntent.objects.create(order=order,job=job,contact_binding=binding(order.booking))
+        DeliveryIntent.objects.create(order=order,revision=revision,job=job,contact_binding=binding(order.booking))
     return job
 
 
-def render_confirmation():
+def enqueue_move(row):
+    from .models import Order
+    orders = Order.objects.filter(admission__occurrence=row, state="confirmed",
+        booking__participants__cancelled_at=None).select_related("booking").distinct()
+    for order in orders.iterator(chunk_size=100):
+        enqueue(order, revision=row.revision)
+
+
+def render_confirmation(moved=False):
     context={"link":"https://kclc.example.invalid"+reverse("guest_tickets")}
-    return tuple(render_to_string("billing/notice."+ext,context) for ext in ("txt","html"))
+    template="billing/moved." if moved else "billing/notice."
+    return tuple(render_to_string(template+ext,context) for ext in ("txt","html"))
 
 
 def simulate(job,now):
@@ -44,7 +56,7 @@ def simulate(job,now):
         admission__occurrence__schedule_state="scheduled",admission__occurrence__event__status="published").first()
     if (booking and booking.email.endswith("@example.invalid") and binding(booking)==notice.contact_binding
             and booking.participants.filter(cancelled_at=None).exists()):
-        plain,html=render_confirmation()
+        plain,html=render_confirmation(moved=bool(notice.revision))
         if not plain.strip() or not html.strip():
             raise ValueError("Empty confirmation template")
         notice.simulated_at=now

@@ -10,6 +10,7 @@
 <body>
 <a class="skip" href="#main">К содержанию</a>
 {% include "components/navigation.html" %}
+{% if conference_demo %}<aside class="shell"><p class="notice">Тестовый стенд · Оплата и почта работают в симуляторе</p></aside>{% endif %}
 <main id="main" class="shell">{% block content %}{% endblock %}</main>
 <footer class="site-footer"><div class="shell footer-inner">
   <div><strong>kclc</strong><p>Церковь Христианской Жизни · Красноярск</p></div>
