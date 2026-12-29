@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Контакт для заказов — kclc{% endblock %}
+{% block content %}
+<section class="reading account-panel">
+  <h1>Почта для заказов</h1>
+  <p>Укажите адрес только для теста. Ранее оформленные заказы не добавятся автоматически. Вход останется через {{ issuer }}.</p>
+  {% if delivery %}<p role="status">{{ delivery }}</p>{% endif %}
+  <form method="post" class="account-form">{% csrf_token %}
+    {{ form.as_p }}
+    {% if verifying %}
+      <p>Код из тестового письма действует 10 минут. Подтвердите также текущий способ входа.</p>
+      <label>Код симулятора {{ issuer }}<input type="password" name="assertion" autocomplete="off" required></label>
+      <button class="button">Подтвердить адрес</button>
+      <button name="restart" value="yes" formnovalidate>Начать заново</button>
+    {% else %}
+      <button class="button">Получить тестовый код</button>
+    {% endif %}
+  </form>
+  <a href="{% url 'account_profile' %}">Вернуться в кабинет</a>
+</section>
+{% endblock %}

@@ -151,6 +151,7 @@ urlpatterns = [
     path("healthz/",health),
     path("livez/",liveness),
     path("readyz/",health),
+    path("account/contact/", social_views.contact, name="social_contact"),
     path("accounts/social/<slug:provider>/", social_views.start, name="social_start"),
     path("accounts/social/<slug:provider>/confirm/", social_views.approve, name="social_approve"),
     path("accounts/signup/",accounts.signup,name="account_signup"),

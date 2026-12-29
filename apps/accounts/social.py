@@ -99,7 +99,7 @@ def complete(provider, state, browser, owner, assertion):
                 return None
             linked = actor.social_identities.filter(provider=provider, subject=subject)
             if flow.action == "delete":
-                if actor.has_usable_password() or actor.emails.exists() or not linked.exists():
+                if actor.has_usable_password() or not linked.exists():
                     return None
                 audit(actor, "profile.delete")
                 actor.delete()
@@ -147,3 +147,41 @@ def choices(request):
               if request.user.is_authenticated else set())
     return [(value, label, value in linked) for value, label in SocialIdentity.Provider.choices
             if value in settings.SOCIAL_TEST_ISSUERS]
+
+
+@transaction.atomic
+def confirm_contact(owner, flow_id, challenge_id, code, provider, assertion):
+    """Confirm ownership of both credentials, without granting historic order access."""
+    from .models import EmailIdentity, VerificationChallenge
+    from .verification import verify_signup, _flow_digest
+    guard(provider)
+    actor = Account.objects.select_for_update().filter(
+        pk=owner.pk, auth_version=owner.auth_version, is_active=True).first()
+    if not valid_owner(actor) or actor.has_usable_password() or actor.emails.exists():
+        return None
+    if not _take_bucket(_digest("contact-recheck", actor.public_id), timezone.now(), 6, timedelta(minutes=15)):
+        return None
+    subject = synthetic_subject(provider, assertion)
+    if not subject or not actor.social_identities.filter(provider=provider, subject=subject).exists():
+        audit(actor, "contact.recheck.denied")
+        return None
+    if not verify_signup(challenge_id, flow_id=flow_id, code=code):
+        audit(actor, "contact.verify.denied")
+        return None
+    proof = VerificationChallenge.objects.get(pk=challenge_id, flow_digest=_flow_digest(flow_id))
+    email = proof.email
+    proof.email = ""
+    proof.consumed_at = timezone.now()
+    proof.save(update_fields=["email", "consumed_at"])
+    if not email.endswith("@example.invalid"):
+        return None
+    try:
+        with transaction.atomic():
+            EmailIdentity.objects.create(account=actor, email=email, verified_at=proof.verified_at)
+    except IntegrityError:
+        audit(actor, "contact.verify.denied")
+        return None
+    actor.auth_version += 1
+    actor.save(update_fields=["auth_version"])
+    audit(actor, "contact.verify")
+    return actor

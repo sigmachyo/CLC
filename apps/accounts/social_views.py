@@ -4,7 +4,7 @@ from django.contrib.auth import logout
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 
 from . import social
 from .models import SocialIdentity
@@ -51,3 +51,56 @@ def approve(request, provider):
     _login(request, actor)
     request.session.cycle_key()
     return redirect("account_profile")
+
+
+@sandbox
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+def contact(request):
+    from uuid import uuid4, UUID
+    from .forms import EmailForm, CodeForm
+    from .verification import issue_signup
+    from apps.core.otp import guidance
+    browser, owner = local(request)
+    if (not owner or not social.enabled() or not social.valid_owner(owner)
+            or owner.has_usable_password() or owner.emails.exists()):
+        raise Http404
+    provider = owner.social_identities.values_list("provider", flat=True).first()
+    if not provider:
+        raise Http404
+    social.guard(provider)
+    ref = request.session.get("contact_proof")
+    if ref and (ref["owner"] != owner.pk or ref["version"] != owner.auth_version):
+        ref = None
+    post = request.POST if request.method == "POST" else None
+    if post is not None and "restart" in post:
+        request.session.pop("contact_proof", None)
+        return redirect("social_contact")
+    form = CodeForm(post) if ref else EmailForm(post)
+    if form.is_valid():
+        if not ref:
+            address = form.cleaned_data["email"].lower()
+            if not address.endswith("@example.invalid"):
+                form.add_error("email", "Укажите адрес в домене example.invalid.")
+            else:
+                flow = UUID(request.session.setdefault("contact_flow", str(uuid4())))
+                pk = issue_signup(address, flow_id=flow)
+                if pk:
+                    request.session["contact_proof"] = dict(owner=owner.pk, version=owner.auth_version,
+                                                            flow=str(flow), pk=str(pk))
+                    return redirect("social_contact")
+                form.add_error(None, "Повторите попытку через минуту.")
+        else:
+            actor = social.confirm_contact(owner, UUID(ref["flow"]), UUID(ref["pk"]),
+                form.cleaned_data["code"], provider, post.get("assertion", ""))
+            if actor:
+                request.session.pop("contact_proof", None)
+                request.session.pop("contact_flow", None)
+                _login(request, actor)
+                request.session.cycle_key()
+                return redirect("account_profile")
+            form.add_error(None, "Не удалось подтвердить адрес. Проверьте коды или начните заново.")
+    return render(request, "accounts/contact.html", dict(
+        form=form, verifying=bool(ref), issuer=SocialIdentity.Provider(provider).label,
+        delivery=guidance("accounts.verificationchallenge", ref["pk"]) if ref else ""),
+        status=400 if form.errors else 200)

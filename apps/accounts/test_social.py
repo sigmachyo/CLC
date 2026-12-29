@@ -139,3 +139,36 @@ class SocialSandbox(TransactionTestCase):
         SocialFlow.objects.update(expires_at=timezone.now())
         cleanup_expired_proofs()
         self.assertFalse(SocialFlow.objects.exists())
+
+    def test_confirm_contact_without_adding_password(self):
+        from django.core import mail
+        from apps.registration.account_checkout import identity
+        self.complete("vk", self.begin("vk"))
+        actor = Account.objects.get()
+        path = "/account/contact/"
+        self.assertContains(self.client.get("/account/",secure=True), path)
+        self.assertEqual(self.client.post(path, {"email":"guest@example.invalid"},secure=True).status_code,302)
+        code = mail.outbox[-1].body.split()[-1]
+        self.assertEqual(self.client.post(path,dict(code=code,assertion="bad"),secure=True).status_code,400)
+        self.assertFalse(actor.emails.exists())
+        response = self.client.post(path,dict(code=code,assertion=self.issuers["vk"][0]),secure=True)
+        self.assertRedirects(response,"/account/",fetch_redirect_response=False)
+        actor.refresh_from_db()
+        self.assertEqual(identity(actor,lock=False).email,"guest@example.invalid")
+        self.assertFalse(actor.has_usable_password())
+        self.assertEqual(self.client.get(path,secure=True).status_code,404)
+        self.assertEqual(self.complete("vk", self.begin("vk","delete")).status_code,302)
+        self.assertFalse(EmailIdentity.objects.exists())
+
+    def test_contact_collision_never_merges(self):
+        from django.core import mail
+        original = self.local()
+        self.client = Client()
+        self.complete("yandex", self.begin("yandex"))
+        path = "/account/contact/"
+        self.client.post(path, {"email":"member@example.invalid"},secure=True)
+        code = mail.outbox[-1].body.split()[-1]
+        result = self.client.post(path,dict(code=code,assertion=self.issuers["yandex"][0]),secure=True)
+        self.assertEqual(result.status_code,400)
+        self.assertEqual(EmailIdentity.objects.get().account_id,original.pk)
+        self.assertNotEqual(SocialIdentity.objects.get().account_id,original.pk)

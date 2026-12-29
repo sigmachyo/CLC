@@ -19,6 +19,7 @@
       </form>
     {% elif linked %}
       <p>{{ label }} — единственный способ входа.</p>
+      {% if not email %}<a href="{% url "social_contact" %}">Подтвердить почту для заказов</a>{% endif %}
       <form class="account-form" method="post" action="{% url 'social_start' provider %}">{% csrf_token %}
         <button class="button" name="action" value="delete">Удалить аккаунт с подтверждением через {{ label }}</button>
       </form>
