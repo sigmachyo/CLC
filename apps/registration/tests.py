@@ -43,6 +43,18 @@ class GuestTests(TransactionTestCase):
         self.assertFalse(services.verify(pk,browser,code))
         return pk,browser
 
+    def test_party_limit_before_mail(self):
+        guest = Client()
+        page = guest.get(self.start, secure=True)
+        self.assertContains(page, 'max="2"')
+        self.assertContains(page, 'aria-current="step">Контакты')
+        count = len(mail.outbox)
+        invalid = guest.post(self.start, dict(email=self.email, quantity=3), secure=True)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("quantity", invalid.context["form"].errors)
+        self.assertEqual(len(mail.outbox), count)
+        self.assertFalse(GuestProof.objects.exists())
+
     def test_ssr_and_ownership(self):
         self.assertContains(self.client.get(self.manage,secure=True),"Условия бесплатной записи")
         guest=Client()

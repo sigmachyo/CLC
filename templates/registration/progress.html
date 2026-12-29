@@ -1,0 +1,6 @@
+<ol class="booking-steps" aria-label="Этапы оформления">
+  <li{% if stage == "contact" %} aria-current="step"{% endif %}>Контакты</li>
+  {% if not account %}<li{% if stage == "code" %} aria-current="step"{% endif %}>Код</li>{% endif %}
+  <li{% if stage == "people" %} aria-current="step"{% endif %}>{% if paid %}Тарифы{% else %}Запись{% endif %}</li>
+  {% if paid %}<li{% if stage == "review" %} aria-current="step"{% endif %}>Итог</li>{% endif %}
+</ol>

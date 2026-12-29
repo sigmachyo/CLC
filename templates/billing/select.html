@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Тарифы и участники — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
+<section class="reading account-panel booking-panel">
+  {% include "registration/progress.html" with stage=quote|yesno:"review,people" paid=True account=proof.account_id %}
   <h1>{{ proof.admission.occurrence.event.title }}</h1>
   {% if proof.account_id %}<p>Заказ появится в кабинете. Почта оформителя — {{ proof.email }}</p>{% endif %}
   <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Тестовая среда</p>

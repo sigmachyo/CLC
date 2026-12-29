@@ -75,9 +75,15 @@ def manage(request,uid):
 
 
 class Start(forms.Form):
+    def __init__(self, *args, limit=10, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["quantity"] = forms.IntegerField(
+            label="Число участников", min_value=1, max_value=limit, initial=1,
+            widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
+        )
+
     email=forms.EmailField(label="Тестовая почта оформителя",max_length=254,
                            widget=forms.EmailInput(attrs={"placeholder":"guest@example.invalid"}))
-    quantity=forms.IntegerField(label="Число участников",min_value=1,max_value=10,initial=1)
 
 
 class Code(forms.Form):
@@ -124,11 +130,11 @@ def start(request,uid):
         if not request.user.is_authenticated:
             raise Http404
         address=request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()
-        form=Start(initial={"email":address or "","quantity":request.POST.get("quantity","1")})
+        form=Start(limit=policy.per_booking,initial={"email":address or "","quantity":request.POST.get("quantity","1")})
     else:
-        form=Start(request.POST if request.method=="POST" else None)
+        form=Start(request.POST if request.method=="POST" else None,limit=policy.per_booking)
     if personal:
-        form=Start({"quantity":request.POST.get("quantity")})
+        form=Start({"quantity":request.POST.get("quantity")},limit=policy.per_booking)
         form.fields["email"].required=False
         if not request.user.is_authenticated:
             raise Http404
@@ -162,7 +168,7 @@ def verify(request,pk):
         if services.verify(pk,client,form.cleaned_data["code"]):
             return redirect(step,pk=pk)
         form.add_error(None,"Код не подошёл или истёк.")
-    return render(request,"registration/verify.html",dict(form=form,proof=proof,delivery=guidance("registration.guestproof",pk)),status=400 if form.errors else 200)
+    return render(request,"registration/verify.html",dict(form=form,proof=proof,paid=step=="checkout",delivery=guidance("registration.guestproof",pk)),status=400 if form.errors else 200)
 
 
 @sensitive_post_parameters()

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Запись — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
+<section class="reading account-panel booking-panel">
+  {% include "registration/progress.html" with stage="contact" account=member %}
   <a href="{% url "guest_find" %}">Найти мои билеты</a>
   <p>{% if paid %}Тестовый заказ{% else %}Бесплатно{% endif %}</p>
   <h1>{{ policy.occurrence.event.title }}</h1>

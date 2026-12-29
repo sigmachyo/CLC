@@ -93,3 +93,19 @@
 }
 .calendar-options summary span{display:inline-block;vertical-align:middle;background:#ffedc9;border-radius:14px;padding:4px 12px;margin:4px 8px;font-size:.88rem;max-width:95%;overflow-wrap:anywhere}
 @media(min-width:960px){.calendar-options:not([open]) .calendar-filter{display:none}}
+
+/* Registration */
+.booking-panel{margin:clamp(16px,4vw,48px) auto;padding:clamp(16px,3vw,34px);background:white;border:1px solid var(--line);border-radius:24px;overflow-wrap:anywhere}
+.booking-panel h1{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.04em}
+.booking-panel h2{font-size:1.28rem}
+.booking-panel .account-form{gap:16px}
+.booking-panel fieldset{min-width:0;background:#faf9f6;display:grid;gap:12px}
+.booking-panel legend{padding:0 6px;font-weight:650}
+.booking-panel input[name=code]{letter-spacing:.24em;font-variant-numeric:tabular-nums}
+.booking-panel :is(button,summary){min-height:48px;cursor:pointer}
+.booking-panel .account-form label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:10px;font-weight:500;cursor:pointer}
+.booking-panel input[type=checkbox]{flex-shrink:0;accent-color:var(--navy)}
+.booking-steps{display:flex;list-style:none;padding:0;gap:8px;margin:0 0 24px;font-size:clamp(.75rem,3vw,.88rem);font-weight:600}
+.booking-steps li{flex:1;padding-top:7px;border-top:4px solid var(--navy)}
+.booking-steps [aria-current]{border-color:#e4af49}
+.booking-steps [aria-current]~li{color:var(--muted);border-color:#dfdfdf}

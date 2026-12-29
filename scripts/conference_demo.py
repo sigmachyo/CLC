@@ -44,8 +44,17 @@ class ConferenceDemo(TransactionTestCase):
             tab.bring_to_front()
             self.assertTrue(tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), name)
             if shots:
-                tab.screenshot(path=Path(shots)/(name+".png"), full_page=True,
-                               mask=[tab.locator("img.ticket-qr, input[name=code]")], mask_color="#374656")
+                # Extend only for capture so the fixed mobile bar stays below the form.
+                viewport = tab.viewport_size
+                extend = viewport["width"] < 960 and tab.locator(".site-nav").count()
+                try:
+                    if extend:
+                        tab.set_viewport_size(dict(viewport, height=tab.evaluate("document.documentElement.scrollHeight")))
+                    tab.screenshot(path=Path(shots)/(name+".png"), full_page=True,
+                                   mask=[tab.locator("img.ticket-qr, input[name=code]")], mask_color="#374656")
+                finally:
+                    if extend:
+                        tab.set_viewport_size(viewport)
             if interactive:
                 print(name+" · Enter для продолжения", flush=True)
                 while not select.select([sys.stdin], [], [], 0)[0]:
@@ -139,32 +148,44 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Оформить тестовый заказ").click()
             paid_start=page.url
 
-            def guest_order(email):
+            def guest_order(email, walkthrough=False):
                 payer=browser.new_page(ignore_https_errors=True, viewport={"width":390,"height":844})
                 payer.set_default_timeout(5000)
                 payer.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
                 payer.goto(paid_start)
+                self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Контакты")
+                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 payer.fill("[name=email]",email)
                 payer.fill("[name=quantity]","2")
                 payer.get_by_text("Получить тестовый код").click()
                 payer.locator("[name=code]").wait_for()
+                self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Код")
+                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 payer.fill("[name=code]",mail.outbox[-1].body.split()[-1])
                 payer.get_by_text("Подтвердить почту").click()
                 payer.fill("[name=person-0-first_name]","Пример")
+                self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Тарифы")
+                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 payer.fill("[name=person-0-last_name]","Проверка")
                 payer.fill("[name=person-1-first_name]","Второй")
                 payer.fill("[name=person-1-last_name]","Участник")
                 for index, title in enumerate(("Основной","Льготный")):
                     field=payer.locator(f"[name=person-{index}-rate]")
                     field.select_option(field.locator("option",has_text=title).get_attribute("value"))
+                if walkthrough:
+                    show(payer, "02-rates")
                 payer.get_by_text("Рассчитать стоимость").click()
                 payer.get_by_text("Итого 1500,00",exact=False).wait_for()
+                self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Итог")
+                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                if walkthrough:
+                    show(payer, "02-review")
                 payer.locator("[name=consent]").check()
                 payer.get_by_text("Создать тестовый заказ").click()
                 payer.get_by_text("Ожидается результат симулятора",exact=False).wait_for()
                 return payer
 
-            payer=guest_order("payer@example.invalid")
+            payer=guest_order("payer@example.invalid", walkthrough=True)
             self.assertEqual(database(Ticket.objects.count),0)
             show(payer,"03-pending")
 
