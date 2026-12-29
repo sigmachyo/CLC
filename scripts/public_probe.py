@@ -50,6 +50,9 @@ async def probe(path):
 
 class PublicProbe(TransactionTestCase):
     scenario=staticmethod(probe)
+    def prepare(self, root, env):
+        pass
+
     def test_baseline(self):
         db=connection.settings_dict
         self.assertEqual(connection.vendor,"postgresql")
@@ -61,6 +64,7 @@ class PublicProbe(TransactionTestCase):
             path=Path(directory)/"probe.sock"
             env=dict(PATH=os.environ["PATH"],DJANGO_SETTINGS_MODULE="kclc.settings.development",
                 DB_HOST=db["HOST"],DB_USER=db["USER"],DB_PASSWORD="unused",DB_NAME=db["NAME"],DB_PORT=db["PORT"])
+            self.prepare(Path(directory),env)
             server=subprocess.Popen(["gunicorn","--bind",f"unix:{path}","--workers","2","--preload",
                 "--log-level","warning","kclc.wsgi:application"],env=env)
             try:
