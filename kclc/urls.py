@@ -1,3 +1,4 @@
+from django.views.generic import TemplateView
 from apps.accounts import support
 from apps.core.system import status as system_status
 from apps.billing.inbox import receive
@@ -141,6 +142,7 @@ urlpatterns = [
     path("staff/logout/", staff.signout, name="staff_logout"),
     path("",content.home,name="home"),
     path("about/",content.simple_page,{"code":"about"},name="about"),
+    path("privacy-policy/", TemplateView.as_view(template_name="policies.html"), name="policies"),
     path("visit/",content.simple_page,{"code":"visit"},name="visit"),
     path("alpha/",content.simple_page,{"code":"alpha"},name="alpha"),
     path("announcements/<slug:slug>/",content.announcement_detail,name="announcement_detail"),

@@ -1,7 +1,7 @@
 {% load static %}
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="wordmark" href="{% url 'home' %}" aria-label="kclc — главная">kclc<span>Красноярск</span></a>
+    <a class="wordmark" href="{% url 'home' %}" aria-label="kclc — главная"><img width="164" height="49" src="{% static 'kclc/brand/logo.png' %}" alt="kclc"></a>
     {% if public_nav %}
       <nav aria-label="Основная навигация" class="site-nav">
         <a href="{% url 'home' %}" class="mobile-home"{% if nav_item == 'home' %} aria-current="page"{% endif %}>Главная</a>

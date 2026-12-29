@@ -18,6 +18,8 @@ class MenuTests(TransactionTestCase):
                 page.goto(origin+"/")
                 for width,height in [(320,568),(390,844),(768,540),(1024,768),(1440,900)]:
                     page.set_viewport_size(dict(width=width,height=height))
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    page.locator(".wordmark").click(trial=True)
                     visible=page.locator(".site-nav a:visible")
                     self.assertEqual(visible.count(),5 if width<960 else 4)
                     for link in visible.all():

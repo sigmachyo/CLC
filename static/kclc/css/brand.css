@@ -1,0 +1,58 @@
+@font-face{font-family:Onest;src:url(../brand/onest.ttf) format("truetype");font-weight:100 900;font-display:swap}
+:root{font-family:Onest,system-ui,sans-serif;--bg:#faf8f3;--gold:#ffce77;--navy:#171a2d}
+.site-header,.site-footer{background:var(--navy);color:white;border:0}
+.site-header .header-inner{padding:18px 0}
+.header-inner .wordmark{display:block;line-height:0}
+#site-menu{color:var(--ink)}
+.quick-nav a:last-child:not(:first-child){border:1px solid #ffffff75;border-radius:32px;padding:0 22px}
+.site-nav,.quick-nav{font-weight:520;gap:1.2rem}
+.button{border-radius:32px;font-weight:600}
+.landing .site-header{position:relative;z-index:5;background:transparent}
+.landing .header-inner{border-bottom:1px solid #ffffff42}
+.landing .hero{margin:0;position:relative;isolation:isolate;border-radius:0;background:none;padding:clamp(54px,5vw,86px) 0 0;display:block}
+.landing .hero:before{content:"";position:absolute;inset:-170px calc(50% - 50vw) 0;z-index:-1;background:linear-gradient(90deg,#0d0e1bee 0%,#1513249c 35%,transparent 72%),linear-gradient(#0b091684,transparent 45%,#110f1dbf),url(../brand/32.jpg) center/cover;background-size:100vw 100%,100vw 100%,max(100vw,1880px) auto;background-repeat:no-repeat;background-position:center bottom;background-color:#100f18}
+.landing{overflow-x:clip}
+.landing .hero-copy{padding-bottom:clamp(45px,5vw,80px)}
+.landing h1{font-size:clamp(50px,6.35vw,106px);letter-spacing:-.055em;font-weight:680;line-height:.98;margin:20px 0 24px}
+.hero .eyebrow{display:flex;align-items:center;gap:14px;text-transform:uppercase;letter-spacing:.18em;font-size:13px;margin:0}
+.hero .eyebrow:before{content:"";width:42px;height:2px;background:currentColor}
+.landing .hero-copy p{max-width:455px;line-height:1.45}
+.invitation,.sunday,.sunday span,.invitation a{display:flex;align-items:center;gap:14px}
+.invitation{margin-top:32px;flex-wrap:wrap}
+.invitation a{padding:15px 26px;min-height:56px}
+.invitation span{font-size:22px;line-height:1}
+.watch{border:1px solid #ffffff80;background:#17142152}
+.watch:hover,.quick-nav a:hover{background:#ffffff20}
+.sunday{border-top:1px solid #ffffff50;gap:44px;padding:26px 0;color:white;text-decoration:none;font-weight:550;flex-wrap:wrap}
+.sunday svg{width:24px;height:24px;stroke:var(--gold);stroke-width:1.7;fill:none}
+.discover{margin-top:52px}
+.discover h2{margin-bottom:26px;letter-spacing:-.04em}
+.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.stories a{display:flex;align-items:end;justify-content:space-between;aspect-ratio:1.6;border-radius:22px;background:linear-gradient(transparent,#121224da),var(--photo) center/cover;color:white;font-size:clamp(20px,2vw,32px);font-weight:630;letter-spacing:-.03em;padding:24px;text-decoration:none;transition:box-shadow .2s}
+.stories a:after{content:"↗";color:var(--gold)}
+.stories a:hover{box-shadow:0 8px 26px #14132845}
+.stories a:first-child{--photo:url(../brand/18.jpg)}
+.stories a:nth-child(2){--photo:url(../brand/16.jpg)}
+.stories a:last-child{--photo:url(../brand/38.jpg)}
+@media(min-width:960px){#menu-trigger:after{content:"";margin:-4px 0 0 12px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}}
+@media(max-width:959px){
+.site-nav{color:var(--ink);gap:0}
+.quick-nav{gap:4px}
+.wordmark img{width:128px}
+.landing .hero:before{background-size:100vw 100%,100vw 100%,auto 100%;background-position:center,center,calc(50% - 160px) center}
+.stories a{padding:14px}
+}
+@media(max-width:699px){
+.landing .hero:before{background:linear-gradient(#110e1d 13%,transparent 34%,#13121fdd 60%,#12111f 93%),url(../brand/32.jpg) no-repeat calc(50% - 184px) 90px/auto 450px}
+.landing .hero{padding-top:185px}
+.landing h1{font-size:clamp(38px,11.8vw,60px);margin:14px 0 18px}
+.invitation{gap:8px;margin-top:22px}
+.invitation a{font-size:14px;gap:7px;padding:12px;min-height:48px}
+.landing .hero-copy{padding-bottom:28px}
+.sunday{gap:12px;flex-direction:column;align-items:start;padding:20px 0;font-size:15px}
+.sunday svg{width:20px;height:20px}
+.stories{grid-template-columns:1fr;gap:14px}
+.stories a{padding:22px;font-size:24px;aspect-ratio:2}
+.discover{margin-top:30px}
+.quick-nav a:last-child:not(:first-child){padding:0 12px}
+}

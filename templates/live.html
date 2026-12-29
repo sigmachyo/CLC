@@ -4,6 +4,12 @@
 {% if live %}<section class="hero">{% include "components/live.html" %}</section>
 {% else %}<h1>Трансляции</h1><p>Сейчас нет подтверждённого эфира.</p>{% endif %}
 <section class="section">
+  <h2>Каналы церкви</h2><div class="account-actions">
+  <a class="button" rel="noreferrer" href="https://rutube.ru/channel/39733690/">RUTUBE ↗</a>
+  <a class="button" rel="noreferrer" href="https://vk.com/kclcfamily">ВКонтакте ↗</a>
+  <a class="button" rel="noreferrer" href="https://www.youtube.com/user/TheKCLC">YouTube ↗</a></div>
+</section>
+<section class="section">
   {% if schedule %}<h2>Планируемые трансляции</h2>
     {% for meeting in schedule %}{% include "components/meeting.html" %}{% endfor %}
   {% endif %}

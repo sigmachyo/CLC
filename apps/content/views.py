@@ -1,3 +1,5 @@
+from datetime import date
+from django.utils import timezone
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_safe
 from apps.events.services import next_service
@@ -21,8 +23,10 @@ def home(request):
 
 def home_context(revision=None,offset=0,layout=None):
     from .editorial import home_defaults,snapshot
+    landing = layout is None and revision is None
     layout=layout or (snapshot(revision) if revision else home_defaults())
-    return dict(homepage_data(offset=offset),intro=layout,
+    return dict(homepage_data(offset=offset),intro=layout, landing=landing,
+        conference_notice=landing and timezone.localdate() <= date(2027, 2, 27),
         sections=[block for block in layout["blocks"] if not block["hidden"]])
 
 @require_safe
