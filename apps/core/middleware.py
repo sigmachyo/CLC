@@ -20,3 +20,28 @@ class SecurityBoundaryMiddleware:
         if getattr(request.resolver_match, "url_name", None) == "desk" and response.status_code == 200:
             response["Permissions-Policy"] = "geolocation=(), camera=(self), microphone=()"
         return response
+
+
+class CoverRequestLimit:
+    """Reject oversized requests before the CSRF middleware parses multipart data."""
+    routes = {"cover_update", "event_cover_update"}
+    limit = 10_000_000 + 64 * 1024
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view, args, kwargs):
+        from django.http import HttpResponse
+        if request.method != "POST" or request.resolver_match.url_name not in self.routes:
+            return None
+        raw = request.META.get("CONTENT_LENGTH", "")
+        if not raw:
+            return HttpResponse("Не указан размер запроса.", status=411)
+        if not raw.isascii() or not raw.isdecimal() or request.META.get("HTTP_TRANSFER_ENCODING"):
+            return HttpResponse("Некорректный размер запроса.", status=400)
+        if len(raw) > 10 or int(raw) > self.limit:
+            return HttpResponse("Запрос слишком большой. Загрузите одно изображение до 10 МБ.", status=413)
+        return None
