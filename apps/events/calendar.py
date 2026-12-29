@@ -72,6 +72,18 @@ def calendar_context(params, now=None):
                    current=urlencode(dict(query, day=day)),
                    following=urlencode(dict(query, day=stop.date())) if stop.year < 9999 else None,
                    previous=urlencode(dict(query, day=max(today, day-timedelta(days=span)))) if day > today else None)
+    context["selected_category"] = dict(categories).get(category)
+    context["periods"] = [
+        (label, urlencode(dict(query, day=today + timedelta(days=offset), span=length)),
+         day == today + timedelta(days=offset) and span == length)
+        for label, offset, length in [
+            ("Сегодня", 0, 1), ("Завтра", 1, 1), ("7 дней", 0, 7), ("30 дней", 0, 30)
+        ]
+    ]
+    if day != today or span != 30 or category or page.number != 1:
+        context["calendar_origin"] = urlencode({
+            "cal_day": day, "cal_span": span, "cal_category": category, "cal_page": page.number,
+        })
     if not page.paginator.count:
         first = rows.filter(effective_start_at__gte=stop, schedule_state="scheduled").first()
         if stop.year < 9998:
@@ -81,3 +93,25 @@ def calendar_context(params, now=None):
             date = first.effective_start_at.astimezone(CHURCH_TZ).date()
             context.update(nearest=date, jump=urlencode(dict(query, day=date)))
     return context
+
+
+def calendar_return(params):
+    """Rebuild only a local calendar query. Never accept a destination URL."""
+    from datetime import date
+    from django.core.validators import validate_slug
+    from django.core.exceptions import ValidationError
+
+    try:
+        day = date.fromisoformat(params["cal_day"])
+        span = params["cal_span"]
+        page = params["cal_page"]
+        category = params.get("cal_category", "")
+        if category:
+            validate_slug(category)
+    except (KeyError, ValueError, ValidationError):
+        return ""
+    if (day < timezone.localdate(timezone=CHURCH_TZ) or day.year > 9998
+            or span not in ("1", "7", "30") or len(category) > 60
+            or not page.isascii() or not page.isdigit() or len(page) > 9 or int(page) < 1):
+        return ""
+    return urlencode(dict(day=day, span=span, category=category, page=page))

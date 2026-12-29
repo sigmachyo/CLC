@@ -57,3 +57,39 @@
 .quick-nav a:last-child:not(:first-child){padding:0 12px}
 }
 .section-photo{display:block;width:100%;height:clamp(145px,22vw,315px);object-fit:cover;object-position:center 42%;border-radius:var(--radius);margin:24px auto 32px}
+
+/* Calendar */
+.agenda{max-width:1020px;margin:clamp(16px,3vw,42px) auto}
+.agenda-head{background:linear-gradient(95deg,#141728f5,#13182b42),url(../brand/16.jpg) center 44%/cover;color:white;padding:clamp(22px,4vw,48px);border-radius:22px}
+.agenda-head h1{font-size:clamp(1.85rem,5vw,4rem);letter-spacing:-.05em}
+.agenda-head p{margin:0;color:var(--gold);font-weight:550}
+.periods{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}
+.periods a,.agenda .pagination a,.calendar-back,.agenda .empty a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.periods a{justify-content:center;text-decoration:none;background:white;border:1px solid var(--line);border-radius:40px;padding:8px 19px}
+.periods [aria-current]{background:var(--navy);color:white}
+.calendar-options summary{padding:10px 0;cursor:pointer;font-weight:600;min-height:46px}
+.agenda .calendar-filter{gap:14px}
+.agenda .calendar-filter select,.agenda .calendar-filter input[type=date]{height:48px}
+.agenda .calendar-filter button{min-height:48px}
+#schedule{font-size:clamp(1.2rem,2.4vw,1.65rem);margin:26px 0 18px;scroll-margin-top:16px}
+.agenda .meeting{position:relative;align-items:start}
+.agenda .meeting h3{font-size:clamp(1.05rem,2vw,1.4rem)}
+.agenda .meeting h3 a:after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.agenda .meeting:hover,.agenda .meeting:focus-within,.periods a:hover{border-color:#9f751f;box-shadow:0 6px 18px #13182b0f}
+.agenda .date{background:#fff1d7}
+.agenda .date small:first-child{text-transform:uppercase;font-weight:650;letter-spacing:.07em}
+.agenda .meeting-body .time{font-weight:650;color:var(--ink)}
+.agenda .meeting-body p{margin-top:5px}
+.agenda .arrow{background:var(--bg);border-radius:50%;align-self:center}
+.agenda .empty{background:white;border-radius:var(--radius);padding:24px;border:1px solid var(--line)}
+@media(max-width:600px){
+.periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0 6px}
+.periods a{font-size:clamp(.77rem,3.55vw,.95rem);padding:6px 1px}
+.agenda .meeting{padding:14px 10px;grid-template-columns:58px minmax(0,1fr)}
+.agenda .arrow{display:none}
+.agenda .calendar-filter{grid-template-columns:1fr 1fr}
+.agenda .calendar-filter div{grid-column:1/-1}
+.agenda .date small{font-size:.68rem}
+}
+.calendar-options summary span{display:inline-block;vertical-align:middle;background:#ffedc9;border-radius:14px;padding:4px 12px;margin:4px 8px;font-size:.88rem;max-width:95%;overflow-wrap:anywhere}
+@media(min-width:960px){.calendar-options:not([open]) .calendar-filter{display:none}}

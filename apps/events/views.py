@@ -1,4 +1,4 @@
-from .calendar import calendar_context
+from .calendar import calendar_context, calendar_return
 from .resolver import resolve, upcoming_virtual, order
 from django.http import Http404
 from django.shortcuts import render, get_object_or_404
@@ -43,5 +43,5 @@ def event_detail(request,slug):
             and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission,paid=True)):
         from apps.billing.checkout_views import offers
         rates=offers(occurrence.admission)
-    return render(request, "event_detail.html", {"rates":rates,"event": event, "occurrence": occurrence, "ended": ended,
+    return render(request, "event_detail.html", {"calendar_return": calendar_return(request.GET), "rates":rates,"event": event, "occurrence": occurrence, "ended": ended,
                                                   "signup":signup})

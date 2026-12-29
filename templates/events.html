@@ -1,9 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Мероприятия — kclc{% endblock %}
 {% block content %}
-<header class="page-head">
+<div class="agenda">
+<header class="agenda-head">
   <h1>Мероприятия</h1>
   <p>Время Красноярска</p>
+</header>
+{% if periods %}
+<nav class="periods" aria-label="Быстрый выбор периода">
+{% for label,query,active in periods %}
+  <a href="?{{ query }}"{% if active %} aria-current="true"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+<details class="calendar-options"{% if form.errors %} open{% endif %}>
+  <summary>Выбрать дату{% if categories %} и категорию{% endif %}{% if selected_category %}<span>{{ selected_category }}</span>{% endif %}</summary>
   <form class="calendar-filter account-form" method="get">
     <div>{{ form.day.label_tag }}{{ form.day }}{{ form.day.errors }}</div>
     <div>{{ form.span.label_tag }}{{ form.span }}{{ form.span.errors }}</div>
@@ -11,15 +22,15 @@
     <button class="button">Показать</button>
     <a href="{% url 'events' %}">Сбросить</a>
   </form>
-</header>
+</details>
 {% if not form.errors %}
-  <h2>{{ start|date:"j E Y" }}{% if start != end %} — {{ end|date:"j E Y" }}{% endif %}</h2>
+  <h2 id="schedule" tabindex="-1">{{ start|date:"j E Y" }}{% if start != end %} — {{ end|date:"j E Y" }}{% endif %}</h2>
   {% for meeting in page_obj %}
     {% include 'components/meeting.html' %}
   {% empty %}
     <div class="empty">
       <p>В выбранный период нет опубликованных мероприятий.</p>
-      {% if jump %}<a href="?{{ jump }}">К ближайшему мероприятию · {{ nearest|date:"j E Y" }}</a>{% endif %}
+      {% if jump %}<a href="?{{ jump }}">К ближайшему мероприятию · {{ nearest|date:"j E Y" }}</a>{% elif calendar_origin %}<a href="{% url 'events' %}">Все мероприятия на 30 дней</a>{% else %}<a href="{% url 'visit' %}">Узнать о воскресном богослужении</a>{% endif %}
     </div>
   {% endfor %}
   <nav class="pagination" aria-label="Страницы и периоды">
@@ -30,4 +41,5 @@
     {% elif following %}<a href="?{{ following }}">Следующий период</a>{% endif %}
   </nav>
 {% else %}<p role="alert">Проверьте выбранные фильтры.</p>{% endif %}
+</div>
 {% endblock %}

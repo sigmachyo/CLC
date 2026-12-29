@@ -71,3 +71,25 @@ class CalendarTests(TestCase):
         result = calendar_context({"span": "7", "page": "2"})
         self.assertEqual([x.event.slug for x in result["page_obj"]], ["test-20"])
         self.assertIn("span=7", result["current"])
+
+    def test_calendar_round_trip(self):
+        category = EventCategory.objects.create(code="open", label="Общая")
+        for index in range(21):
+            self.meeting(f"open-{index}", self.now, category=category)
+        response = self.client.get("/events/", {"span": 7, "category": "open", "page": 2})
+        context = response.context
+        self.assertIn("category=open", context["periods"][1][1])
+        self.assertEqual(context["periods"][1][0], "Завтра")
+        item = context["page_obj"][0]
+        detail = self.client.get(f"/events/{item.event.slug}/?{item.link_query}&{context['calendar_origin']}")
+        self.assertContains(detail, "#schedule")
+        result = self.client.get("/events/?" + detail.context["calendar_return"])
+        self.assertEqual(result.context["page_obj"].number, 2)
+        self.assertContains(result, "open-20")
+
+    def test_untrusted_or_expired_calendar_origin(self):
+        from .calendar import calendar_return
+        params = dict(cal_day="2030-10-04", cal_span="7", cal_page="1")
+        for change in (dict(cal_category="//outside.test"), dict(cal_page="-1"),
+                       dict(cal_span="3000"), dict(cal_day="2030-10-03")):
+            self.assertEqual(calendar_return(params | change), "")

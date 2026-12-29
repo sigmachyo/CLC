@@ -7,7 +7,7 @@
 <p class="notice">Версия №{{ preview.number }} · Афиша {{ event.show_in_calendar|yesno:"включена,выключена" }} · Главная {{ event.show_on_home|yesno:"включена,выключена" }}{% if preview.interval_weeks %} · Повтор через {{ preview.interval_weeks }} нед.{% endif %}</p>
 {% endif %}
 <article class="reading{% if phone %} preview-phone{% endif %}">
-  <a class="back" href="{% url 'events' %}">← Мероприятия</a><h1>{{ event.title }}</h1>
+  <a class="back calendar-back" href="{% url 'events' %}{% if calendar_return %}?{{ calendar_return }}#schedule{% endif %}">← Мероприятия</a><h1>{{ event.title }}</h1>
   {% include "components/event_cover.html" with a=event %}
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {% if occurrence %}

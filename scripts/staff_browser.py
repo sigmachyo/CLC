@@ -195,6 +195,7 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Подробности встречи", exact=True).wait_for()
             self.assertEqual(page.locator("img.notice-cover").first.evaluate("async img => { await img.decode(); return img.naturalWidth }"),1600)
             page.goto(origin + "/events/")
+            page.locator(".calendar-options summary").click()
             page.select_option("[name=category]", "test")
             page.select_option("[name=span]", "7")
             page.get_by_text("Показать", exact=True).click()
