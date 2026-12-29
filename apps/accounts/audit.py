@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from apps.content.models import CoverAudit
 from .grants import REASONS
 from .mfa import audit, current_grants
 from .models import GrantAudit, SecurityEvent, SupportAudit
@@ -16,6 +17,8 @@ from .policy import valid_session
 from .staff import protected, session_id
 
 ACTIONS = {
+    "cover.add":"Загрузка обложки", "cover.remove":"Удаление обложки из черновика",
+    "cover.withdraw":"Отзыв прав на обложку",
     "profile.delete": "Удаление профиля владельцем", "profile.delete.denied": "Отказ в удалении профиля",
     "support.lookup":"Проверка аккаунта","support.block":"Блокировка входа","support.unblock":"Разблокировка входа",
     "grant.issue": "Выдача разрешения", "grant.revoke": "Отзыв разрешения",
@@ -43,24 +46,37 @@ PAGE = 25
 
 
 class Filters(forms.Form):
-    journal = forms.ChoiceField(label="Журнал", choices=[("access", "Разрешения"), ("security", "Безопасность"), ("support", "Поддержка")])
+    journal = forms.ChoiceField(label="Журнал", choices=[("access", "Разрешения"), ("security", "Безопасность"), ("support", "Поддержка"), ("cover","Обложки")])
     days = forms.TypedChoiceField(label="Период", coerce=int, choices=[(1, "Сутки"), (7, "7 дней"), (30, "30 дней")])
     action = forms.ChoiceField(label="Действие", required=False,
                                choices=[("", "Все действия"), *ACTIONS.items()])
     actor = forms.UUIDField(label="Идентификатор сотрудника или аккаунта", required=False)
+    image = forms.UUIDField(label="Идентификатор изображения (только для обложек)", required=False)
     scope = forms.ChoiceField(label="Область разрешения", required=False,
                               choices=[("", "Все области"), *SCOPES.items()])
     outcome = forms.ChoiceField(label="Результат", required=False,
                                 choices=[("", "Все"), ("ok", "Выполнено"), ("failed", "Отказ или ошибка")])
 
 
+    def clean(self):
+        data = super().clean()
+        if data.get("image") and data.get("journal") != "cover":
+            self.add_error("image", "Выберите журнал обложек.")
+        return data
+
+
 def read_page(session, filters, cursor, now):
     access = filters["journal"] == "access"
+    cover = filters["journal"] == "cover"
     support = filters["journal"] == "support"
     key = [str(filters[name] or "") for name in Filters.base_fields]
     rows = GrantAudit.objects.all() if access else SecurityEvent.objects.filter(action__in=ACTIONS.keys() - GRANTS)
     if support:
         rows = SupportAudit.objects.annotate(occurred_at=F("created_at"))
+    if cover:
+        rows = CoverAudit.objects.all()
+        if filters["image"]:
+            rows = rows.filter(Q(image=filters["image"]) | Q(replaced=filters["image"]))
     if cursor:
         try:
             values, stamp, pk = signing.loads(cursor, salt=f"staff.audit.{session.pk}", max_age=600)
@@ -73,12 +89,13 @@ def read_page(session, filters, cursor, now):
     rows = rows.filter(occurred_at__gte=now - timedelta(days=filters["days"]), occurred_at__lte=now)
     action, scope, outcome = filters["action"], filters["scope"], filters["outcome"]
     if filters["actor"]:
-        rows = rows.filter(**{"actor" if access or support else "subject": filters["actor"]})
-    if support:
-        if scope or outcome == "failed" or (action and not action.startswith("support.")):
+        rows = rows.filter(**{"actor" if access or support or cover else "subject": filters["actor"]})
+    if support or cover:
+        prefix = filters["journal"] + "."
+        if scope or outcome == "failed" or (action and not action.startswith(prefix)):
             rows = rows.none()
         elif action:
-            rows = rows.filter(action=action.removeprefix("support."))
+            rows = rows.filter(action=action.removeprefix(prefix))
     elif access:
         if outcome == "failed" or (action and action not in GRANTS):
             rows = rows.none()
@@ -100,7 +117,14 @@ def read_page(session, filters, cursor, now):
         next_page = signing.dumps([key, last.occurred_at.isoformat(), str(last.pk)], salt=f"staff.audit.{session.pk}")
     result = []
     for row in records[:PAGE]:
-        if support:
+        if cover:
+            code = "cover." + row.action
+            owner, reference = next((label, value) for label,value in (
+                ("Объявление", row.announcement_id), ("Мероприятие", row.event_id),
+                ("Группа", row.group_id), ("Служение", row.ministry_id)) if value is not None)
+            item = dict(actor=row.actor,owner=owner,reference=reference,generation=row.generation,
+                        image=row.image,replaced=row.replaced)
+        elif support:
             code = "support." + row.action
             item = dict(actor=row.actor, recipient=row.subject, support=True,
                         reason={"security": "Проверка безопасности", "help": "Запрос владельца"}[row.reason])

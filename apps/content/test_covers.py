@@ -155,3 +155,54 @@ class CoverTests(TransactionTestCase):
         for fields in ({"perpetual":False},{"rights_until":"2090-01-01T10:00"},
                        {"perpetual":False,"rights_until":"2000-01-01T10:00"}):
             self.assertFalse(covers.Upload(dict(self.fields,**fields),{"image":fixture()}).is_valid())
+
+    def test_auditor_can_trace_replacement_without_content(self):
+        from django.utils import timezone
+        from django.db import IntegrityError, transaction
+        from apps.accounts.models import PermissionGrant, StaffSession
+        from .models import CoverAudit
+        first = self.upload()
+        self.assertEqual(self.client.post(self.endpoint, dict(self.fields, image=fixture(),
+            generation=2, action="add"), secure=True).status_code,302)
+        entry = CoverAudit.objects.get(generation=3)
+        self.assertEqual(entry.replaced,first.public_id)
+        self.assertNotEqual(entry.image,entry.replaced)
+        self.assertEqual(entry.announcement,self.item)
+        with self.assertRaises(IntegrityError),transaction.atomic():
+            CoverAudit.objects.filter(pk=entry.pk).update(announcement=None)
+        with self.assertRaises(IntegrityError),transaction.atomic():
+            CoverAudit.objects.filter(pk=entry.pk).update(replaced=entry.image)
+        self.staff.factor_type="webauthn"
+        self.staff.save(update_fields=["factor_type"])
+        StaffSession.objects.filter(pk=self.key).update(method="webauthn")
+        payload=dict(journal="cover",action="cover.add",days=7,actor=str(entry.actor))
+        def journal():
+            return self.client.post("/staff/audit/",payload,secure=True)
+        self.assertEqual(journal().status_code,404)
+        PermissionGrant.objects.create(staff=self.staff,capability="audit.view",
+            scope_type="global",valid_from=timezone.now())
+        page=journal()
+        for value in (str(first.public_id),str(entry.image),"Заменённый ресурс"):
+            self.assertContains(page,value)
+        for value in (str(first.file_key),first.rights_ref,first.alt,first.digest):
+            self.assertNotContains(page,value)
+        payload["image"]=str(first.public_id)
+        self.assertEqual(len(journal().context["rows"]),2)
+        payload["image"]=str(entry.image)
+        self.assertEqual(len(journal().context["rows"]),1)
+        payload["action"]="cover.withdraw"
+        self.assertFalse(journal().context["rows"])
+
+    def test_audit_failure_rolls_back_file_and_draft(self):
+        from unittest.mock import patch
+        from django.conf import settings
+        from .models import CoverAudit
+        upload = covers.Upload(self.fields,{"image":fixture()})
+        with patch.object(CoverAudit.objects,"create",side_effect=RuntimeError("test rollback")):
+            with self.assertRaises(RuntimeError):
+                covers.change(self.key,"sample",1,"add",upload=upload)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.generation,1)
+        self.assertFalse(self.item.versions.get().cover_id)
+        self.assertFalse(EditorialImage.objects.exists())
+        self.assertFalse(list(settings.EDITORIAL_STORAGE.glob("*.jpg")))

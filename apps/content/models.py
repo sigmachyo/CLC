@@ -285,3 +285,39 @@ class EditorialImage(models.Model):
 
     def available_at(self, instant):
         return self.withdrawn_at is None and (self.rights_until is None or instant < self.rights_until)
+
+
+class CoverAudit(models.Model):
+    """Minimal operation identifiers, independent of future image retention."""
+    occurred_at = models.DateTimeField(auto_now_add=True)
+    actor = models.UUIDField()
+    image = models.UUIDField()
+    replaced = models.UUIDField(null=True)
+    generation = models.PositiveBigIntegerField()
+    action = models.CharField(max_length=8)
+    announcement = models.ForeignKey(Announcement, null=True, on_delete=models.PROTECT)
+    event = models.ForeignKey("events.Event", null=True, on_delete=models.PROTECT)
+    group = models.ForeignKey("church.HomeGroup", null=True, on_delete=models.PROTECT)
+    ministry = models.ForeignKey("church.Ministry", null=True, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(
+                Q(announcement__isnull=False,event=None,group=None,ministry=None) |
+                Q(announcement=None,event__isnull=False,group=None,ministry=None) |
+                Q(announcement=None,event=None,group__isnull=False,ministry=None) |
+                Q(announcement=None,event=None,group=None,ministry__isnull=False)
+            ),name="cover_audit_exact_owner"),
+            models.CheckConstraint(condition=Q(generation__gte=1) & (
+                (Q(action="add") & ~Q(replaced=F("image"))) |
+                Q(action__in=["remove","withdraw"],replaced=None)
+            ),name="cover_audit_action"),
+            *[models.UniqueConstraint(fields=[field,"generation"],name="cover_once_"+field)
+              for field in ("announcement","event","group","ministry")],
+        ]
+        indexes = [
+            models.Index(fields=["-occurred_at","-id"],name="cover_history"),
+            models.Index(fields=["actor","-occurred_at","-id"],name="cover_history_actor"),
+            models.Index(fields=["image","-occurred_at","-id"],name="cover_history_image"),
+            models.Index(fields=["replaced","-occurred_at","-id"],condition=Q(replaced__isnull=False),name="cover_history_replaced"),
+        ]

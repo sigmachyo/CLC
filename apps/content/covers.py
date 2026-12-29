@@ -17,7 +17,7 @@ from PIL import Image, ImageOps
 
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
-from .models import Announcement, EditorialImage
+from .models import Announcement, EditorialImage, CoverAudit
 from .notices import record
 from .services import active_announcements
 from .storage import reserve
@@ -120,6 +120,7 @@ def change(key, slug, generation, action, *, upload=None, target=None, event=Fal
                     raise ValidationError("Обложка загружается в редакторе мероприятия.")
                 if not version or (action == "remove" and not version.cover_id):
                     raise ValidationError("Сохраните черновик.")
+                previous = version.cover.public_id if version.cover_id else None
                 version.cover = None
                 if action == "add":
                     if not image.available:
@@ -134,6 +135,9 @@ def change(key, slug, generation, action, *, upload=None, target=None, event=Fal
                 log_event(item, actor, "cover." + action, version.number)
             else:
                 record(item, actor, "cover." + action, version.number)
+            CoverAudit.objects.create(actor=actor, generation=item.generation, action=action,
+                image=target if action=="withdraw" else image.public_id if image else previous,
+                replaced=previous if image else None, **({"event":item} if event else {"announcement":item}))
 
 
 @contextmanager

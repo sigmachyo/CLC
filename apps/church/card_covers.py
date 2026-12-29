@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST, require_safe
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from apps.content.covers import Decision, Upload, serve, staged
-from apps.content.models import EditorialImage
+from apps.content.models import EditorialImage, CoverAudit
 from . import ministries, groups
 from django import forms
 from .models import Ministry, MinistryAudit, HomeGroup, GroupAudit
@@ -51,12 +51,13 @@ def change(key, pk, decision, upload, *, group=False):
                 raise ValidationError("Обложка уже недоступна.")
         else:
             if not item.draft or (action == "remove" and not item.draft_cover_id):
-                raise ValidationError("Сохраните черновик служения.")
+                raise ValidationError("Сохраните черновик карточки.")
             if image:
                 if not image.available:
                     raise ValidationError("Срок прав истёк во время загрузки.")
                 image.creator = actor
                 image.save(force_insert=True)
+            previous = item.draft_cover.public_id if item.draft_cover_id else None
             item.draft_cover = image
         item.generation += 1
         item.save(update_fields=["draft_cover", "generation"])
@@ -65,6 +66,9 @@ def change(key, pk, decision, upload, *, group=False):
             GroupAudit.objects.create(group=item,**entry)
         else:
             MinistryAudit.objects.create(ministry=item,**entry)
+        CoverAudit.objects.create(actor=actor, generation=item.generation, action=action,
+            image=data["target"] if revoke else image.public_id if image else previous,
+            replaced=previous if image else None, **({"group":item} if group else {"ministry":item}))
 
 
 @protected
