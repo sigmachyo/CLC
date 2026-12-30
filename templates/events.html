@@ -6,7 +6,7 @@
   <h1>Мероприятия</h1>
   <p>Время Красноярска</p>
 </header>
-{% if conference_date %}<aside class="ahead"><h2>Анонс</h2>{% include "components/conference.html" %}</aside>{% endif %}
+{% if posters %}<section class="ahead"><h2>Афиша</h2>{% include "components/posters.html" %}</section>{% endif %}
 {% if periods %}
 <nav class="periods" aria-label="Быстрый выбор периода">
 {% for label,query,active in periods %}

@@ -1,4 +1,4 @@
-from apps.content.public_notice import conference_date
+from apps.content.services import active_announcements
 from .calendar import calendar_context, calendar_return
 from .resolver import resolve, upcoming_virtual, order
 from django.http import Http404
@@ -11,7 +11,9 @@ from .services import public_occurrences
 def event_list(request):
     context = calendar_context(request.GET)
     if not request.GET:
-        context["conference_date"] = conference_date()
+        context["posters"] = list(active_announcements().filter(
+            kind="information", cover__isnull=False, cover__withdrawn_at=None
+        )[:6])
     return render(request, "events.html", context, status=400 if context["form"].errors else 200)
 
 

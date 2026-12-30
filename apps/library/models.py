@@ -23,6 +23,14 @@ class Material(models.Model):
     generation = models.PositiveIntegerField(default=0)
     draft = models.JSONField(default=dict,blank=True)
 
+    @property
+    def runtime(self):
+        if not self.duration:
+            return ""
+        minutes, seconds = divmod(self.duration, 60)
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes}:{seconds:02d}"
+
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(kind__in=["service","sermon","worship","podcast"]),name="library_kind"),
@@ -31,6 +39,23 @@ class Material(models.Model):
             models.CheckConstraint(condition=Q(duration=None)|Q(duration__range=(1,86400)),name="library_duration"),
         ]
         indexes = [models.Index(fields=["-published_at","id"],condition=Q(status="published"),name="library_latest")]
+
+
+class CatalogReference(models.Model):
+    """Stable provenance of an imported item, independent of the hosting platform."""
+    material = models.OneToOneField(Material, on_delete=models.CASCADE, related_name="catalog")
+    origin_key = models.CharField(max_length=80, unique=True)
+    section = models.CharField(max_length=16)
+    original_publication = models.DateField(null=True)
+    imported_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(origin_key__regex=r"^(video|episode)-[0-9]+$"),
+                                   name="catalog_key_format"),
+            models.CheckConstraint(condition=Q(section__in=[*Material.Kind.values, "conference"]),
+                                   name="catalog_section"),
+        ]
 
 
 class Source(models.Model):

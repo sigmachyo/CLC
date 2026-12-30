@@ -1,0 +1,14 @@
+<div class="posters">
+  {% for a in posters %}
+    {% if a.cover.available or a.event.cover.available %}
+      <a class="poster" href="{% url 'announcement_detail' a.slug %}">
+        {% include "components/cover.html" with lazy=True %}
+        <h3>{{ a.display_title }}</h3>
+        {% include "components/notice_time.html" %}
+        {% if a.display_summary %}<p>{{ a.poster_caption|truncatechars:105 }}</p>{% endif %}
+      </a>
+    {% else %}
+      {% include 'components/announcement.html' %}
+    {% endif %}
+  {% endfor %}
+</div>

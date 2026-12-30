@@ -110,10 +110,6 @@ def results(query,section):
         for row in matches(groups(),query,"title","district__name","category__name","summary"):
             add(row,"Домашняя группа",row.title,row.district.name,"group",row.pk)
     if section in ("","events"):
-        from apps.content.public_notice import conference_date
-        if conference_date() and query in "мужская конференция":
-            hits["conference"] = dict(url=reverse("conference"), label="Анонс", title="Мужская конференция",
-                excerpt="27 февраля 2027 · Красноярск", meeting=None, rank=0)
         notices = active_announcements(now).filter(kind="information")
         for row in matches(notices,query,"title","summary"):
             add(row,"Объявление",row.title,row.summary,"announcement_detail",row.slug)

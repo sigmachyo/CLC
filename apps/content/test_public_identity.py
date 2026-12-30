@@ -24,18 +24,6 @@ class PublicIdentityTests(TestCase):
         self.assertContains(page, "brand/logo.png")
         self.assertNotContains(page, 'src="https://')
 
-    def test_notice_expires(self):
-        from datetime import date
-        from unittest.mock import patch
-        for day in (27, 28):
-            with patch("apps.content.public_notice.timezone.localdate", return_value=date(2027, 2, day)):
-                page = self.client.get("/")
-                self.assertEqual("Мужская конференция" in page.content.decode(), day == 27)
-                self.assertEqual(self.client.get(reverse("conference")).status_code, 200 if day == 27 else 404)
-                self.assertEqual(reverse("conference") in self.client.get("/events/").content.decode(), day == 27)
-                hits = self.client.post(reverse("search"), {"q": "мужская конференция"})
-                self.assertEqual(reverse("conference") in hits.content.decode(), day == 27)
-
     def test_local_destinations(self):
         from django.test import override_settings
         from apps.church.directory import sites

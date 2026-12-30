@@ -35,14 +35,6 @@
 </div>
 {% endif %}
 </section>
-{% if landing %}
-<section class="discover section"><h2>Жизнь церкви</h2>
-<div class="stories">
-<a href="{% url 'about' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/18.jpg' %}" alt=""><span>О церкви<small>Познакомиться с нами</small></span></a>
-<a href="{% url 'ministries' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/16.jpg' %}" alt=""><span>Служения<small>Найти своё дело</small></span></a>
-<a href="{% url 'groups' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/community.jpg' %}" alt=""><span>Домашние группы<small>Встречи в небольшом кругу</small></span></a>
-</div></section>
-{% endif %}
 {% for block in sections %}
 {% if block.kind == "service" and service or block.kind == "service" and not landing %}
 <section class="section" aria-labelledby="worship-title">
@@ -52,8 +44,8 @@
 {% elif block.kind == "notices" %}
 {% if announcements or previous_offset != None %}
 <section class="section" id="announcements" aria-labelledby="announcements-title">
-  <div class="section-heading"><h2 id="announcements-title">{{ block.heading }}</h2></div>
-  <div class="cards">{% for a in announcements %}{% include 'components/announcement.html' %}{% endfor %}</div>
+  <div class="section-heading"><h2 id="announcements-title">{% if landing %}Афиша{% else %}{{ block.heading }}{% endif %}</h2><a href="{% url 'events' %}">Календарь →</a></div>
+  {% include 'components/posters.html' with posters=announcements %}
   {% if next_offset or previous_offset != None %}
     <nav class="pagination" aria-label="Объявления">
       {% if previous_offset != None %}<a href="?notices={{ previous_offset }}#announcements">Назад</a>{% endif %}
@@ -62,16 +54,22 @@
   {% endif %}
 </section>
 {% endif %}
-{% elif block.kind == "events" %}
+{% elif block.kind == "events" and events or block.kind == "events" and not announcements %}
 <section class="section" aria-labelledby="events-title">
   <div class="section-heading"><h2 id="events-title">{{ block.heading }}</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
   {% for meeting in events %}{% include 'components/meeting.html' %}{% endfor %}
-  {% if conference_date %}{% include "components/conference.html" %}
-  {% elif not events %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endif %}
+  {% if not events and not announcements %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endif %}
 </section>
 {% elif block.kind == "welcome" and not landing %}
 <section class="welcome section"><div><h2>{{ block.heading }}</h2><p>{{ block.text }}</p></div><a class="button" href="{% url 'visit' %}">Познакомиться</a></section>
-{% elif block.kind == "life" and not landing %}
+{% elif block.kind == "life" and landing %}
+<section class="discover section"><h2>Жизнь церкви</h2>
+<div class="stories">
+<a href="{% url 'about' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/18.jpg' %}" alt=""><span>О церкви<small>Познакомиться с нами</small></span></a>
+<a href="{% url 'ministries' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/16.jpg' %}" alt=""><span>Служения<small>Найти своё дело</small></span></a>
+<a href="{% url 'groups' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/community.jpg' %}" alt=""><span>Домашние группы<small>Встречи в небольшом кругу</small></span></a>
+</div></section>
+{% elif block.kind == "life" %}
 <section class="section" aria-labelledby="life-title">
   <h2 id="life-title">{{ block.heading }}</h2>
   <div class="account-actions">

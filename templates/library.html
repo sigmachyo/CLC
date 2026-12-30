@@ -1,25 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Медиатека — kclc{% endblock %}
 {% block content %}
-{% load static %}
-{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/38.jpg' %}" alt="">{% endif %}
-<section>
-  <h1>Медиатека</h1>
-  <nav class="main-nav" aria-label="Категории медиатеки">
-    <a href="{% url 'library' %}" {% if not kind %}aria-current="page"{% endif %}>Все</a>
-    {% for code,label in kinds %}<a href="{% url 'library' %}?kind={{ code }}" {% if code == kind %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+<section class="media-shelf">
+  <header><h1>Медиатека</h1><a href="{% url 'search' %}">Поиск по сайту →</a></header>
+  <nav aria-label="Категории медиатеки">
+    <a href="{% url 'library' %}"{% if not kind %} aria-current="page"{% endif %}>Все</a>
+    {% for code,label in kinds %}<a href="{% url 'library' %}?kind={{ code }}"{% if code == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
+  {% if page %}<p class="shelf-count">Показано {{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}</p>{% endif %}
   <div class="library-grid">
     {% for item in page %}
-      <article class="notice-card">
-        <small>{{ item.get_kind_display }}{% if item.recorded %} · {{ item.recorded }}{% endif %}</small>
-        <h2><a href="{% url 'material' item.pk %}">{{ item.title }}</a></h2>
+      <a class="record {{ item.kind }}" href="{% url 'material' item.pk %}">
+        <div><small>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}</small>
+        {% if item.duration %}<span>{{ item.runtime }}</span>{% endif %}</div>
+        <h2>{{ item.title }}</h2>
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
-        {% if item.summary %}<p>{{ item.summary|truncatechars:145 }}</p>{% endif %}
-      </article>
+        {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
+      </a>
     {% empty %}<p>Доступных записей пока нет. <a href="{% url 'live' %}">Каналы церкви</a></p>{% endfor %}
   </div>
-  {% if page.has_previous %}<a href="?kind={{ kind }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
-  {% if page.has_next %}<a href="?kind={{ kind }}&amp;page={{ page.next_page_number }}">Дальше</a>{% endif %}
+  {% if page.has_other_pages %}
+    <nav aria-label="Страницы медиатеки">
+      {% if page.has_previous %}<a href="?kind={{ kind }}&amp;page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+      <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?kind={{ kind }}&amp;page={{ page.next_page_number }}">Дальше →</a>{% endif %}
+    </nav>
+  {% endif %}
 </section>
 {% endblock %}

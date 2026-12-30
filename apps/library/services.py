@@ -34,6 +34,8 @@ def identity(url):
         provider, code = "youtube",params["v"][0]
     elif parts.netloc=="youtu.be":
         provider, code = "youtube",path[1:]
+    elif parts.netloc=="kclcfamily.podster.fm" and re.fullmatch(r"/e/[0-9]{1,14}", path):
+        provider, code = "podster", "kclcfamily/" + path[3:]
     elif parts.netloc=="podster.fm" and path.startswith("/podcasts/"):
         provider, code = "podster",path[10:]
     else:
@@ -46,6 +48,8 @@ def identity(url):
 def link(source):
     if source.provider not in BASE or not re.fullmatch(PATTERNS[source.provider],source.external_id):
         return None
+    if source.provider=="podster" and re.fullmatch(r"kclcfamily/[0-9]{1,14}", source.external_id):
+        return "https://kclcfamily.podster.fm/e/" + source.external_id.split("/")[1]
     return BASE[source.provider]+source.external_id+("/" if source.provider=="rutube" else "")
 
 

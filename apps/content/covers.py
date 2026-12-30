@@ -154,7 +154,12 @@ def staged(action, upload):
 def _stage_upload(upload):
     if not upload.is_valid():
         raise ValidationError("Проверьте поля обложки.")
-    fields = upload.cleaned_data
+    with stage_image(upload.cleaned_data) as image:
+        yield image
+
+
+@contextmanager
+def stage_image(fields):
     (width, height), data = process(fields["image"])
     created = None
     try:

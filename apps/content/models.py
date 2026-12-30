@@ -75,6 +75,10 @@ class Announcement(models.Model):
         return self.event.summary if self.event_id else self.summary
 
     @property
+    def poster_caption(self):
+        return (self.display_summary or "").partition("\n")[0]
+
+    @property
     def destination_label(self):
         return dict(Page.Code.choices + [("events", "Мероприятия")]).get(self.destination, "")
 

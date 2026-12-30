@@ -1,0 +1,107 @@
+"""Offline initial data for the isolated presentation only. Never called by migrations."""
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import transaction
+from django.utils import timezone as clock
+
+from apps.library.models import CatalogReference, LibraryAudit, Material, Source
+from apps.library.services import identity, link
+from .covers import stage_image, readable
+from .models import Announcement, AnnouncementAudit, AnnouncementRevision
+
+DATA = Path(__file__).with_name("showcase_data")
+ACTOR = uuid5(NAMESPACE_URL, "urn:kclc:showcase:import")
+CHECKED = datetime(2026, 12, 29, 20, tzinfo=timezone.utc)
+# Review deadline for the local simulation, not a licence for publication.
+REVIEW = CHECKED + timedelta(days=90)
+POSTERS = (
+    ("prayer", "post-i-molitva", "Пост и молитва", "2027-01-16",
+     "11–15 января 2027 · Красноярск\nДом науки и техники, ул. Урицкого, 61.\n\n"
+     "Время начала встреч уточните в церкви."),
+    ("conference", "mens-conference-2027", "Мужская конференция", "2027-02-28",
+     "27 февраля 2027 · Красноярск · Участие бесплатное\n\n"
+     "Встретимся, чтобы вместе поразмышлять над словами Христа о служении и поговорить о том, "
+     "как следовать за Ним в повседневной жизни.\n\n"
+     "Спикеры — Данил Кононов, Илья Кононов и Андрей Шмидт.\n\n"
+     "Нужна регистрация. Время и площадка пока не опубликованы. На стенде запись не ведётся."),
+)
+
+
+def import_posters(files):
+    for position, (filename, slug, title, end, summary) in enumerate(POSTERS):
+        until = datetime.fromisoformat(end + "T00:00:00+07:00")
+        if until <= clock.now():
+            continue
+        existing = Announcement.objects.select_related("cover").filter(slug=slug).first()
+        if existing:
+            if existing.cover and existing.cover.available and not readable(existing.cover):
+                raise ValidationError("Отсутствует файл баннера. Проверьте хранилище стенда.")
+            continue
+        file = DATA / (filename + ".webp")
+        upload = SimpleUploadedFile(file.name, file.read_bytes(), "image/webp")
+        image = files.enter_context(stage_image(dict(image=upload, alt=title,
+            rights_ref="LOCAL-DEMO-ONLY", rights_until=until)))
+        image.creator = ACTOR
+        image.save()
+        values = dict(title=title, summary=summary, show_from=CHECKED, show_until=until,
+                      position=position, cover=image)
+        item = Announcement.objects.create(slug=slug, status="published", kind="information",
+                                           generation=1, live_version=1, **values)
+        AnnouncementRevision.objects.create(announcement=item, number=1, author=ACTOR,
+                                            phase="published", **values)
+        AnnouncementAudit.objects.create(announcement=item, generation=1, number=1, actor=ACTOR, action="publish")
+
+
+def import_catalog():
+    materials, sources, audits, references = [], [], [], []
+    existing = set(CatalogReference.objects.values_list("material_id", flat=True))
+    originals = set(LibraryAudit.objects.filter(actor=ACTOR, generation=1).values_list("material_id", flat=True))
+    for row in json.loads((DATA / "catalog.json").read_text(encoding="utf-8")):
+        pk = uuid5(ACTOR, row["key"])
+        if pk in existing:
+            continue
+        references.append(CatalogReference(material_id=pk, origin_key=row["key"], section=row["section"],
+                                           original_publication=row["published"]))
+        # Initial pilot databases predate catalog provenance. Preserve all editorial changes.
+        if pk in originals:
+            Material.objects.filter(pk=pk, generation=1, status="published").update(
+                recorded=row.get("recorded"), title=row["title"], speaker=row["speaker"])
+            continue
+        ready = bool(row["sources"])
+        published = (datetime.fromisoformat(row["published"]+"T00:00:00+07:00")
+                     if row["published"] else CHECKED)
+        material = Material(id=pk, kind=row["kind"], title=row["title"], speaker=row["speaker"],
+                            summary=row["summary"], duration=row["duration"], recorded=row.get("recorded"),
+                            status="published" if ready else "draft",
+                            generation=1, published_at=published if ready else None)
+        if not ready:
+            material.draft = {key:row[key] for key in ("title", "kind", "speaker", "summary")}
+        material.clean_fields(exclude=[] if ready else ["published_at"])
+        materials.append(material)
+        for provider, external_id in row["sources"].items():
+            source = Source(material=material, provider=provider, external_id=external_id,
+                            priority=1 if provider=="rutube" else 2, checked_at=CHECKED,
+                            expires_at=REVIEW, state="approved")
+            if not link(source) or identity(link(source)) != (provider, external_id):
+                raise ValidationError("Проверьте источник медиатеки.")
+            sources.append(source)
+        audits.append(LibraryAudit(material=material, generation=1, actor=ACTOR, action="publish" if ready else "save"))
+    Material.objects.bulk_create(materials)
+    CatalogReference.objects.bulk_create(references)
+    Source.objects.bulk_create(sources)
+    LibraryAudit.objects.bulk_create(audits)
+
+
+def import_showcase():
+    if not getattr(settings, "LOCAL_PRESENTATION", False) or not settings.DEBUG:
+        raise ValidationError("Импорт доступен только на локальном стенде.")
+    with ExitStack() as files, transaction.atomic():
+        import_posters(files)
+        import_catalog()

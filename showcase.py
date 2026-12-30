@@ -1,7 +1,7 @@
-"""Public presentation on loopback with an empty disposable SQLite database."""
+"""Local-only presentation with a persistent, isolated database."""
 import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
+import argparse
 
 
 def load_public_examples():
@@ -54,6 +54,10 @@ def load_public_examples():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--init-only", action="store_true")
+    parser.add_argument("--postgres", action="store_true", help="Local socket, kclc_showcase only")
+    args = parser.parse_args()
     os.environ["DJANGO_SETTINGS_MODULE"] = "kclc.settings.development"
     for name in ("DB_NAME", "KCLC_AUTH_SANDBOX", "KCLC_REGISTRATION_SANDBOX",
                  "KCLC_FINANCE_SANDBOX", "DJANGO_SECRET_KEY"):
@@ -62,16 +66,34 @@ def main():
     from django.conf import settings
     from django.core.management import call_command
 
-    with TemporaryDirectory() as root:
-        settings.DATABASES["default"]["NAME"] = Path(root) / "show.sqlite3"
-        django.setup()
-        from django.db import connections
-        try:
-            call_command("migrate", interactive=False, verbosity=0)
-            load_public_examples()
+    if args.postgres:
+        if not os.environ.get("DB_HOST", "").startswith("/"):
+            parser.error("Нужен локальный Unix-сокет PostgreSQL")
+        os.environ["DB_NAME"] = "kclc_showcase"
+    root = Path(__file__).resolve().parent / "private" / ("demo-pg" if args.postgres else "demo")
+    root.mkdir(exist_ok=True, parents=True, mode=0o700)
+    if not args.postgres:
+        settings.DATABASES["default"]["NAME"] = root / "show.sqlite3"
+    settings.EDITORIAL_STORAGE = root / "covers"
+    settings.LOCAL_PRESENTATION = True
+    django.setup()
+    from django.db import connections, transaction
+    from apps.content.showcase_import import import_showcase
+    from apps.church.models import Ministry, Location
+    from apps.library.models import Material, Source
+    from apps.content.models import Announcement
+    try:
+        call_command("migrate", interactive=False, verbosity=0)
+        with transaction.atomic():
+            if not Ministry.objects.exists() and not Location.objects.exists():
+                load_public_examples()
+        import_showcase()
+        print(f"Медиатека: {Material.objects.count()}, источники: {Source.objects.count()}, "
+              f"анонсы: {Announcement.objects.count()}", flush=True)
+        if not args.init_only:
             call_command("runserver", "127.0.0.1:8000", use_reloader=False)
-        finally:
-            connections.close_all()
+    finally:
+        connections.close_all()
 
 
 if __name__ == "__main__":
