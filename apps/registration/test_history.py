@@ -46,6 +46,7 @@ class HistoryTests(TransactionTestCase):
 
     def test_explicit_and_lifetime(self):
         self.assertNotContains(self.member.get(self.path,secure=True),self.meeting.event.title)
+        self.assertNotContains(self.member.get("/profile/", secure=True), self.receipt)
         self.assertEqual(self.member.get(self.base,secure=True).status_code,404)
         self.recover()
         self.assertFalse(AccountBooking.objects.exists())
@@ -57,6 +58,7 @@ class HistoryTests(TransactionTestCase):
         Recovery.objects.all().delete()
         fresh=self.signin()
         self.assertContains(fresh.get(self.path,secure=True),self.receipt)
+        self.assertContains(fresh.get("/profile/", secure=True), self.receipt)
         for path in (self.receipt,self.base,self.base+"1.png",self.base+"1.pdf"):
             self.assertEqual(fresh.get(path,secure=True).status_code,200)
         self.actor.set_password(PASS)
@@ -68,6 +70,12 @@ class HistoryTests(TransactionTestCase):
         self.assertFalse(AccountBooking.objects.exists())
         self.assertEqual(Ticket.objects.count(),2)
         self.assertEqual(fresh.get(self.base,secure=True).status_code,404)
+
+    def test_cancelled_participants_do_not_show_on_the_dashboard(self):
+        AccountBooking.objects.create(account=self.actor, booking=self.booking, verified_at=self.now)
+        self.booking.participants.update(cancelled_at=self.now)
+        self.assertNotContains(self.member.get("/profile/", secure=True), self.receipt)
+        self.assertContains(self.member.get(self.path, secure=True), self.receipt)
 
     def test_expiry_and_wrong_account(self):
         self.recover()

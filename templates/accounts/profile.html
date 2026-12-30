@@ -6,8 +6,19 @@
 <p class="notice">Локальный тестовый аккаунт. Используйте вымышленные данные.</p>
 <div class="account-overview">
   {% if guest_navigation %}
-    <section class="notice-card">
+    <section class="notice-card account-meetings">
       <h2>Мероприятия</h2>
+      {% if next_booking %}
+        <div class="next-booking">
+          <h3>Ближайшая запись</h3>
+          <p><strong>{{ next_booking.admission.occurrence.event.title }}</strong></p>
+          {% include "components/meeting_time.html" with meeting=next_booking.admission.occurrence %}
+          <a class="button gold" href="{% url 'guest_receipt' next_booking.pk %}">Открыть запись</a>
+        </div>
+      {% else %}
+        <p>Здесь появится ближайшая подтверждённая запись.</p>
+        <p><a href="{% url 'events' %}">Посмотреть календарь</a></p>
+      {% endif %}
       <p><a class="button" href="{% url 'my_bookings' %}">Мои билеты и заказы</a></p>
       <p><a href="{% url 'guest_tickets' %}">Найти гостевую запись по почте</a></p>
     </section>

@@ -1,4 +1,53 @@
 @font-face{font-family:Onest;src:url(../brand/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.info-photo {
+  height: clamp(13rem, 32vw, 26rem);
+  margin-top: clamp(.65rem, 2vw, 1.5rem);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #e6ddd1;
+}
+.info-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 42%; }
+.reading.info-story:not(.first-visit) { margin-inline: auto; }
+.info-heading h1 { margin-bottom: .65rem; }
+.info-lead { max-width: 62ch; font-size: clamp(1.05rem, 2.2vw, 1.28rem); }
+.info-blocks { display: grid; gap: .75rem; margin-block: 1.5rem; }
+.info-blocks > .notice-card { margin: 0; }
+.info-blocks h2 { margin-top: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); }
+.info-blocks .cms-question { padding: .3rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.info-blocks summary { min-height: 44px; align-content: center; cursor: pointer; }
+.info-story #contacts { scroll-margin-top: 1rem; }
+
+.workspace-today { margin-top: 1.15rem; padding: clamp(1rem, 3vw, 2rem); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.workspace-today h2, .workspace-today h3 { margin-top: 0; }
+.workspace-today .notice-card { margin-bottom: 1.25rem; }
+.work-queue { margin: 0; padding: 0; list-style: none; }
+.work-queue a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .2rem .8rem;
+  min-height: 44px;
+  padding: .45rem .25rem;
+  border-bottom: 1px solid var(--line);
+}
+.work-queue time { font-size: .9rem; }
+.work-sections a + a { border-top: 1px solid var(--line); }
+.work-permissions summary { align-content: center; }
+
+.account-return { display: inline-flex; min-height: 44px; align-items: center; }
+.account-meetings > p a:not(.button), .booking-history .account-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.next-booking { padding: 1rem; background: #f5eedf; border-radius: .9rem; margin-block: .8rem; }
+.next-booking h3, .history-list h3 { margin: 0 0 .45rem; }
+.next-booking .button { margin-top: .65rem; }
+.history-list { display: grid; gap: .75rem; }
+.history-list .button { margin-top: .7rem; }
+.booking-history .account-actions:empty { display: none; }
+
 :root{font-family:Onest,system-ui,sans-serif;--bg:#faf8f3;--gold:#ffce77;--navy:#171a2d}
 .site-header,.site-footer{background:var(--navy);color:white;border:0}
 .site-header .header-inner{padding:18px 0}

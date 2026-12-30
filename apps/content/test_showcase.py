@@ -7,10 +7,12 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.church.models import Location
+from apps.events.models import EventOccurrence
 from apps.library.models import CatalogReference, Material, Source
 from apps.library.services import visible
-from .models import Announcement
-from .showcase_import import import_showcase, CHECKED, REVIEW
+from .models import Announcement, Page
+from .showcase_import import import_showcase, CHECKED, POSTERS, REVIEW
 
 
 @override_settings(DEBUG=True, LOCAL_PRESENTATION=True)
@@ -35,7 +37,7 @@ class PresentationTests(TestCase):
         self.assertEqual({row.kind for row in page.context["page"]}, set(Material.Kind.values))
         for draft in Material.objects.filter(status="draft"):
             self.assertEqual(self.client.get(reverse("material", args=[draft.pk])).status_code, 404)
-        self.assertEqual(Announcement.objects.count(), 2)
+        self.assertEqual(Announcement.objects.count(), 1)
         for kind, count in (("service",7),("sermon",25),("worship",28),("podcast",25)):
             page = self.client.get("/library/", {"kind":kind})
             self.assertEqual(page.context["page"].paginator.count, count)
@@ -66,6 +68,30 @@ class PresentationTests(TestCase):
                 self.assertEqual(self.client.get(cover).status_code, 200 if day == 27 else 404)
                 hits = self.client.post(reverse("search"), {"q": "мужская конференция"})
                 self.assertEqual(url in hits.content.decode(), day == 27)
+
+    def test_church_snapshot_preserves_editorial_changes(self):
+        Location.objects.create(
+            name="Левый берег · конференц-зал отеля «Золотое сечение»",
+            public_address="Красноярск, ул. Партизана Железняка, 38",
+            approved=True, catalog_visible=True, verified_at=CHECKED,
+        )
+        old_poster = ("prayer", "post-i-molitva", "Пост и молитва", "2027-01-16", "11–15 января 2027")
+        with patch("apps.content.showcase_import.POSTERS", (old_poster, *POSTERS)):
+            import_showcase()
+        import_showcase()
+        self.assertContains(self.client.get("/about/"), "1995 году")
+        self.assertContains(self.client.get("/alpha/"), "одиннадцать недель")
+        self.assertContains(self.client.get("/visit/"), "mailto:office@kclc.ru")
+        self.assertContains(self.client.get("/locations/"), "8 Марта, 24Г")
+        self.assertContains(self.client.get("/events/"), "Клуб друзей")
+        self.assertContains(self.client.get("/"), "Церковь<br>Христианской<br>Жизни", html=True)
+        self.assertEqual(Announcement.objects.get(slug="post-i-molitva").status, "hidden")
+        Page.objects.filter(code="about").update(published_revision=None)
+        EventOccurrence.objects.filter(event__slug="club-2027-01-02").update(schedule_state="cancelled")
+        import_showcase()
+        self.assertNotContains(self.client.get("/about/"), "1995 году")
+        row = EventOccurrence.objects.get(event__slug="club-2027-01-02")
+        self.assertEqual(row.schedule_state, "cancelled")
 
     @override_settings(LOCAL_PRESENTATION=False)
     def test_disabled(self):

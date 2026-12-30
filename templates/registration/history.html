@@ -1,32 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Мои билеты и заказы — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
-  <a href="{% url 'account_profile' %}">Мой аккаунт</a>
+<section class="reading account-panel account-workspace booking-history">
+  <a class="account-return" href="{% url 'account_profile' %}">← Мой аккаунт</a>
   <h1>Мои билеты и заказы</h1>
-  <a href="{% url 'guest_tickets' %}">Найти гостевую запись по почте</a>
+  <div class="account-actions">
+    <a href="{% url 'events' %}">Календарь мероприятий</a>
+    <a href="{% url 'guest_tickets' %}">Найти гостевую запись по почте</a>
+  </div>
   {% if orders %}
     <h2>Заказы без билетов</h2>
+    <div class="history-list">
     {% for order in orders %}
       <article class="notice-card">
         <h3>{{ order.admission.occurrence.event.title }}</h3>
         <p>{% if order.state == "review" %}Идёт проверка{% elif order.state == "failed" %}Завершён без оплаты{% else %}Ожидается результат оплаты{% endif %}</p>
-        <a href="{% url 'order' order.pk %}">Открыть заказ от {{ order.created_at|date:"d.m.Y H:i" }}</a>
+        <a class="button" href="{% url 'order' order.pk %}">Открыть заказ от {{ order.created_at|date:"d.m.Y H:i" }}</a>
       </article>
     {% endfor %}
+    </div>
+    <div class="account-actions">
     {% if orders.has_previous %}<a href="?orders={{ orders.previous_page_number }}">Новые заказы</a>{% endif %}
     {% if orders.has_next %}<a href="?orders={{ orders.next_page_number }}">Ранние заказы</a>{% endif %}
+    </div>
   {% endif %}
   <h2>Подтверждённые записи</h2>
+  <div class="history-list">
   {% for row in page %}
     <article class="notice-card">
-      <h2>{{ row.admission.occurrence.event.title }}</h2>
+      <h3>{{ row.admission.occurrence.event.title }}</h3>
       {% include "components/meeting_time.html" with meeting=row.admission.occurrence %}
       {% if finance and row.purchase %}<p>{% if row.purchase.account_id == request.user.pk %}<a href="{% url 'order' row.purchase.pk %}">Открыть заказ</a>{% else %}Заказ № {{ row.purchase.pk }}{% endif %}</p>{% endif %}
-      <p><a href="{% url 'guest_receipt' row.pk %}">Открыть запись от {{ row.created_at|date:"d.m.Y H:i" }}</a></p>
+      <a class="button" href="{% url 'guest_receipt' row.pk %}">Открыть запись от {{ row.created_at|date:"d.m.Y H:i" }}</a>
     </article>
-  {% empty %}<p>Пока нет сохранённых записей.</p>{% endfor %}
+  {% empty %}
+    <div class="notice-card">
+      <p>Пока нет сохранённых записей.</p>
+      <p>Если вы записывались без аккаунта, найдите запись по почте и добавьте её в кабинет.</p>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="account-actions">
   {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
   {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее</a>{% endif %}
+  </div>
 </section>
 {% endblock %}

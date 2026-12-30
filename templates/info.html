@@ -2,7 +2,12 @@
 {% block title %}{{ title }} — kclc{% endblock %}
 {% block content %}
 {% load static %}
-{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/18.jpg' %}" alt="">{% endif %}
+{% if not preview %}
+  <div class="info-photo">
+    {% if code == "alpha" %}<img src="{% static 'kclc/brand/community.jpg' %}" alt="">
+    {% else %}<img src="{% static 'kclc/brand/18.jpg' %}" alt="">{% endif %}
+  </div>
+{% endif %}
 {% if preview %}
 <nav class="account-actions" aria-label="Предпросмотр">
   <a href="{% url 'cms_page' code %}">К редактору</a>
@@ -11,8 +16,12 @@
 {% if previous %}<p>Изменения относительно версии №{{ previous.version_number }} · {{ changes|join:", "|default:"различий нет" }}</p>{% endif %}
 <p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
 {% endif %}
-<article id="hall" class="reading{% if code == "visit" and not revision %} first-visit{% endif %}{% if phone %} preview-phone{% endif %}"><h1>{{ title }}</h1>
-{% if revision %}{{ revision.body|linebreaks }}{% elif code == "visit" %}
+<article id="hall" class="reading info-story{% if code == "visit" and not revision and not preview %} first-visit{% endif %}{% if phone %} preview-phone{% endif %}">
+<header class="info-heading">
+  <h1>{{ title }}</h1>
+  {% if revision %}<div class="info-lead">{{ revision.body|linebreaks }}</div>{% endif %}
+</header>
+{% if not revision and code == "visit" %}
 <div class="visit-card">
 <p class="service-hour">Воскресенье · 11:00</p>
 <p>Богослужение проходит в основном зале ДК «Комбайностроителей».</p>
@@ -20,29 +29,25 @@
 </div>
 <div class="visit-links"><a href="{% url 'events' %}">Расписание →</a><a href="{% url 'live' %}">Смотреть онлайн →</a></div>
 <section class="other-meetings">
-<h2>Ещё по воскресеньям</h2>
-<details><summary>10:30 · Левый берег</summary>
-<p>Конференц-зал отеля «Золотое сечение», остановка «Зенит».</p>
-{% include "components/address.html" with address="Красноярск, ул. Партизана Железняка, 38" %}</details>
-<details><summary>15:00 · Правый берег</summary><p>Цокольный этаж.</p>
-{% include "components/address.html" with address="Красноярск, ул. Свердловская, 3а" %}</details>
-<details><summary>17:00 · Молодёжное служение</summary><p>Вход со двора, цокольный этаж.</p>
-{% include "components/address.html" with address="Красноярск, ул. Робеспьера, 29" %}</details>
+<h2>Другие места встреч</h2>
+<p>Адреса филиалов и залов есть в <a href="{% url 'places' %}">справочнике</a>. Время конкретной встречи смотрите в <a href="{% url 'events' %}">календаре</a>.</p>
 </section>
 <script defer src="{% static 'kclc/js/address.js' %}"></script>
-{% elif code == "about" %}
+{% elif not revision and code == "about" %}
 <p>Церковь Христианской Жизни в Красноярске объединяет людей, которые хотят жить по Евангелию. По воскресеньям мы собираемся на богослужение, а в течение недели встречаемся в домашних группах.</p>
 <a class="button" href="{% url 'visit' %}">Как нас найти</a>
-{% else %}<p>На Альфа-курсе можно обсудить вопросы о жизни, вере и христианстве.</p>{% endif %}
+{% elif not revision %}<p>На Альфа-курсе можно обсудить вопросы о жизни, вере и христианстве.</p>{% endif %}
+{% if blocks %}<div class="info-blocks">{% endif %}
 {% for block in blocks %}
   {% if block.kind == "text" %}
-    <section><h2>{{ block.heading }}</h2>{{ block.text|linebreaks }}</section>
+    <section class="notice-card"><h2>{{ block.heading }}</h2>{{ block.text|linebreaks }}</section>
   {% elif block.kind == "faq" %}
     <details class="cms-question"><summary>{{ block.heading }}</summary>{{ block.text|linebreaks }}</details>
   {% elif block.kind == "visit" and code == "about" %}
     <p><a class="button" href="{% url 'visit' %}">{{ block.heading }}</a></p>
   {% endif %}
 {% endfor %}
+{% if blocks %}</div>{% endif %}
 {% if service %}<h2>Ближайшее богослужение</h2>{% include 'components/meeting.html' with meeting=service %}{% endif %}
 {% if code == "alpha" %}
   <section>
@@ -56,6 +61,12 @@
     {% if contacts %}<a href="{% url 'visit' %}#contacts">Уточнить участие у организаторов</a>{% endif %}
   </section>
 {% endif %}
-{% if code == 'visit' %}<section id="contacts"><h2>Контакты</h2>{% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Офис церкви · Бограда, 134, левое крыло, 3 этаж</p><div class="visit-links"><a href="tel:+73912811100">+7 (391) 281-11-00</a><span>office@kclc.ru</span></div>{% endfor %}</section>{% endif %}
+{% if code == 'visit' %}
+<section id="contacts">
+  <h2>Офис церкви</h2>
+  <p>Ул. Бограда, 134, левое крыло, 3-й этаж.</p>
+  {% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Телефон и почта уточняются.</p>{% endfor %}
+</section>
+{% endif %}
 </article>
 {% endblock %}

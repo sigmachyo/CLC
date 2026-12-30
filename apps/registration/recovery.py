@@ -11,6 +11,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.verification import _digest, _take_bucket, normalize_email
+from apps.events.models import Event, EventOccurrence
 from .models import Booking, Recovery, BookingAccess
 from .services import guard, owner
 
@@ -22,6 +23,23 @@ def account_scope(account):
         scope |= Q(purchase__account_id=account.pk,purchase__account__is_active=True,
                    purchase__account__auth_version=account.auth_version)
     return scope
+
+
+def next_account_booking(account):
+    return (
+        Booking.objects.filter(
+            account_scope(account),
+            admission__occurrence__event__status=Event.Status.PUBLISHED,
+            admission__occurrence__schedule_state=EventOccurrence.State.SCHEDULED,
+            admission__occurrence__effective_start_at__gte=timezone.now(),
+            participants__isnull=False,
+            participants__cancelled_at__isnull=True,
+        )
+        .select_related("admission__occurrence__event")
+        .order_by("admission__occurrence__effective_start_at", "pk")
+        .distinct()
+        .first()
+    )
 
 
 def owned(browser,account=None):

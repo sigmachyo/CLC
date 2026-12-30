@@ -14,7 +14,7 @@
   {% if live %}{% include "components/live.html" %}
   {% elif hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
-  {% elif hero_event %}
+  {% elif hero_event and not landing %}
   <div class="hero-copy"><h1>{{ hero_event.event.title }}</h1><p>{{ hero_event.effective_start_at|date:"j E, H:i" }} по Красноярску</p><a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% elif landing %}
   <div class="hero-copy">
@@ -63,7 +63,8 @@
 {% elif block.kind == "welcome" and not landing %}
 <section class="welcome section"><div><h2>{{ block.heading }}</h2><p>{{ block.text }}</p></div><a class="button" href="{% url 'visit' %}">Познакомиться</a></section>
 {% elif block.kind == "life" and landing %}
-<section class="discover section"><h2>Жизнь церкви</h2>
+<section class="discover section">
+<div class="section-heading"><h2>Жизнь церкви</h2><a href="{% url 'alpha' %}">Альфа-курс →</a></div>
 <div class="stories">
 <a href="{% url 'about' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/18.jpg' %}" alt=""><span>О церкви<small>Познакомиться с нами</small></span></a>
 <a href="{% url 'ministries' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/16.jpg' %}" alt=""><span>Служения<small>Найти своё дело</small></span></a>
@@ -75,6 +76,7 @@
   <div class="account-actions">
     <a class="button" href="{% url 'groups' %}">Домашние группы</a>
     <a class="button" href="{% url 'ministries' %}">Служения</a>
+    <a class="button" href="{% url 'alpha' %}">Альфа-курс</a>
   </div>
 </section>
 {% endif %}

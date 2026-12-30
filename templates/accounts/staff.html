@@ -9,17 +9,19 @@
     {% if events_section %}<a href="#meetings">Мероприятия</a>{% endif %}
     <a href="#access">Доступ и система</a>
   </nav>
-  <section id="today">
+  <section id="today" class="workspace-today">
   <h2>Сегодня</h2>
   {% if not reviews and not job_problems and not unmatched and not upcoming and not desk %}
     <p>Срочных задач нет.</p>
   {% endif %}
-  <div class="account-actions">
+  {% if create_notice or create_event or create_material or desk %}
+  <div class="account-actions work-actions">
     {% if create_notice %}<a class="button" href="{% url 'cms_notice_new' %}">Создать объявление</a>{% endif %}
     {% if create_event %}<a class="button" href="{% url 'cms_event_new' %}">Создать мероприятие</a>{% endif %}
     {% if create_material %}<a class="button" href="{% url 'cms_material' create_material %}">Добавить материал</a>{% endif %}
     {% if desk %}<a class="button gold" href="{% url 'desks' %}">Стойка регистрации</a>{% endif %}
   </div>
+  {% endif %}
   {% if reviews or job_problems or unmatched %}
     <section class="notice-card">
       <h3>Требует внимания</h3>
@@ -34,9 +36,14 @@
   {% endif %}
   {% if upcoming %}
     <h3>Ближайшие встречи</h3>
+    <ul class="work-queue">
     {% for row in upcoming %}
-      <p><a href="{% url 'cms_event' row.event.slug %}">{{ row.effective_start_at|date:"j E H:i" }} · {{ row.event.title }}</a></p>
+      <li><a href="{% url 'cms_event' row.event.slug %}">
+        <span>{{ row.event.title }}</span>
+        <time datetime="{{ row.effective_start_at|date:'c' }}">{{ row.effective_start_at|date:"j E H:i" }}</time>
+      </a></li>
     {% endfor %}
+    </ul>
   {% endif %}
   </section>
   <div class="work-sections">
@@ -69,14 +76,14 @@
       <h2>Доступ и система</h2>
       {% if "account" in modules %}<a href="{% url "account_support" %}">Поддержка аккаунта</a>{% endif %}
       {% if system_status %}<a href="{% url "system_status" %}">Состояние системы</a>{% endif %}
-  {% if keys %}<p><a href="{% url "staff_keys" %}">Добавить запасной ключ или отозвать потерянный</a></p>{% endif %}
-  {% if backup %}<p><a href="{% url "staff_codes" %}">Создать или отозвать резервные коды</a></p>{% endif %}
-  <p><a href="{% url "staff_devices" %}">Активные сеансы</a></p>
-  {% if journal %}<p><a href="{% url "staff_audit" %}">Журнал действий</a></p>{% endif %}
-  {% if manage %}<p><a href="{% url "staff_manage" %}">Управление разрешениями</a></p>{% endif %}
+      {% if keys %}<a href="{% url 'staff_keys' %}">Добавить запасной ключ или отозвать потерянный</a>{% endif %}
+      {% if backup %}<a href="{% url 'staff_codes' %}">Создать или отозвать резервные коды</a>{% endif %}
+      <a href="{% url 'staff_devices' %}">Активные сеансы</a>
+      {% if journal %}<a href="{% url 'staff_audit' %}">Журнал действий</a>{% endif %}
+      {% if manage %}<a href="{% url 'staff_manage' %}">Управление разрешениями</a>{% endif %}
     </section>
   </div>
-  <details>
+  <details class="work-permissions">
     <summary>Мои разрешения</summary>
   {% if limited %}<p>Показаны первые 100 разрешений.</p>{% endif %}
   <ul>{% for grant in grants %}

@@ -15,6 +15,8 @@ from apps.library.models import CatalogReference, LibraryAudit, Material, Source
 from apps.library.services import identity, link
 from .covers import stage_image, readable
 from .models import Announcement, AnnouncementAudit, AnnouncementRevision
+from .notices import record as record_notice
+from .showcase_church import import_church
 
 DATA = Path(__file__).with_name("showcase_data")
 ACTOR = uuid5(NAMESPACE_URL, "urn:kclc:showcase:import")
@@ -22,9 +24,6 @@ CHECKED = datetime(2026, 12, 29, 20, tzinfo=timezone.utc)
 # Review deadline for the local simulation, not a licence for publication.
 REVIEW = CHECKED + timedelta(days=90)
 POSTERS = (
-    ("prayer", "post-i-molitva", "Пост и молитва", "2027-01-16",
-     "11–15 января 2027 · Красноярск\nДом науки и техники, ул. Урицкого, 61.\n\n"
-     "Время начала встреч уточните в церкви."),
     ("conference", "mens-conference-2027", "Мужская конференция", "2027-02-28",
      "27 февраля 2027 · Красноярск · Участие бесплатное\n\n"
      "Встретимся, чтобы вместе поразмышлять над словами Христа о служении и поговорить о том, "
@@ -35,6 +34,14 @@ POSTERS = (
 
 
 def import_posters(files):
+    # Keep the older poster in editorial history while the calendar dates are reconciled.
+    prayer = Announcement.objects.select_for_update().filter(
+        slug="post-i-molitva", status="published", generation=1, live_version=1,
+        cover__creator=ACTOR,
+    ).first()
+    if prayer:
+        prayer.status = "hidden"
+        record_notice(prayer, ACTOR, "hide", prayer.live_version)
     for position, (filename, slug, title, end, summary) in enumerate(POSTERS):
         until = datetime.fromisoformat(end + "T00:00:00+07:00")
         if until <= clock.now():
@@ -105,3 +112,4 @@ def import_showcase():
     with ExitStack() as files, transaction.atomic():
         import_posters(files)
         import_catalog()
+        import_church(ACTOR, CHECKED)

@@ -121,6 +121,10 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Создать ключ", exact=True).click()
             page.get_by_text("Подтвердить вход", exact=True).click()
             page.wait_for_url(origin + "/staff/")
+            for width in (320, 1440, 390):
+                page.set_viewport_size({"width": width, "height": 844})
+                self.assertEqual(page.locator("main h1").inner_text(), "Рабочий стол")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             page.goto(origin + "/staff/keys/")
             page.get_by_text("Добавить запасной ключ", exact=True).click()
             presence(original, False)
@@ -613,6 +617,15 @@ class BrowserTests(TransactionTestCase):
             guest.get_by_text("Билет участника 1",exact=True).click()
             guest.locator("img.ticket-qr").evaluate("img => img.decode()")
             self.assertTrue(guest.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            for width in (320, 1440):
+                guest.set_viewport_size({"width": width, "height": 844})
+                for path in ("/profile/bookings/", "/profile/"):
+                    response = guest.goto(origin + path)
+                    self.assertEqual(response.status, 200, (width, path))
+                    self.assertTrue(guest.evaluate("document.documentElement.scrollWidth <= innerWidth"),
+                                    (width, path))
+                guest.get_by_role("link", name="Открыть запись", exact=True).click()
+                guest.wait_for_url("**/join/receipt/**")
             guest.close()
             page.goto(origin+"/manage/support/")
             for label in ("Заблокировать вход","Снять блокировку"):

@@ -156,11 +156,13 @@ def profile(request):
         request.session["profile_saved"] = True
         return redirect("account_profile")
     from .social import choices
+    from apps.registration.recovery import next_account_booking
     email = request.user.emails.filter(verified_at__isnull=False).values_list("email", flat=True).first()
     return render(request, "accounts/profile.html", {
         "form": form,
         "issuers": choices(request),
         "email": email,
+        "next_booking": next_account_booking(request.user) if settings.ENABLE_REGISTRATION_SANDBOX else None,
         "saved": request.method == "GET" and request.session.pop("profile_saved", False),
     })
 
