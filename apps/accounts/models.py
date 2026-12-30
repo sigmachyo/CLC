@@ -4,6 +4,10 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+
+from .fields import CredentialIDField
+
+
 class Account(AbstractBaseUser):
     support_blocked_at=models.DateTimeField(null=True,blank=True)
 
@@ -204,7 +208,7 @@ class StaffChallenge(models.Model):
 
 class StaffPasskey(models.Model):
     staff = models.ForeignKey(StaffAccess, on_delete=models.CASCADE)
-    credential = models.BinaryField(unique=True, max_length=1023)
+    credential = CredentialIDField(unique=True, max_length=1023)
     public_key = models.BinaryField()
     counter = models.PositiveBigIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
