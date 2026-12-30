@@ -35,8 +35,8 @@ def export(item):
     bg, ink, accent = PALETTES[item.day.toordinal()%len(PALETTES)]
     image = Image.new("RGB",(1080,1350),bg)
     draw = ImageDraw.Draw(image)
-    sans = str(settings.VERSE_FONT_DIR / "DejaVuSans.ttf")
-    serif = str(settings.VERSE_FONT_DIR / "DejaVuSerif.ttf")
+    sans = str(settings.VERSE_FONT_DIR / settings.VERSE_SANS_FONT_NAME)
+    serif = str(settings.VERSE_FONT_DIR / settings.VERSE_SERIF_FONT_NAME)
     caption = ImageFont.truetype(sans,30)
     draw.text((86,85),"kclc    /    СТИХ ДНЯ",font=caption,fill=accent)
     draw.text((994,85),item.day.strftime("%d.%m.%Y"),font=caption,fill=accent,anchor="ra")

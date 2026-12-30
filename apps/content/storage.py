@@ -1,4 +1,5 @@
 """One private local sandbox volume. Writers and orphan checks share a lease."""
+import errno
 import os
 import re
 import time
@@ -17,15 +18,24 @@ LIMIT = 2048
 
 @contextmanager
 def volume():
-    import fcntl
     if connection.in_atomic_block:
         raise ValidationError("Хранилище требует отдельной транзакции.")
     root = Path(settings.EDITORIAL_STORAGE)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (root / ".lease").open("a+b") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
+            if os.name == "nt":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if not isinstance(exc, BlockingIOError) and (os.name != "nt" or exc.errno != errno.EACCES):
+                raise
             raise ValidationError("Хранилище занято. Повторите позже.") from exc
         yield root
 

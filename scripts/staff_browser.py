@@ -5,6 +5,8 @@ import secrets
 import ssl
 import threading
 from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 from cryptography import x509
@@ -36,12 +38,19 @@ def local_https(*,with_ca=False):
             .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
             .sign(key, hashes.SHA256()))
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    with os.fdopen(os.memfd_create("sandbox"), "wb") as pem:
-        pem.write(cert.public_bytes(serialization.Encoding.PEM))
-        pem.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                                    serialization.NoEncryption()))
-        pem.flush()
-        tls.load_cert_chain(f"/proc/self/fd/{pem.fileno()}")
+    cert_pem = cert.public_bytes(serialization.Encoding.PEM)
+    key_pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                serialization.NoEncryption())
+    if hasattr(os, "memfd_create"):
+        with os.fdopen(os.memfd_create("sandbox"), "wb") as pem:
+            pem.write(cert_pem + key_pem)
+            pem.flush()
+            tls.load_cert_chain(f"/proc/self/fd/{pem.fileno()}")
+    else:
+        with TemporaryDirectory(prefix="kclc-browser-tls-") as directory:
+            pem_path = Path(directory) / "sandbox.pem"
+            pem_path.write_bytes(cert_pem + key_pem)
+            tls.load_cert_chain(pem_path)
     handler = StaticFilesHandler(get_wsgi_application())
     def app(environ, start):
         environ["HTTPS"] = "on"
@@ -54,7 +63,7 @@ def local_https(*,with_ca=False):
         thread.start()
         try:
             with override_settings(STAFF_ORIGIN=origin):
-                yield (origin,cert.public_bytes(serialization.Encoding.PEM).decode("ascii")) if with_ca else origin
+                yield (origin, cert_pem.decode("ascii")) if with_ca else origin
         finally:
             server.shutdown()
             thread.join()
@@ -63,8 +72,6 @@ def local_https(*,with_ca=False):
 @override_settings(**SANDBOX, ENABLE_REGISTRATION_SANDBOX=True, ENABLE_FINANCE_SANDBOX=True)
 class BrowserTests(TransactionTestCase):
     def test_staff(self):
-        from pathlib import Path
-        from tempfile import TemporaryDirectory
         from apps.content.test_covers import fixture
         root = self.enterContext(TemporaryDirectory())
         self.enterContext(override_settings(EDITORIAL_STORAGE=Path(root)))

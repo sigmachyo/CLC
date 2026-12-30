@@ -9,6 +9,11 @@ DATABASES = {"default": postgres_config() if os.getenv("DB_NAME") else {
 }}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
+if os.name == "nt":
+    VERSE_FONT_DIR = Path(os.environ["WINDIR"]) / "Fonts"
+    VERSE_SANS_FONT_NAME = "arial.ttf"
+    VERSE_SERIF_FONT_NAME = "times.ttf"
+
 ENABLE_LOCAL_AUTH_SANDBOX = os.getenv("KCLC_AUTH_SANDBOX") == "1"
 VERIFICATION_HMAC_KEY = os.getenv("VERIFICATION_HMAC_KEY") or secrets.token_urlsafe(48)
 

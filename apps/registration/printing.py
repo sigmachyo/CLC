@@ -22,7 +22,8 @@ def pdf(ticket):
     image=qr(ticket)
     with _render_lock:
         if "TicketSans" not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont("TicketSans",str(settings.VERSE_FONT_DIR/"DejaVuSans.ttf")))
+            font_path = settings.VERSE_FONT_DIR / settings.VERSE_SANS_FONT_NAME
+            pdfmetrics.registerFont(TTFont("TicketSans", str(font_path)))
         output=BytesIO()
         sheet=Canvas(output,pagesize=A4,pageCompression=1)
         sheet.setTitle("kclc")
