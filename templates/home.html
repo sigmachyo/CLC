@@ -81,5 +81,13 @@
 </section>
 {% endif %}
 {% endfor %}
+{% if recent_materials %}
+<section class="section" aria-labelledby="latest-media">
+  <div class="section-heading"><h2 id="latest-media">Из медиатеки</h2><a href="{% url 'library' %}">Все записи →</a></div>
+  <div class="library-grid">{% for item in recent_materials %}
+    {% include 'components/material_card.html' %}
+  {% endfor %}</div>
+</section>
+{% endif %}
 {% if phone %}</div>{% endif %}
 {% endblock %}

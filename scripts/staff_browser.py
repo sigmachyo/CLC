@@ -438,7 +438,8 @@ class BrowserTests(TransactionTestCase):
             from PIL import Image
             import pyotp
             import zxingcpp
-            synthetic_code = zxingcpp.read_barcode(Image.open(BytesIO(page.locator("img.ticket-qr").screenshot()))).text
+            ticket_image = page.locator("img.ticket-qr").screenshot()
+            synthetic_code = zxingcpp.read_barcode(Image.open(BytesIO(ticket_image))).text
             def scan_fixture():
                 from apps.registration.models import Ticket
                 from django.db import close_old_connections
@@ -474,10 +475,13 @@ class BrowserTests(TransactionTestCase):
             scanner.get_by_text("Подтвердить", exact=True).click()
             scanner.wait_for_url(origin + "/staff/")
             scanner.goto(origin + desk_path)
-            for result in ("Вход отмечен", "Вход уже отмечен"):
-                scanner.fill("[name=code]", synthetic_code)
-                scanner.get_by_text("Проверить и отметить вход",exact=True).click()
-                scanner.get_by_text(result, exact=True).wait_for()
+            scanner.locator("#camera-photo").set_input_files({
+                "name": "ticket.png", "mimeType": "image/png", "buffer": ticket_image,
+            })
+            scanner.get_by_text("Вход отмечен", exact=True).wait_for()
+            scanner.fill("[name=code]", synthetic_code)
+            scanner.get_by_text("Проверить и отметить вход",exact=True).click()
+            scanner.get_by_text("Вход уже отмечен", exact=True).wait_for()
             guest = browser.new_page(ignore_https_errors=True, viewport={"width":320,"height":640})
             guest.set_default_timeout(5000)
             guest.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())

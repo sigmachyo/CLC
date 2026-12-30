@@ -1,0 +1,7 @@
+<a class="record {{ item.kind }}" href="{% url 'material' item.pk %}">
+        <div><small>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}</small>
+        {% if item.duration %}<span>{{ item.runtime }}</span>{% endif %}</div>
+        <h3>{{ item.title }}</h3>
+        {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
+        {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
+      </a>

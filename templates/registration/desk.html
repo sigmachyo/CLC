@@ -16,15 +16,19 @@
   {% if lookup %}<p><a href="{% url "desk_lookup" meeting.public_id %}">Найти участника</a></p>{% endif %}
   {% if onsite %}<p><a href="{% url "desk_register" meeting.public_id %}">Оформить на стойке</a></p>{% endif %}
   {% if scan %}
-  <div id="camera" hidden>
+  <div id="camera" class="camera-panel" hidden>
+    <h2>Проверка билета</h2>
+    <p>Попросите участника открыть билет и наведите камеру на QR целиком.</p>
     <button type="button" class="button" id="start-camera">Сканировать камерой</button>
     <video id="feed" playsinline muted hidden></video>
-    <p id="camera-message" role="status"></p>
+    <label class="camera-photo">Проверить по снимку <input id="camera-photo" type="file" accept="image/*" capture="environment"></label>
+    <p id="camera-message" role="status" aria-live="polite"></p>
   </div>
+  <script defer src="{% static "kclc/vendor/jsqr/jsQR.js" %}"></script>
   <script defer src="{% static "kclc/scan.js" %}"></script>
   <form method="post" class="account-form" autocomplete="off">{% csrf_token %}
     <label for="scan">Код из QR со сканера</label>
-    <input id="scan" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="46" autofocus required>
+    <input id="scan" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="46" required>
     <button class="button">Проверить и отметить вход</button>
   </form>
   <p>Допускайте только после ответа «Вход отмечен». Если связь прервалась, проверьте результат повторно.</p>

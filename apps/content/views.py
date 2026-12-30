@@ -23,7 +23,9 @@ def home_context(revision=None,offset=0,layout=None):
     from .editorial import home_defaults,snapshot
     landing = layout is None and revision is None
     layout=layout or (snapshot(revision) if revision else home_defaults())
+    from apps.library.services import visible
     return dict(homepage_data(offset=offset),intro=layout, landing=landing,
+        recent_materials=visible().select_related("catalog")[:3] if landing else (),
         sections=[block for block in layout["blocks"] if not block["hidden"]])
 
 @require_safe
