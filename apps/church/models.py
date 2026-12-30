@@ -50,7 +50,7 @@ class RegionalChurch(models.Model):
         constraints = [models.CheckConstraint(condition=Q(approved=False) | (
             Q(verified_at__isnull=False, withdrawn_at=None) & ~Q(city="") & ~Q(name="") &
             (~Q(email="") | ~Q(website=""))), name="region_source_required")]
-        indexes = [models.Index(fields=["city", "name", "id"], condition=Q(approved=True), name="region_order")]
+        indexes = [models.Index(fields=["approved","city","name","id"], name="region_order")]
 
 
 class DirectoryEntry(models.Model):
@@ -132,7 +132,7 @@ class HomeGroup(models.Model):
             models.CheckConstraint(condition=Q(weekday=None, clock=None) |
                 Q(weekday__isnull=False, weekday__range=(1,7), clock__isnull=False), name="group_time"),
         ]
-        indexes = [models.Index(fields=["district","category","id"], condition=Q(status="published"),
+        indexes = [models.Index(fields=["status","district","category","id"],
                                 name="group_directory")]
 
 
@@ -195,7 +195,7 @@ class Ministry(models.Model):
             models.CheckConstraint(condition=(Q(draft_cover=None) | ~Q(draft={})) &
                 (~Q(status="withdrawn") | Q(cover=None,draft_cover=None)),name="ministry_cover_state"),
         ]
-        indexes = [models.Index(fields=["direction","title","id"], condition=Q(status="published"),
+        indexes = [models.Index(fields=["status","direction","title","id"],
                                 name="ministry_directory")]
 
 

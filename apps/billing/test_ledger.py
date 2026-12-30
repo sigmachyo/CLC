@@ -1,9 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.models import PermissionGrant
@@ -52,7 +51,7 @@ class LedgerTests(TransactionTestCase):
         self.assertEqual(report["number"],0)
         self.assertFalse(Ticket.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_over_limit(self):
         self.grant()
         settlement.simulate(self.pk,"success")

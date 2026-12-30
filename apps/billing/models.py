@@ -103,8 +103,8 @@ class Order(models.Model):
                 name="order_fulfillment"),
         ]
         indexes=[models.Index(fields=["state","review_at"],name="order_recheck"),
-            models.Index(fields=["account","-created_at","id"],condition=Q(account__isnull=False),name="orders_by_account"),
-            models.Index(fields=["email","-created_at","id"],condition=Q(state__in=["pending","review"]),
+            models.Index(fields=["account","-created_at","id"],name="orders_by_account"),
+            models.Index(fields=["email","state","-created_at","id"],
                          name="open_order_recovery")]
 
 
@@ -190,7 +190,7 @@ class PaymentCheck(models.Model):
     class Meta:
         indexes=[
             models.Index(fields=["attempt","-checked_at","-signal"],name="payment_recent_check"),
-            models.Index(fields=["attempt"],condition=Q(result="conflict"),name="payment_conflict"),
+            models.Index(fields=["attempt","result"],name="payment_conflict"),
         ]
         constraints=[models.CheckConstraint(condition=Q(result__in=["pending","success","failed","unknown",
             "mismatch","conflict","review"]),name="payment_check_result")]
@@ -281,7 +281,7 @@ class PaymentSignal(models.Model):
     unmatched = models.BooleanField(default=False)
 
     class Meta:
-        indexes=[models.Index(fields=["received_at","event_id"],condition=Q(unmatched=True),name="unmatched_signals")]
+        indexes=[models.Index(fields=["unmatched","received_at","event_id"],name="unmatched_signals")]
         constraints = [
             models.CheckConstraint(condition=Q(event__in=["payment.succeeded","payment.canceled"]),
                                    name="local_signal_type"),

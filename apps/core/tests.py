@@ -3,7 +3,7 @@ from threading import Barrier
 from datetime import timedelta
 from unittest import skipUnless
 from django.db import transaction, connection, close_old_connections
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.utils import timezone
 from .jobs import claim_job,execute_claim,fail_claim,schedule_auth_cleanup,mark_unclaimable
 from .models import Job
@@ -27,8 +27,8 @@ class QueueBaseTests(TestCase):
     def test_worker_refuses_sqlite(self):
         with self.assertRaises(RuntimeError): claim_job()
 
-@skipUnless(connection.vendor=="postgresql","requires PostgreSQL")
-class PostgreSQLQueueTests(TransactionTestCase):
+@skipUnlessDBFeature("has_select_for_update_skip_locked")
+class ConcurrentQueueTests(TransactionTestCase):
     def setUp(self):
         self.now=timezone.now()
         self.job=schedule_auth_cleanup(self.now)

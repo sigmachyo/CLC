@@ -12,6 +12,8 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 
+from apps.core.db import retry_mysql_deadlock
+
 from .mfa import audit
 from .models import Account, SocialFlow, SocialIdentity, StaffAccess
 from .verification import _digest, _require_sandbox, _take_bucket
@@ -43,6 +45,7 @@ def valid_owner(owner):
     return owner and owner.is_active and not StaffAccess.objects.filter(account=owner).exists()
 
 
+@retry_mysql_deadlock
 @transaction.atomic
 def begin(provider, action, browser, owner, password=""):
     guard(provider)

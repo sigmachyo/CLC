@@ -56,23 +56,33 @@ def load_public_examples():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-only", action="store_true")
-    parser.add_argument("--postgres", action="store_true", help="Local socket, kclc_showcase only")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--postgres", action="store_true", help="Local socket, kclc_showcase only")
+    backend.add_argument("--mysql", action="store_true", help="Local loopback, kclc_showcase only")
     args = parser.parse_args()
     os.environ["DJANGO_SETTINGS_MODULE"] = "kclc.settings.development"
-    for name in ("DB_NAME", "KCLC_AUTH_SANDBOX", "KCLC_REGISTRATION_SANDBOX",
+    for name in ("DB_ENGINE", "DB_NAME", "KCLC_AUTH_SANDBOX", "KCLC_REGISTRATION_SANDBOX",
                  "KCLC_FINANCE_SANDBOX", "DJANGO_SECRET_KEY"):
         os.environ.pop(name, None)
     import django
     from django.conf import settings
     from django.core.management import call_command
 
+    directory = "demo"
     if args.postgres:
         if not os.environ.get("DB_HOST", "").startswith("/"):
             parser.error("Нужен локальный Unix-сокет PostgreSQL")
         os.environ["DB_NAME"] = "kclc_showcase"
-    root = Path(__file__).resolve().parent / "private" / ("demo-pg" if args.postgres else "demo")
+        directory = "demo-pg"
+    if args.mysql:
+        if os.environ.get("DB_HOST") != "127.0.0.1":
+            parser.error("Нужен локальный MySQL на 127.0.0.1")
+        os.environ["DB_ENGINE"] = "mysql"
+        os.environ["DB_NAME"] = "kclc_showcase"
+        directory = "demo-mysql"
+    root = Path(__file__).resolve().parent / "private" / directory
     root.mkdir(exist_ok=True, parents=True, mode=0o700)
-    if not args.postgres:
+    if directory == "demo":
         settings.DATABASES["default"]["NAME"] = root / "show.sqlite3"
     settings.EDITORIAL_STORAGE = root / "covers"
     settings.LOCAL_PRESENTATION = True

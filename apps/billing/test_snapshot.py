@@ -11,7 +11,7 @@ from .management.commands.check_sandbox_ledger import inspect_snapshot
 from .models import Order
 
 
-@skipUnless(connection.vendor=="postgresql","read only snapshot")
+@skipUnless(connection.vendor in ("postgresql", "mysql"), "read only snapshot")
 @override_settings(**SANDBOX,ENABLE_REGISTRATION_SANDBOX=True,ENABLE_FINANCE_SANDBOX=True)
 class SnapshotTests(TransactionTestCase):
     rate=test_settlement.SettlementTests.rate

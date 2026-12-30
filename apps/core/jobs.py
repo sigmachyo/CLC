@@ -1,4 +1,4 @@
-"""Transactional local PostgreSQL jobs. External provider calls are NOT supported here."""
+"""Transactional local jobs. External provider calls are NOT supported here."""
 from dataclasses import dataclass
 from django.conf import settings
 from datetime import timedelta, timezone as utc_timezone
@@ -14,9 +14,9 @@ class Claim:
     job_id: int
     generation: int
 
-def require_postgres():
-    if connection.vendor != "postgresql":
-        raise RuntimeError("Durable concurrent workers require PostgreSQL.")
+def require_worker_database():
+    if not connection.features.has_select_for_update_skip_locked:
+        raise RuntimeError("Durable concurrent workers require row locks with SKIP LOCKED.")
 
 def schedule_auth_cleanup(now=None):
     """Deterministic hourly job; caller may include operation in a transaction."""
@@ -28,7 +28,7 @@ def schedule_auth_cleanup(now=None):
 
 @transaction.atomic
 def mark_unclaimable(now=None,limit=100):
-    require_postgres()
+    require_worker_database()
     if not 1<=limit<=500: raise ValueError("Invalid batch")
     now=now or timezone.now()
     # Do not terminate an in-flight job that still has a valid lease.
@@ -46,7 +46,7 @@ def mark_unclaimable(now=None,limit=100):
 
 @transaction.atomic
 def claim_job(now=None):
-    require_postgres()
+    require_worker_database()
     now=now or timezone.now()
     eligible=Job.objects.filter(Q(state="queued")|Q(state="running",lease_until__lte=now),
                                  available_at__lte=now,expires_at__gt=now,attempts__lt=F("max_attempts"))
@@ -92,7 +92,7 @@ def _owned(job,claim,now):
     return job.state==Job.State.RUNNING and job.lease_generation==claim.generation and job.lease_until>now and job.expires_at>now
 
 def execute_claim(claim, now=None):
-    require_postgres()
+    require_worker_database()
     if Job.objects.filter(pk=claim.job_id, kind=Job.Kind.OTP).exists():
         from .otp import deliver
         return deliver(claim)
@@ -102,7 +102,7 @@ def execute_claim(claim, now=None):
 @transaction.atomic
 def _execute_local(claim,now=None):
     """Hold only a local DB transaction: side effects and completion commit together."""
-    require_postgres()
+    require_worker_database()
     now=now or timezone.now()
     job=Job.objects.select_for_update().get(pk=claim.job_id)
     if not _owned(job,claim,now): return False
@@ -141,7 +141,7 @@ def _execute_local(claim,now=None):
 @transaction.atomic
 def fail_claim(claim,now=None):
     """Only for this internal DB job after full rollback, never external unknown outcomes."""
-    require_postgres()
+    require_worker_database()
     now=now or timezone.now()
     job=Job.objects.select_for_update().get(pk=claim.job_id)
     if not _owned(job,claim,now): return False

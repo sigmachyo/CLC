@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from django.db import connection,close_old_connections
 import csv
 from datetime import timedelta
 from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from webauthn import generate_authentication_options
 
@@ -72,7 +71,7 @@ class ExportTests(TransactionTestCase):
         rows=list(csv.reader(payload.splitlines(),delimiter=";"))
         self.assertEqual(rows[1][6:11],["1","10005","10005","0","10005"])
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_racing_downloads(self):
         self.grant()
         token=self.review()

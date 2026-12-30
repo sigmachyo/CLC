@@ -1,11 +1,10 @@
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
-from django.db import connection, connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.utils import timezone
 
 from . import social
@@ -99,7 +98,7 @@ class SocialSandbox(TransactionTestCase):
         self.assertEqual(self.complete("vk",state).status_code,400)
         self.assertFalse(SocialIdentity.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_one_subject_two_confirmations(self):
         barrier = Barrier(2)
         def run(_):

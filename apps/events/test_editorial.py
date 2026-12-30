@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -96,7 +95,7 @@ class EventEditorTests(TransactionTestCase):
         self.assertTrue(EventAudit.objects.filter(action="blocked").exists())
         self.assertFalse(EventOccurrence.objects.exists())
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_racing_publications(self):
         self.save()
         barrier = Barrier(2)
@@ -143,7 +142,7 @@ class EventEditorTests(TransactionTestCase):
         self.assertNotContains(self.client.get("/events/", {"day": first.nominal_local_date, "span": 1}), "Конференция")
         self.assertEqual(event.occurrences.count(), 1)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_parallel_references(self):
         from .resolver import pin, upcoming_virtual
         self.save(interval_weeks=1)
@@ -211,7 +210,7 @@ class EventEditorTests(TransactionTestCase):
             apply(self.key, token, event.pk)
         self.assertEqual(event.occurrences.get().schedule_state, "scheduled")
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_cancel_race(self):
         from .exceptions import review, apply
         self.save()
@@ -276,7 +275,7 @@ class EventEditorTests(TransactionTestCase):
         self.assertTrue(row.preserved)
         self.assertEqual(row.effective_start_at, before)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_series_race(self):
         from .series import review, apply
         event, row, data = self.series_setup()

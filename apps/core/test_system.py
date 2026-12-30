@@ -2,10 +2,9 @@ from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from django.core.management import call_command
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from apps.accounts.tests import SANDBOX
 from apps.accounts.models import PermissionGrant
@@ -43,7 +42,7 @@ class SystemTests(TransactionTestCase):
         grant.save(update_fields=["revoked_at"])
         self.assertEqual(self.client.get(self.path,secure=True).status_code,403)
 
-    @skipUnless(connection.vendor=="postgresql","worker leases")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_commands(self):
         self.grant()
         call_command("schedule_kclc_jobs")
@@ -51,7 +50,7 @@ class SystemTests(TransactionTestCase):
             call_command("run_kclc_worker",once=True)
         self.assertContains(self.client.get(self.path,secure=True),"Недавно работал",count=2)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_racing_updates(self):
         barrier=Barrier(2)
         now=timezone.now()

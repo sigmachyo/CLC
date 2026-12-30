@@ -18,10 +18,10 @@ def editor(key, capabilities, *, write=False, event_id=None, occurrence_id=None)
         StaffAccess.objects.select_for_update().get(account_id=owner)
         if not StaffSession.objects.select_for_update().filter(pk=key).first():
             raise PermissionDenied
-    now = timezone.now()
-    session = valid_session(key, now)
+    session = valid_session(key)
     if not session:
         raise PermissionDenied
+    now = timezone.now()
     scope = Q(scope_type="global")
     if event_id is not None:
         scope |= Q(scope_type="event", event_id=event_id)

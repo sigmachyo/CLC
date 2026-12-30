@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings,Client
+from django.test import TransactionTestCase,override_settings,Client, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -64,7 +63,7 @@ class CheckoutTests(TransactionTestCase):
         self.assertEqual(guest.get(f"/tickets/{ticket.pk}/1.png",secure=True).status_code,200)
         self.assertContains(guest.get(f"/tickets/{ticket.pk}/",secure=True),rate.title)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_last_discount(self):
         rate=self.rate()
         pricing.update(self.key,self.policy,"promo",0,dict(self.common,code="ONE",rates=[rate.pk],percent=10,quota=1))

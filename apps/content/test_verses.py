@@ -4,13 +4,12 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 
 from PIL import Image
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -94,7 +93,7 @@ class VerseTests(TransactionTestCase):
         with self.assertRaises(PermissionDenied):
             verses.decide(self.key,item.pk,3,"revoke",True)
 
-    @skipUnless(connection.vendor=="postgresql","advisory lock")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_two_planners(self):
         self.approved(0)
         self.approved(1)

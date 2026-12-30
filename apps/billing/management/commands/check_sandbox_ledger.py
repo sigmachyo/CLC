@@ -13,8 +13,8 @@ from apps.billing.ledger import total
 @transaction.atomic
 def inspect_snapshot():
     guard()
-    if connection.vendor!="postgresql":
-        raise CommandError("PostgreSQL required")
+    if connection.vendor not in ("postgresql", "mysql"):
+        raise CommandError("PostgreSQL or MySQL required")
     with connection.cursor() as cursor:
         cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
     orders=Order.objects.annotate(line_sum=Sum("lines__total"),size=Count("lines"))

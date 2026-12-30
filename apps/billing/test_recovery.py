@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core import mail
 from django.db import connection,close_old_connections
-from django.test import Client,TransactionTestCase,override_settings
+from django.test import Client,TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -55,7 +54,7 @@ class OrderRecoveryTests(TransactionTestCase):
         self.assertContains(self.find(Client()),"Платёж проверяется")
         self.assertEqual(OrderAccess.objects.count(),1)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_race(self):
         settlement.simulate(self.pk,"success")
         browser=uuid4()

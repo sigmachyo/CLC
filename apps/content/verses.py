@@ -8,16 +8,15 @@ from django.db.models import Max, Q
 from django.utils import timezone
 
 from apps.accounts.editorial import editor
-from .models import Verse, VerseAudit, VerseDay
+from .models import Verse, VerseAudit, VerseCalendarLock, VerseDay
 
 CAPS = ("verse.edit","verse.manage")
 DAYS = 7
 
 
 def lock_calendar():
-    if connection.vendor=="postgresql":
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT pg_advisory_xact_lock(740901)")
+    if connection.features.has_select_for_update:
+        VerseCalendarLock.objects.select_for_update().get_or_create(pk=1)
 
 
 def allowed(day):

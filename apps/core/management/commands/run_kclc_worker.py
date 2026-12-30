@@ -3,14 +3,14 @@ import time
 import signal
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
-from apps.core.jobs import require_postgres,mark_unclaimable,claim_job,execute_claim,fail_claim
+from apps.core.jobs import require_worker_database,mark_unclaimable,claim_job,execute_claim,fail_claim
 
 class Command(BaseCommand):
-    help="PostgreSQL-only local maintenance worker. No real email/payment jobs enabled."
+    help="Run the local maintenance worker. Real email and payment jobs are disabled."
     def add_arguments(self,parser):
         parser.add_argument("--once",action="store_true")
     def handle(self,*args,**options):
-        require_postgres()
+        require_worker_database()
         stopping=False
         next_pulse=0
         def stop(*_):

@@ -1,9 +1,8 @@
 from datetime import timedelta
-from unittest import skipUnless
 from unittest.mock import patch
 
 from django.db import connection,DatabaseError
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 
 from apps.accounts.tests import SANDBOX
 from apps.core.jobs import claim_job,execute_claim,fail_claim
@@ -14,7 +13,7 @@ from .models import PaymentCheck,ReceiptFact
 from .polling import enqueue
 
 
-@skipUnless(connection.vendor=="postgresql","worker leases")
+@skipUnlessDBFeature("has_select_for_update_skip_locked")
 @override_settings(**SANDBOX,ENABLE_REGISTRATION_SANDBOX=True,ENABLE_FINANCE_SANDBOX=True)
 class PollingTests(TransactionTestCase):
     rate=test_settlement.SettlementTests.rate

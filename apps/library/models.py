@@ -4,6 +4,9 @@ from django.db import models
 from django.db.models import Q, F
 
 
+from apps.core.constraints import conditional_key
+
+
 class Material(models.Model):
     class Kind(models.TextChoices):
         SERVICE = "service","Богослужения"
@@ -38,7 +41,7 @@ class Material(models.Model):
                 (Q(status="published",published_at__isnull=False) & ~Q(title="")),name="library_publication"),
             models.CheckConstraint(condition=Q(duration=None)|Q(duration__range=(1,86400)),name="library_duration"),
         ]
-        indexes = [models.Index(fields=["-published_at","id"],condition=Q(status="published"),name="library_latest")]
+        indexes = [models.Index(fields=["status","-published_at","id"],name="library_latest")]
 
 
 class CatalogReference(models.Model):
@@ -177,7 +180,7 @@ class BroadcastAudit(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["broadcast","generation"],name="live_audit_generation"),
-            models.UniqueConstraint(fields=["source"], condition=Q(action="extend"), name="live_one_extension"),
+            models.UniqueConstraint(conditional_key(Q(action="extend"), models.F("source")), name="live_one_extension"),
             models.CheckConstraint(condition=Q(action__in=["bind","live","extend","ended","block","hide"]) &
                                    ~Q(reason=""),name="live_audit_action"),
         ]

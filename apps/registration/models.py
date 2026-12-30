@@ -5,6 +5,9 @@ from django.db import models
 from django.db.models import Q, F
 
 
+from apps.core.constraints import conditional_key
+
+
 class Admission(models.Model):
     on_site = models.BooleanField(default=False)
     ticketed = models.BooleanField(default=False)
@@ -111,10 +114,9 @@ class RegistrationAudit(models.Model):
             models.CheckConstraint(condition=Q(action="configure",actor__isnull=False,booking=None,participant=None) |
                 Q(action="confirm",booking__isnull=False,participant=None) |
                 Q(action="cancel",booking__isnull=False,participant__isnull=False),name="registration_audit_scope"),
-            models.UniqueConstraint(fields=["admission","generation"],condition=Q(action="configure"),
-                                    name="admission_version_audit"),
-            models.UniqueConstraint(fields=["booking"],condition=Q(action="confirm"),name="booking_confirmation"),
-            models.UniqueConstraint(fields=["participant"],condition=Q(action="cancel"),name="registration_cancel"),
+            models.UniqueConstraint(conditional_key(Q(action="configure"), models.F("admission")), "generation", name="admission_version_audit"),
+            models.UniqueConstraint(conditional_key(Q(action="confirm"), models.F("booking")), name="booking_confirmation"),
+            models.UniqueConstraint(conditional_key(Q(action="cancel"), models.F("participant")), name="registration_cancel"),
         ]
 
 

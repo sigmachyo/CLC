@@ -1,11 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 
 from apps.accounts.models import PermissionGrant
 from apps.accounts.tests import SANDBOX
@@ -65,7 +64,7 @@ class SettlementTests(TransactionTestCase):
         self.assertNotContains(page,"guest@example.invalid")
         self.assertNotContains(self.client.get(url+"?state=failed",secure=True),str(self.pk))
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_duplicate(self):
         simulate(self.pk,"success")
         signal=uuid4()

@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from uuid import UUID
 
 from django.core import mail
 from django.core.exceptions import PermissionDenied
 from django.db import connection,close_old_connections
-from django.test import Client,TransactionTestCase,override_settings
+from django.test import Client,TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.models import Account,EmailIdentity
@@ -79,7 +78,7 @@ class HistoryTests(TransactionTestCase):
         Recovery.objects.update(expires_at=self.now-timedelta(seconds=1))
         self.assertEqual(self.member.post(self.link,{"confirm":"yes"},secure=True).status_code,403)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_racing_links(self):
         self.recover()
         barrier=Barrier(2)

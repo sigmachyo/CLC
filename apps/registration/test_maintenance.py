@@ -1,11 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core import mail
 from django.db import transaction,connection,close_old_connections
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -31,7 +30,7 @@ class GuestCleanupTests(TransactionTestCase):
         self.assertFalse(GuestProof.objects.exists())
         self.assertEqual(Ticket.objects.count(),2)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_skip_busy_and_expire_later(self):
         browser=uuid4()
         pk=recovery.start(browser,self.email)

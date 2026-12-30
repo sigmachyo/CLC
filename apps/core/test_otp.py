@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.core import mail
 from django.db import connection, connections, transaction
-from django.test import TransactionTestCase, override_settings
+from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.models import VerificationChallenge
@@ -52,7 +51,7 @@ class InteractiveDelivery(TransactionTestCase):
         otp.immediate(job.pk)
         self.assertFalse(mail.outbox)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_retry_competes_with_worker(self):
         def outage(*args, **kwargs):
             self.assertFalse(connection.in_atomic_block)
@@ -97,7 +96,7 @@ class InteractiveDelivery(TransactionTestCase):
         self.assertEqual(job.failure_code, "inactive")
         self.assertIsNone(job.encrypted_code)
 
-    @skipUnless(connection.vendor == "postgresql", "worker maintenance")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_expired_erases_payload(self):
         with patch.object(otp, "immediate"):
             self.issue()
@@ -110,7 +109,7 @@ class InteractiveDelivery(TransactionTestCase):
         self.assertContains(response, "Отправка не подтверждена")
         self.assertContains(response, "Получить новый код")
 
-    @skipUnless(connection.vendor == "postgresql", "worker maintenance")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_interrupted_dispatch_cannot_be_replayed(self):
         with patch.object(otp, "immediate"):
             self.issue()

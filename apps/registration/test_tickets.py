@@ -1,14 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from cryptography.fernet import Fernet
 from django.conf import settings
 from django.core.exceptions import PermissionDenied,ValidationError
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -85,7 +84,7 @@ class TicketTests(TransactionTestCase):
         with self.assertRaises(PermissionDenied):
             tickets.scan(self.key,self.meeting,self.token)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_scan(self):
         barrier=Barrier(2)
         def run(_):

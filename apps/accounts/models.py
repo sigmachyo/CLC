@@ -8,6 +8,9 @@ from django.db.models.functions import Lower
 from .fields import CredentialIDField
 
 
+from apps.core.constraints import conditional_key
+
+
 class Account(AbstractBaseUser):
     support_blocked_at=models.DateTimeField(null=True,blank=True)
 
@@ -30,8 +33,8 @@ class EmailIdentity(models.Model):
     verified_at = models.DateTimeField(null=True, blank=True)
     class Meta:
         constraints = [
-            models.UniqueConstraint(Lower("email"), condition=Q(verified_at__isnull=False), name="accounts_verified_email_unique"),
-            models.UniqueConstraint(fields=["account"], condition=Q(verified_at__isnull=False), name="accounts_one_verified_email"),
+            models.UniqueConstraint(conditional_key(Q(verified_at__isnull=False), Lower("email")), name="accounts_verified_email_unique"),
+            models.UniqueConstraint(conditional_key(Q(verified_at__isnull=False), models.F("account")), name="accounts_one_verified_email"),
         ]
 class SocialIdentity(models.Model):
     class Provider(models.TextChoices):
@@ -133,9 +136,9 @@ class PermissionGrant(models.Model):
                 (Q(scope_type="global") & ~Q(capability__in=DESK_CAPABILITIES+EVENT_CAPABILITIES))
             ), name="accounts_grant_scope_policy"),
             models.CheckConstraint(condition=Q(valid_until__isnull=True)|Q(valid_until__gt=models.F("valid_from")),name="accounts_grant_time"),
-            models.UniqueConstraint(fields=["staff","capability"],condition=Q(revoked_at__isnull=True,scope_type="global"),name="accounts_global_grant_unique"),
-            models.UniqueConstraint(fields=["staff","capability","event"],condition=Q(revoked_at__isnull=True,scope_type="event"),name="accounts_event_grant_unique"),
-            models.UniqueConstraint(fields=["staff","capability","occurrence"],condition=Q(revoked_at__isnull=True,scope_type="occurrence"),name="accounts_occ_grant_unique"),
+            models.UniqueConstraint(conditional_key(Q(revoked_at__isnull=True,scope_type="global"), models.F("staff")), "capability", name="accounts_global_grant_unique"),
+            models.UniqueConstraint(conditional_key(Q(revoked_at__isnull=True,scope_type="event"), models.F("staff")), "capability", "event", name="accounts_event_grant_unique"),
+            models.UniqueConstraint(conditional_key(Q(revoked_at__isnull=True,scope_type="occurrence"), models.F("staff")), "capability", "occurrence", name="accounts_occ_grant_unique"),
         ]
 
 class StaffSession(models.Model):

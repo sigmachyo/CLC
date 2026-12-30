@@ -3,11 +3,10 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
-from unittest import skipUnless
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import connection, close_old_connections
-from django.test import Client, TransactionTestCase, override_settings
+from django.db import close_old_connections
+from django.test import Client, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.urls import reverse
 from PIL import Image
 
@@ -84,7 +83,7 @@ class CoverTests(TransactionTestCase):
         with self.assertRaises(ValidationError):
             mutate(self.key,"sample",2,"release",number=1)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_competing_uploads(self):
         barrier = Barrier(2)
         def run(_):

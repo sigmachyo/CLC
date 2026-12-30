@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.utils import timezone
 from apps.accounts.models import Account, EmailIdentity, StaffAccess, PermissionGrant, StaffSession
 from apps.accounts.staff import SESSION
@@ -117,7 +116,7 @@ class EditorTests(TransactionTestCase):
         self.assertContains(self.client.get("/about/"), "Знакомство")
         self.assertTrue(PageAudit.objects.filter(action="blocked").exists())
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_parallel_saves(self):
         self.save()
         barrier = Barrier(2)
@@ -153,7 +152,7 @@ class EditorTests(TransactionTestCase):
         self.assertFalse(Page.objects.get().published_revision_id)
         self.assertNotContains(self.client.get("/about/"), "Новый текст")
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_schedule_race(self):
         schedule = self.schedule()
         PageSchedule.objects.filter(pk=schedule.pk).update(due=timezone.now())

@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -78,7 +77,7 @@ class LiveTests(TransactionTestCase):
             live.confirm(self.key,token,"test")
         self.assertFalse(BroadcastSource.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_parallel_confirmations(self):
         token=self.review("bind",binding=self.binding)
         barrier=Barrier(2)

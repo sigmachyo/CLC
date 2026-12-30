@@ -2,10 +2,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections, connection
-from django.test import TransactionTestCase, override_settings, Client
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.urls import reverse
 from apps.accounts.tests import SANDBOX
 from apps.accounts.models import PermissionGrant
@@ -61,7 +60,7 @@ class CoverTests(TransactionTestCase):
         self.assertEqual(self.upload(1).status_code,403)
         self.assertFalse(EditorialImage.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_publish_vs_remove(self):
         self.assertEqual(self.upload(1).status_code,302)
         barrier=Barrier(2)

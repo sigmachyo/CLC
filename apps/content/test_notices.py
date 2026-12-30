@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from django.utils import timezone
 from apps.accounts.tests import SANDBOX
 from apps.events.services import create_one_off, reschedule
@@ -112,7 +111,7 @@ class NoticeTests(TransactionTestCase):
             self.save(dict(self.data, title="Откат"), 6)
         self.assertFalse(AnnouncementRevision.objects.filter(title="Откат").exists())
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_publication(self):
         self.save()
         barrier = Barrier(2)

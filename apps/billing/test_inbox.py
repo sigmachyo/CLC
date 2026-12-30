@@ -1,12 +1,11 @@
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.db import DatabaseError,close_old_connections,connection
-from django.test import Client,TransactionTestCase,override_settings
+from django.test import Client,TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -56,7 +55,7 @@ class InboxTests(TransactionTestCase):
         self.assertEqual(PaymentSignal.objects.count(),1)
         self.assertFalse(Ticket.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","worker leases")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_reorder(self):
         self.assertEqual(self.send(),200)
         self.assertTrue(execute_claim(claim_job()))
@@ -69,14 +68,14 @@ class InboxTests(TransactionTestCase):
         self.assertEqual(self.send(),200)
         self.assertEqual(PaymentCheck.objects.count(),2)
 
-    @skipUnless(connection.vendor=="postgresql","worker leases")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_unmatched(self):
         self.assertEqual(self.send(dict(self.data,external_id=str(uuid4()))),200)
         execute_claim(claim_job())
         self.assertTrue(PaymentSignal.objects.get().unmatched)
         self.assertFalse(PaymentCheck.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","worker leases")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_concurrent_retry(self):
         barrier=Barrier(2)
         def run(_):
@@ -109,7 +108,7 @@ class InboxTests(TransactionTestCase):
         self.assertEqual(signal.verification.result,"success")
         self.assertEqual(Ticket.objects.count(),1)
 
-    @skipUnless(connection.vendor=="postgresql","worker leases")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_rematch_and_scoped_dashboard(self):
         from django.core.management import call_command
         from apps.accounts.models import PermissionGrant

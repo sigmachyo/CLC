@@ -44,8 +44,8 @@ class Job(models.Model):
             models.CheckConstraint(condition=Q(state="running",lease_until__isnull=False)|(~Q(state="running")&Q(lease_until__isnull=True)),name="core_job_lease_state"),
         ]
         indexes = [
-            models.Index(fields=["priority","available_at","id"],condition=Q(state="queued"),name="core_job_due"),
-            models.Index(fields=["lease_until"],condition=Q(state="running"),name="core_job_lease"),
+            models.Index(fields=["state","priority","available_at","id"],name="core_job_due"),
+            models.Index(fields=["state","lease_until"],name="core_job_lease"),
             models.Index(fields=["expires_at"],name="core_job_expiry"),
         ]
 

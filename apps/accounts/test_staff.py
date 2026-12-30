@@ -1,11 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 
 import pyotp
-from django.db import connection, close_old_connections
-from django.test import Client, TransactionTestCase, override_settings
+from django.db import close_old_connections
+from django.test import Client, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from . import mfa, staff
@@ -84,7 +83,7 @@ class StaffTests(TransactionTestCase):
         self.grant.delete()
         self.assertIsNone(mfa.begin(self.address, PASS, "local"))
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_parallel_setup(self):
         pairs = [mfa.begin(self.address, PASS, "local") for _ in range(2)]
         barrier = Barrier(2)
@@ -143,7 +142,7 @@ class StaffTests(TransactionTestCase):
                                        scope_type="global", valid_from=timezone.now())
         self.assertEqual(self.client.get("/staff/audit/", secure=True).status_code, 404)
 
-    @skipUnless(connection.vendor == "postgresql", "worker maintenance")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_expired_session_cleanup(self):
         from django.contrib.sessions.models import Session
         from apps.core.jobs import schedule_auth_cleanup, claim_job, execute_claim
@@ -223,7 +222,7 @@ class StaffTests(TransactionTestCase):
             self.assertFalse(staff_recovery.finish(token, pyotp.TOTP(secret).at(later)))
         self.assertEqual(StaffRecoveryCode.objects.filter(used_at__isnull=False).count(), 1)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_backup(self):
         from . import staff_recovery
         from .models import StaffRecoveryCode
@@ -241,7 +240,7 @@ class StaffTests(TransactionTestCase):
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(StaffRecoveryCode.objects.filter(used_at__isnull=False).count(), 1)
 
-    @skipUnless(connection.vendor == "postgresql", "worker")
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_notice_worker_and_contact_change(self):
         from apps.core.jobs import claim_job, execute_claim
         from apps.core.notices import enqueue

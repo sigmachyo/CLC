@@ -4,13 +4,12 @@ import json
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 
 import cbor2
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from django.db import close_old_connections, connection
-from django.test import TransactionTestCase, override_settings
+from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from webauthn.helpers import bytes_to_base64url as encode
 
@@ -98,7 +97,7 @@ class PasskeyTests(TransactionTestCase):
         self.assertIsNone(passkeys.finish(token, "{}"))
         self.assertFalse(StaffSession.objects.exists())
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_confirmation(self):
         token, options = self.register()
         payload = self.answer(options)
@@ -186,7 +185,7 @@ class PasskeyTests(TransactionTestCase):
         self.assertIsNone(grants.apply(session, self.answer(first, count=2)))
         self.assertFalse(self.target.grants.exists())
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_grant(self):
         from . import grants
         from .models import GrantAudit
@@ -257,7 +256,7 @@ class PasskeyTests(TransactionTestCase):
         self.assertIsNotNone(StaffSession.objects.get(pk=session).revoked_at)
         self.assertEqual(self.client.get("/staff/", secure=True).status_code, 302)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_close_all_race(self):
         from .devices import close
         from .models import SecurityEvent
@@ -323,7 +322,7 @@ class PasskeyTests(TransactionTestCase):
         self.assertEqual(result.status_code, 403)
         self.assertEqual(StaffPasskey.objects.count(), 1)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_parallel_key_approval(self):
         from .keyring import advance
         from django.http import Http404

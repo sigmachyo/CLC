@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core import mail
 from django.core.exceptions import PermissionDenied
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, override_settings, Client
+from django.db import close_old_connections
+from django.test import TransactionTestCase, override_settings, Client, skipUnlessDBFeature
 from apps.accounts.tests import SANDBOX, PASS
 from apps.registration import services, account_checkout
 from apps.registration.models import AccountBooking, Booking, GuestProof, Ticket
@@ -94,7 +93,7 @@ class AccountCheckout(TransactionTestCase):
             checkout.place(proof.pk,browser,token,checkout.TERMS,account=self.actor)
         self.assertFalse(Order.objects.exists())
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_submission(self):
         rate=self.rate()
         browser=uuid4()

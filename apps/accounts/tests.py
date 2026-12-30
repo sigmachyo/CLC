@@ -3,15 +3,14 @@ from datetime import timedelta
 import re
 from threading import Barrier
 from uuid import uuid4
-from unittest import skipUnless
 from django.core import mail
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction, connection, close_old_connections
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from apps.events.services import create_one_off
-from .models import SecurityEvent, Account, EmailIdentity, SocialIdentity, VerificationChallenge, StaffAccess, StaffSession, PermissionGrant
-from .verification import issue_signup,verify_signup,complete_signup,password_account
+from .models import SecurityEvent, Account, EmailIdentity, SocialIdentity, VerificationChallenge, StaffAccess, StaffSession, PermissionGrant, ProofRateBucket
+from .verification import issue_signup,verify_signup,complete_signup,password_account,_take_bucket
 from .policy import allows
 
 SANDBOX=dict(ENABLE_LOCAL_AUTH_SANDBOX=True,VERIFICATION_HMAC_KEY="test-only-proof-key-separate-from-django-secret-1234",
@@ -134,9 +133,27 @@ class StaffPolicyTests(TestCase):
         with self.assertRaises(IntegrityError),transaction.atomic():
             SocialIdentity.objects.create(account=user,provider="yandex",subject="one")
 
-@skipUnless(connection.vendor=="postgresql","requires PostgreSQL")
+@skipUnlessDBFeature("has_select_for_update")
 @override_settings(**SANDBOX)
 class SignupConcurrencyTests(TransactionTestCase):
+    def test_simultaneous_bucket_creation_preserves_the_limit(self):
+        requests = 8
+        limit = 5
+        now = timezone.now()
+        barrier = Barrier(requests)
+
+        def claim(_):
+            try:
+                barrier.wait(timeout=10)
+                with transaction.atomic():
+                    return _take_bucket("concurrent-test", now, limit, timedelta(minutes=1))
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(requests) as pool:
+            self.assertEqual(sum(pool.map(claim, range(requests))), limit)
+        self.assertEqual(ProofRateBucket.objects.get(key="concurrent-test").count, limit)
+
     def test_concurrent_verified_claims_unique(self):
         mail.get_connection()
         flow1,flow2=uuid4(),uuid4()
@@ -191,6 +208,8 @@ class SandboxBrowserFlowTests(TestCase):
         self.assertEqual(response.headers["Cache-Control"],"no-store")
         self.assertRedirects(self.client.post("/account/",{"first_name":"Тест","last_name":"","phone":"+79990000000"}),
             "/account/",fetch_redirect_response=False)
+        self.assertContains(self.client.get("/account/"), "Профиль сохранён.")
+        self.assertNotContains(self.client.get("/account/"), "Профиль сохранён.")
         account.refresh_from_db()
         self.assertEqual(account.first_name,"Тест")
         self.assertEqual(account.phone,"+79990000000")
@@ -323,7 +342,7 @@ class RecoveryTests(TransactionTestCase):
                                  "/accounts/reset/")
         self.assertFalse(mail.outbox)
 
-    @skipUnless(connection.vendor == "postgresql", "row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_flows(self):
         from .recovery import finish_reset
         proofs = [self.issue(), self.issue()]

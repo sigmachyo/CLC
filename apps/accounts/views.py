@@ -153,9 +153,16 @@ def profile(request):
                 return redirect("account_login")
             for field in fields: setattr(account,field,form.cleaned_data[field])
             account.save(update_fields=list(fields))
+        request.session["profile_saved"] = True
         return redirect("account_profile")
     from .social import choices
-    return render(request,"accounts/profile.html",{"form":form,"issuers":choices(request),"email":request.user.emails.filter(verified_at__isnull=False).values_list("email",flat=True).first()})
+    email = request.user.emails.filter(verified_at__isnull=False).values_list("email", flat=True).first()
+    return render(request, "accounts/profile.html", {
+        "form": form,
+        "issuers": choices(request),
+        "email": email,
+        "saved": request.method == "GET" and request.session.pop("profile_saved", False),
+    })
 
 @sandbox
 @require_http_methods(["GET","POST"])

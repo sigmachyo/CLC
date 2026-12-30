@@ -2,6 +2,9 @@ from django.utils import timezone
 import uuid
 from django.db import models
 from django.db.models import Q, F
+from apps.core.constraints import conditional_key
+
+
 class Page(models.Model):
     class Code(models.TextChoices):
         HOME = "home", "Главная"
@@ -28,7 +31,7 @@ class PageRevision(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["page","version_number"],name="content_page_version"),
-            models.UniqueConstraint(fields=["page"], condition=Q(working=True), name="one_working_page"),
+            models.UniqueConstraint(conditional_key(Q(working=True), models.F("page")), name="one_working_page"),
             models.CheckConstraint(condition=Q(working=False) | Q(published_at=None), name="working_page_private"),
         ]
 class Announcement(models.Model):
@@ -104,8 +107,7 @@ class PageBlock(models.Model):
     class Meta:
         ordering = ["position"]
         constraints = [
-            models.UniqueConstraint(fields=["revision","kind"],condition=Q(kind__in=["service","notices","events","welcome","life"]),
-                                    name="homepage_section_once"),
+            models.UniqueConstraint(conditional_key(Q(kind__in=["service","notices","events","welcome","life"]), models.F("revision")), "kind", name="homepage_section_once"),
             models.UniqueConstraint(fields=["revision", "position"], name="page_block_slot"),
             models.CheckConstraint(condition=Q(position__gte=1, position__lte=12), name="page_block_position"),
             models.CheckConstraint(condition=(Q(kind__in=["visit","service","notices","events","life"], text="") | Q(kind="welcome") | (Q(kind__in=["text", "faq"]) & ~Q(text="")))
@@ -162,8 +164,8 @@ class AnnouncementRevision(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["announcement", "number"], name="notice_version_number"),
-            models.UniqueConstraint(fields=["announcement"], condition=Q(phase="draft"), name="notice_one_draft"),
-            models.UniqueConstraint(fields=["announcement"], condition=Q(phase="scheduled"), name="notice_one_schedule"),
+            models.UniqueConstraint(conditional_key(Q(phase="draft"), models.F("announcement")), name="notice_one_draft"),
+            models.UniqueConstraint(conditional_key(Q(phase="scheduled"), models.F("announcement")), name="notice_one_schedule"),
             models.CheckConstraint(condition=Q(phase__in=["draft", "published", "cancelled", "blocked"]) |
                 Q(phase="scheduled", grant__isnull=False, grant_version__isnull=False, access_version__isnull=False),
                 name="notice_phase_authority"),
@@ -219,6 +221,10 @@ class Verse(models.Model):
         indexes = [models.Index(fields=["state","passage","id"], name="verse_pool")]
 
 
+class VerseCalendarLock(models.Model):
+    """Single row used to serialize changes to the verse calendar."""
+
+
 class VerseDay(models.Model):
     day = models.DateField(primary_key=True)
     verse = models.ForeignKey(Verse,on_delete=models.PROTECT)
@@ -246,10 +252,8 @@ class VerseAudit(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["day","version"], condition=Q(day__isnull=False),
-                                    name="verse_day_revision"),
-            models.UniqueConstraint(fields=["verse","version"], condition=Q(day=None),
-                                    name="verse_pool_revision"),
+            models.UniqueConstraint(conditional_key(Q(day__isnull=False), models.F("day")), "version", name="verse_day_revision"),
+            models.UniqueConstraint(conditional_key(Q(day=None), models.F("verse")), "version", name="verse_pool_revision"),
             models.CheckConstraint(condition=Q(action__in=["save","approve","disable","revoke"],actor__isnull=False,day=None)
                 | Q(action__in=["auto","reserve"],actor=None,day__isnull=False)
                 | Q(action="manual",actor__isnull=False,day__isnull=False), name="verse_audit_source"),
@@ -323,5 +327,5 @@ class CoverAudit(models.Model):
             models.Index(fields=["-occurred_at","-id"],name="cover_history"),
             models.Index(fields=["actor","-occurred_at","-id"],name="cover_history_actor"),
             models.Index(fields=["image","-occurred_at","-id"],name="cover_history_image"),
-            models.Index(fields=["replaced","-occurred_at","-id"],condition=Q(replaced__isnull=False),name="cover_history_replaced"),
+            models.Index(fields=["replaced","-occurred_at","-id"],name="cover_history_replaced"),
         ]

@@ -3,6 +3,9 @@ from django.db import models
 from django.db.models import Q, F
 
 
+from apps.core.constraints import conditional_key
+
+
 class EventCategory(models.Model):
     code = models.SlugField(max_length=60, unique=True)
     label = models.CharField(max_length=100)
@@ -74,8 +77,8 @@ class EventOccurrence(models.Model):
     revision = models.PositiveIntegerField(default=1)
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["event"],condition=Q(slot_key__isnull=True),name="events_single_oneoff"),
-            models.UniqueConstraint(fields=["event","slot_key","nominal_local_date"],condition=Q(slot_key__isnull=False),name="events_nominal_unique"),
+            models.UniqueConstraint(conditional_key(Q(slot_key__isnull=True), models.F("event")), name="events_single_oneoff"),
+            models.UniqueConstraint(conditional_key(Q(slot_key__isnull=False), models.F("event")), "slot_key", "nominal_local_date", name="events_nominal_unique"),
             models.CheckConstraint(condition=(Q(slot_key__isnull=True,nominal_local_date__isnull=True)|Q(slot_key__isnull=False,nominal_local_date__isnull=False)),name="events_slot_pair"),
             models.CheckConstraint(condition=(Q(effective_start_at__isnull=False,effective_end_at__isnull=False,effective_end_at__gt=F("effective_start_at"))|Q(schedule_state="postponed",effective_start_at__isnull=True,effective_end_at__isnull=True)),name="events_valid_interval"),
             models.CheckConstraint(condition=Q(schedule_state__in=["scheduled","postponed","cancelled"]),name="events_occurrence_state"),
@@ -159,8 +162,8 @@ class EventRevision(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["event", "number"], name="event_revision_number"),
-            models.UniqueConstraint(fields=["event"], condition=Q(phase="draft"), name="event_one_draft"),
-            models.UniqueConstraint(fields=["event"], condition=Q(phase="scheduled"), name="event_one_schedule"),
+            models.UniqueConstraint(conditional_key(Q(phase="draft"), models.F("event")), name="event_one_draft"),
+            models.UniqueConstraint(conditional_key(Q(phase="scheduled"), models.F("event")), name="event_one_schedule"),
             models.CheckConstraint(condition=Q(phase__in=["draft", "published", "cancelled", "blocked"]) |
                 Q(phase="scheduled", due__isnull=False, grant__isnull=False, grant_version__isnull=False,
                   access_version__isnull=False), name="event_revision_authority"),

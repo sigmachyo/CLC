@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied,ValidationError
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings,Client
+from django.test import TransactionTestCase,override_settings,Client, skipUnlessDBFeature
 
 from apps.accounts.tests import SANDBOX
 from apps.accounts.models import PermissionGrant
@@ -70,7 +69,7 @@ class DeskTests(TransactionTestCase):
         with self.assertRaises(PermissionDenied):
             desk.correct(self.key,self.meeting,self.ticket.pk,1,"wrong_person")
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_online_and_desk(self):
         pk,browser=self.proof()
         barrier=Barrier(2)

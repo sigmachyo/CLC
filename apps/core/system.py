@@ -52,7 +52,7 @@ def snapshot(now):
     oldest=Job.objects.filter(state="queued",available_at__lte=now).order_by("available_at").values_list(
         "available_at",flat=True).first()
     return dict(observed=now,pulses=results,planned=planned,delayed=delayed,oldest=oldest,
-                postgres=connection.vendor=="postgresql")
+                database_name=connection.display_name)
 
 
 @protected

@@ -1,14 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.core import mail
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import close_old_connections, connection
-from django.test import Client, TransactionTestCase, override_settings
+from django.test import Client, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.models import PermissionGrant
@@ -112,7 +111,7 @@ class GuestTests(TransactionTestCase):
         with self.assertRaises(PermissionDenied):
             services.configure(self.key,self.meeting,1,**self.conditions)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_last_seat(self):
         self.policy=services.configure(self.key,self.meeting,1,**dict(self.conditions,capacity=1))
         proofs=[self.proof(),self.proof()]

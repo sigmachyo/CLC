@@ -1,7 +1,5 @@
-from unittest import skipUnless
 from django.core import mail
-from django.db import connection
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -11,7 +9,7 @@ from . import test_settlement,settlement,notifications
 from .models import DeliveryIntent
 
 
-@skipUnless(connection.vendor=="postgresql","worker leases")
+@skipUnlessDBFeature("has_select_for_update_skip_locked")
 @override_settings(**SANDBOX,ENABLE_REGISTRATION_SANDBOX=True,ENABLE_FINANCE_SANDBOX=True)
 class NoticeTests(TransactionTestCase):
     rate=test_settlement.SettlementTests.rate

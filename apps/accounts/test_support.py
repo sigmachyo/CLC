@@ -1,11 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied,ValidationError
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings,Client
+from django.test import TransactionTestCase,override_settings,Client, skipUnlessDBFeature
 from django.utils import timezone
 from webauthn import generate_authentication_options
 
@@ -84,7 +84,7 @@ class SupportTests(TransactionTestCase):
             with self.assertRaises(PermissionDenied):
                 support.confirm(self.key,token,"mock")
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent(self):
         self.grant()
         tokens=[self.token(),self.token()]
@@ -106,6 +106,7 @@ class SupportTests(TransactionTestCase):
         self.grant()
         support.lookup(self.key,self.address,"help")
         entry=SupportAudit.objects.get()
+        SupportAudit.objects.filter(pk=entry.pk).update(created_at=timezone.now() - timedelta(seconds=1))
         payload=dict(journal="support",days=1,action="support.lookup",actor=str(entry.actor))
         def post(**extra):
             return self.client.post("/staff/audit/",dict(payload,**extra),secure=True)
@@ -124,7 +125,7 @@ class SupportTests(TransactionTestCase):
         self.assertEqual(post(cursor=cursor,journal="security").status_code,404)
         self.assertFalse(post(actor=str(self.target.public_id)).context["rows"])
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_two_deletion_requests(self):
         from .deletion import delete_owned_profile
         from .models import SecurityEvent

@@ -1,13 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from unittest import skipUnless
 from uuid import uuid4
 
 from django.core import mail
 from django.core.management import call_command
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings,Client
+from django.test import TransactionTestCase,override_settings,Client, skipUnlessDBFeature
 from django.utils import timezone
 
 from apps.accounts.tests import SANDBOX
@@ -55,7 +54,7 @@ class RecoveryTests(TransactionTestCase):
         self.ticket.refresh_from_db()
         self.assertIsNotNone(self.ticket.revoked_at)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_recovery(self):
         browser=uuid4()
         pk=recovery.start(browser,self.email)

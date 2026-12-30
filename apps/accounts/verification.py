@@ -12,7 +12,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError, PermissionDenied
 from apps.core.otp import queue
 from django.core.validators import validate_email
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from .models import Account, EmailIdentity, ProofRateBucket, VerificationChallenge, ResetProof
 
@@ -41,9 +41,16 @@ def _flow_digest(flow_id):
     return _digest("signup-flow",flow_id)
 
 def _take_bucket(key, now, limit, period):
-    # Unique key protects creation; SELECT FOR UPDATE serializes concurrent increments.
-    row, _ = ProofRateBucket.objects.get_or_create(key=key, defaults={"window_start":now})
-    row = ProofRateBucket.objects.select_for_update().get(pk=row.pk)
+    if connection.vendor == "mysql":
+        # Upsert takes an exclusive lock if another request created this bucket.
+        ProofRateBucket.objects.bulk_create(
+            [ProofRateBucket(key=key, window_start=now)],
+            update_conflicts=True,
+            update_fields=["key"],
+        )
+    else:
+        ProofRateBucket.objects.get_or_create(key=key, defaults={"window_start": now})
+    row = ProofRateBucket.objects.select_for_update().get(key=key)
     if row.window_start + period <= now:
         row.window_start, row.count = now, 0
     if row.count >= limit:

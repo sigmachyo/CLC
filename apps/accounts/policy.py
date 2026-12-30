@@ -33,13 +33,15 @@ def allows(*, user_id, session_id, capability, event_id=None, occurrence_id=None
     return grants.filter(scope).exists()
 
 
-def valid_session(session_id, now, *, high_risk=False):
+def valid_session(session_id, now=None, *, high_risk=False):
     session = StaffSession.objects.select_related("staff__account").filter(
         id=session_id,method=F("staff__factor_type"),method__in=("totp", "webauthn"),staff__account__is_active=True,
-        staff__status="active",revoked_at__isnull=True,expires_at__gt=now,
-        issued_at__lte=now,mfa_verified_at__lte=now,last_activity_at__lte=now,
+        staff__status="active",revoked_at__isnull=True,
     ).first()
     if not session:
+        return None
+    now = now or timezone.now()
+    if not session.issued_at <= now < session.expires_at or session.mfa_verified_at > now or session.last_activity_at > now:
         return None
     if session.auth_version != session.staff.account.auth_version or session.access_version != session.staff.access_version:
         return None

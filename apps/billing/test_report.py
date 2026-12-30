@@ -1,8 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from unittest import skipUnless
 from django.db import connection,close_old_connections
-from django.test import TransactionTestCase,override_settings
+from django.test import TransactionTestCase,override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from apps.accounts.models import PermissionGrant
 from apps.accounts.tests import SANDBOX
@@ -57,7 +56,7 @@ class ReportTests(TransactionTestCase):
         self.assertEqual(self.client.get(self.url,secure=True).status_code,403)
         self.assertEqual(PaymentRead.objects.count(),1)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_snapshot_during_settlement(self):
         settlement.simulate(self.pk,"success")
         barrier=Barrier(2)
@@ -110,7 +109,7 @@ class ReportTests(TransactionTestCase):
         self.assertNotContains(self.client.get(self.url,secure=True),route)
         self.assertEqual(PaymentCheck.objects.count(),1)
 
-    @skipUnless(connection.vendor=="postgresql","row locks")
+    @skipUnlessDBFeature("has_select_for_update")
     def test_two_rechecks_one_ticket(self):
         from django.core.exceptions import ValidationError
         from .models import PaymentCheck,ReceiptFact

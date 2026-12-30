@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import connection, transaction, OperationalError
 from django.db.models import Case, CharField, F, Func, Q, Value, When, OuterRef, Subquery
-from django.db.models.functions import Concat, Lower
+from django.db.models.functions import Concat, Lower, Replace
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
@@ -53,6 +53,8 @@ class SearchForm(forms.Form):
 def folded(expr):
     if connection.vendor=="sqlite":
         return Func(expr,function="kclc_fold",output_field=CharField())
+    if connection.vendor=="mysql":
+        return Replace(Lower(expr), Value("ё"), Value("е"))
     upper = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯё"
     return Lower(Func(expr, Value(upper), Value(upper.lower().replace("ё","е")),
                       function="translate",output_field=CharField()))

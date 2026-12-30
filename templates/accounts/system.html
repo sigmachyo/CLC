@@ -6,7 +6,7 @@
   <h1>Состояние системы</h1>
   <p>Проверено {{ observed|date:"d.m.Y H:i:s" }} · Красноярск</p>
   <h2>Работа сервисов</h2>
-  <p>{% if postgres %}PostgreSQL отвечает на запросы{% else %}Локальная БД · PostgreSQL не проверялся{% endif %}</p>
+  <p>{{ database_name }} отвечает на запросы</p>
   {% for title,status,last in pulses %}
     <p><strong>{{ title }}</strong> · {{ status }}{% if last %} · {{ last|date:"d.m.Y H:i:s" }}{% endif %}</p>
   {% endfor %}

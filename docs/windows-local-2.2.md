@@ -1,14 +1,40 @@
 # Локальный запуск KCLC на Windows
 
-Команды выполняются в PowerShell из папки `KCLC`, где находится `manage.py`. Для этого рабочего места подготовлены Python 3.12.10 x64, виртуальное окружение `.venv` и PostgreSQL 16.11. Бинарники PostgreSQL, тестовая база и журналы находятся в игнорируемом Git каталоге `private/windows-runtime`.
+Команды выполняются в PowerShell из папки `KCLC`, где находится `manage.py`. Для этого рабочего места подготовлены Python 3.12.10 x64, виртуальное окружение `.venv`, MySQL 8.4 и PostgreSQL 16.11. Бинарники, локальные базы и журналы находятся в игнорируемом Git каталоге `private/windows-runtime`.
 
 ## Публичный показ
+
+Подготовленный MySQL-контур показа слушает `127.0.0.1:55307`. Он использует отдельную базу `kclc_showcase` и каталог `private/demo-mysql`. Для запуска после старта локального MySQL:
+
+```powershell
+$env:DB_HOST = '127.0.0.1'
+$env:DB_PORT = '55307'
+$env:DB_USER = 'kclc_showcase'
+$env:DB_PASSWORD = (Get-Content -Raw -LiteralPath .\private\windows-runtime\mysql\showcase-password).Trim()
+.\.venv\Scripts\python.exe showcase.py --mysql
+```
+
+Если экземпляр MySQL остановлен, запустите его в отдельном окне PowerShell:
+
+```powershell
+$runtime = (Resolve-Path .\private\windows-runtime\mysql).Path
+$mysql = Join-Path $runtime 'mysql-8.4.13-winx64'
+& "$mysql\bin\mysqld.exe" --no-defaults "--basedir=$mysql" "--datadir=$runtime\showcase-data" --bind-address=127.0.0.1 --port=55307 --mysqlx=OFF --console
+```
+
+Для нового виртуального окружения установите также `pip install -r requirements-mysql.txt`. Для быстрого показа на SQLite можно запустить:
 
 ```powershell
 .\.venv\Scripts\python.exe showcase.py
 ```
 
-Откройте [localhost:8000](http://localhost:8000/). Остановить запущенный в консоли процесс можно через Ctrl+C. Демо хранит своё наполнение в `private/demo` в SQLite. Гостевые заказы, личный кабинет, Staff и платежи проверяются в отдельной тестовой среде. На публичном демо вход Staff возвращает 404.
+Откройте [localhost:8000](http://localhost:8000/). Остановить запущенный в консоли процесс можно через Ctrl+C. Показ на SQLite хранит наполнение в `private/demo`. Гостевые заказы, личный кабинет, Staff и платежи проверяются в отдельной тестовой среде. На публичном демо вход Staff возвращает 404.
+
+## Тестовый MySQL
+
+Настройки разработки поддерживают `DB_ENGINE=mysql`. Укажите `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` и `DB_PASSWORD`. Для обычного `manage.py test` Django создаёт свою БД, поэтому тестовой учётке нужен доступ к соответствующей базе `test_<DB_NAME>`.
+
+На этом компьютере для автоматических проверок используется обособленный экземпляр `127.0.0.1:55306`, база `kclc_mysql_probe` и учётка `kclc_probe`. Прогоны этого среза явно задают Django TEST NAME равным имени этой одноразовой базы и используют `--keepdb`. База показа на порту 55307 в прогонах не используется.
 
 ## Тестовый PostgreSQL
 
@@ -44,7 +70,9 @@ $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 
 Этот набор поднимает локальный HTTPS в процессе теста. Общий тестовый сервер использует краткоживущий самоподписанный сертификат, загрузка которого адаптирована для Windows. Скрипты `scripts/demo.py` и `scripts/pitr.py` по-прежнему используют Unix-инструменты.
 
-## Проверки локального среза
+## Проверки первого Windows-среза
+
+Итоговые проверки после адаптации MySQL приведены в [плане переноса](timeweb-migration-2.2.md#локальная-адаптация-mysql).
 
 - В `kclc_ci` применены 93 миграции. Django system check и проверка незаписанных изменений схемы прошли. На localhost публичные маршруты и `/healthz/` вернули HTTP 200.
 - На PostgreSQL проверены все 294 теста Django: 293 прошли, один сценарий отказа фонового процесса на SQLite пропущен ожидаемо. Итоговый прогон выполнен в трёх раздельных тестовых БД: аккаунты (70), билеты и платежи (78), публичный сайт, CMS и системные сценарии (146).

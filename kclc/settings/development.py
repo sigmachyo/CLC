@@ -4,9 +4,25 @@ import secrets
 DEBUG = True
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or secrets.token_urlsafe(48)
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "testserver"]
-DATABASES = {"default": postgres_config() if os.getenv("DB_NAME") else {
-    "ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3",
-}}
+if os.getenv("DB_ENGINE") == "mysql":
+    from django.core.exceptions import ImproperlyConfigured
+
+    required = ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST")
+    if any(not os.environ.get(key) for key in required):
+        raise ImproperlyConfigured("MySQL connection settings required")
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ["DB_NAME"],
+        "USER": os.environ["DB_USER"],
+        "PASSWORD": os.environ["DB_PASSWORD"],
+        "HOST": os.environ["DB_HOST"],
+        "PORT": os.environ.get("DB_PORT", "3306"),
+        "OPTIONS": {"charset": "utf8mb4", "connect_timeout": 5},
+    }}
+else:
+    DATABASES = {"default": postgres_config() if os.getenv("DB_NAME") else {
+        "ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3",
+    }}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 if os.name == "nt":
