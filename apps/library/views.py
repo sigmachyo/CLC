@@ -28,8 +28,13 @@ def listing(request,kind=""):
             expression=RowNumber(), partition_by=[F("kind")],
             order_by=[F("published_at").desc(), F("title"), F("pk")],
         )).order_by("shelf_index", "-published_at", "pk")
-    return render(request,"library.html",dict(page=Paginator(rows,12).get_page(request.GET.get("page")),
-                                              kind=kind,kinds=Material.Kind.choices))
+    page = Paginator(rows, 12).get_page(request.GET.get("page"))
+    shelves = []
+    for code, label in Material.Kind.choices:
+        items = [item for item in page if item.kind == code]
+        if items:
+            shelves.append((code, label, items))
+    return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind, kinds=Material.Kind.choices))
 
 
 @require_GET

@@ -49,6 +49,22 @@ class ProfileFillTests(TransactionTestCase):
         self.assertFalse(Order.objects.exists())
         self.assertNotIn("quote",result.context)
 
+    def test_account_checkout_prefills_only_the_first_person_without_submitting(self):
+        self.rate()
+        self.guest.post(self.path + "login/", {"email": self.email, "password": PASS}, secure=True)
+        for mode in ("paid", "free"):
+            self.meeting.event.registration_mode = mode
+            self.meeting.event.save(update_fields=["registration_mode"])
+            start = self.guest.post(self.path, {"quantity": 2, "checkout_mode": "account"}, secure=True)
+            form = self.guest.get(start.url, secure=True)
+            self.assertContains(form, 'value="Лев"', count=1)
+            self.assertContains(form, 'value="Пробников"', count=1)
+            self.assertIsNone(form.context["people"][1]["first_name"].value())
+            self.assertIsNone(form.context["people"][1]["last_name"].value())
+            self.assertNotIn("quote", form.context)
+        self.assertFalse(Booking.objects.exists())
+        self.assertFalse(Order.objects.exists())
+
     def test_free(self):
         self.meeting.event.registration_mode="free"
         self.meeting.event.save(update_fields=["registration_mode"])

@@ -17,6 +17,26 @@ DELEGABLE = ("content.view", "content.edit", "event.view", "event.manage",
              "checkin.scan", "checkin.lookup", "desk.register", "media.library")
 REASONS = {"assignment": "Назначение задачи", "shift": "Дежурство",
            "change": "Смена обязанностей", "ended": "Задача завершена"}
+LABELS = {
+    "content.view": "Просмотр страниц",
+    "content.edit": "Редактирование страниц",
+    "event.view": "Просмотр мероприятия",
+    "event.manage": "Редактирование мероприятия",
+    "checkin.scan": "Проверка QR-билетов",
+    "checkin.lookup": "Поиск участников на стойке",
+    "desk.register": "Регистрация на стойке",
+    "media.library": "Просмотр медиатеки",
+}
+
+
+def permission_label(grant):
+    meeting = grant.occurrence
+    if meeting:
+        date = timezone.localtime(meeting.effective_start_at).strftime("%d.%m.%Y %H:%M") if meeting.effective_start_at else ""
+        scope = " · ".join(filter(None, (meeting.event.title, date)))
+    else:
+        scope = grant.event.title if grant.event_id else "Весь сайт"
+    return f"{LABELS[grant.capability]} · {scope}"
 
 
 def manager(session_id, now):
@@ -58,8 +78,16 @@ def prepare(session_id, target_id, source_id, hours, reason, revoke=False):
     if not session or reason not in REASONS or not 1 <= hours <= 720:
         return None
     source = sources(session, now).filter(pk=source_id).first()
+    if not source:
+        return None
+    # A pending staff record grants no access. The first grant is issued only
+    # after the administrator confirms the change with their key.
+    account = Account.objects.select_for_update().filter(public_id=target_id, is_active=True).exclude(
+        pk=session.staff.account_id).first()
+    if not account or not account.emails.filter(verified_at__isnull=False).exists():
+        return None
     target = recipient(target_id, session)
-    if not source or not target:
+    if not target and (revoke or StaffAccess.objects.filter(account=account).exists()):
         return None
     existing = PermissionGrant.objects.filter(staff=target, revoked_at=None, **same_scope(source)).filter(
         Q(valid_until=None) | Q(valid_until__gt=now)).first()
@@ -74,6 +102,8 @@ def prepare(session_id, target_id, source_id, hours, reason, revoke=False):
     options = assertion_options(session.staff)
     if not options:
         return None
+    if target is None:
+        target = StaffAccess.objects.create(account=account)
     intent, _ = GrantIntent.objects.update_or_create(session=session, defaults=dict(
         target=target, target_version=target.access_version, source=source, revision=source.revision,
         revoke=existing, until=until, reason=reason, challenge=options.challenge,

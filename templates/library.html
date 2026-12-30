@@ -8,17 +8,22 @@
     {% for code,label in kinds %}<a href="{% url 'library' %}?kind={{ code }}"{% if code == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
   {% if page %}<p class="shelf-count">Показано {{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}</p>{% endif %}
+  {% for code,label,items in shelves %}
+  <section class="library-section">
+  <div class="section-heading"><h2>{{ label }}</h2>{% if not kind %}<a href="?kind={{ code }}">Все записи →</a>{% endif %}</div>
   <div class="library-grid">
-    {% for item in page %}
+    {% for item in items %}
       <a class="record {{ item.kind }}" href="{% url 'material' item.pk %}">
         <div><small>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}</small>
         {% if item.duration %}<span>{{ item.runtime }}</span>{% endif %}</div>
-        <h2>{{ item.title }}</h2>
+        <h3>{{ item.title }}</h3>
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
         {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
       </a>
-    {% empty %}<p>Доступных записей пока нет. <a href="{% url 'live' %}">Каналы церкви</a></p>{% endfor %}
+    {% endfor %}
   </div>
+  </section>
+  {% empty %}<p>Доступных записей пока нет. <a href="{% url 'live' %}">Каналы церкви</a></p>{% endfor %}
   {% if page.has_other_pages %}
     <nav aria-label="Страницы медиатеки">
       {% if page.has_previous %}<a href="?kind={{ kind }}&amp;page={{ page.previous_page_number }}">← Назад</a>{% endif %}

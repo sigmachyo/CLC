@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from . import mfa
 from .forms import LoginForm
-from .models import StaffSession
+from .models import EmailIdentity, StaffSession
 from .policy import HIGH_RISK, valid_session
 from .views import sandbox, _auth_page
 
@@ -169,8 +169,9 @@ def manage(request):
         raise Http404
 
     class GrantForm(forms.Form):
-        target_id = forms.UUIDField(label="Идентификатор назначенного сотрудника")
-        source_id = forms.TypedChoiceField(label="Разрешение и область", coerce=int)
+        email = forms.EmailField(label="Подтверждённая почта аккаунта", max_length=254, required=False)
+        target_id = forms.UUIDField(required=False, widget=forms.HiddenInput)
+        source_id = forms.TypedChoiceField(label="Право и мероприятие", coerce=int)
         revoke = forms.TypedChoiceField(label="Действие", choices=[("0", "Выдать"), ("1", "Отозвать")],
                                         coerce=lambda value: value == "1")
         hours = forms.IntegerField(label="Срок в часах при выдаче", min_value=1, max_value=720, initial=8)
@@ -179,26 +180,29 @@ def manage(request):
 
     form = GrantForm(request.POST if request.method == "POST" else None)
     choices = []
-    for source in grants.sources(session, now).order_by("capability", "pk")[:100]:
-        scope = "весь сайт"
-        if source.event_id:
-            scope = f"событие №{source.event_id}"
-        if source.occurrence_id:
-            scope = f"проведение №{source.occurrence_id}"
-        choices.append((source.pk, f"{source.capability} · {scope}"))
+    sources = grants.sources(session, now).select_related("event", "occurrence__event")
+    for source in sources.order_by("capability", "pk")[:100]:
+        choices.append((source.pk, grants.permission_label(source)))
     form.fields["source_id"].choices = choices
     if form.is_valid():
         data = form.cleaned_data.copy()
         data.pop("confirmed")
-        result = grants.prepare(session.pk, **data)
+        address = data.pop("email")
+        if address:
+            data["target_id"] = EmailIdentity.objects.filter(
+                email__iexact=address, verified_at__isnull=False, account__is_active=True,
+            ).values_list("account__public_id", flat=True).first()
+        result = grants.prepare(session.pk, **data) if data["target_id"] else None
         if result:
             intent, options = result
             return render(request, "accounts/passkey.html", {
                 "options": json.loads(options_to_json(options)), "intent": intent,
+                "target_email": address or intent.target.account.emails.filter(
+                    verified_at__isnull=False).values_list("email", flat=True).first(),
                 "scope": dict(choices)[intent.source_id], "reason": grants.REASONS[intent.reason]})
         form.add_error(None, "Проверьте назначение, срок и наличие разрешения. Изменений нет.")
-    return _auth_page(request, "Временные разрешения", form,
-                      "Можно отозвать только выданное вами разрешение. Изменение завершит сеансы сотрудника.",
+    return _auth_page(request, "Права доступа", form,
+                      "Укажите почту существующего аккаунта и выберите право. Выдачу или отзыв подтвердите ключом.",
                       action="Проверить изменение")
 
 

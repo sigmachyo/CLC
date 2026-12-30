@@ -1,4 +1,8 @@
 @font-face{font-family:Onest;src:url(../brand/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.library-section { margin-block: clamp(1.6rem, 4vw, 3rem); }
+.library-section .section-heading a { display: inline-flex; align-items: center; min-height: 44px; }
+.library-section .record h3 { font-size: clamp(1.08rem, 1.6vw, 1.4rem); margin-block: .9rem; }
+.library-section .record:hover h3 { text-decoration: underline; text-underline-offset: .15em; }
 .info-photo {
   height: clamp(13rem, 32vw, 26rem);
   margin-top: clamp(.65rem, 2vw, 1.5rem);

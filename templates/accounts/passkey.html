@@ -8,7 +8,7 @@
     {% if intent %}
     <h2>{% if intent.revoke_id %}Отозвать разрешение{% else %}Выдать разрешение{% endif %}</h2>
     <p>{{ scope }} · {{ reason }}</p>
-    <p>Сотрудник <code>{{ intent.target.account.public_id }}</code></p>
+    <p>Аккаунт <strong>{{ target_email }}</strong></p>
     <p>Срок до {{ intent.until|date:"d.m.Y H:i T" }}. Активные сеансы сотрудника будут завершены.</p>
     {% else %}
     <p>{% if register %}Создайте тестовый ключ и затем подтвердите вход этим ключом.{% else %}Подтвердите вход своим ключом. Устройство может запросить PIN-код или биометрическую проверку.{% endif %}</p>

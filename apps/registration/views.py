@@ -91,13 +91,18 @@ class Code(forms.Form):
         attrs={"inputmode":"numeric","autocomplete":"one-time-code"}))
 
 
-def participant_defaults(request,quantity):
-    if request.method!="POST" or "use_profile" not in request.POST:
+def participant_defaults(request, proof):
+    requested = request.method == "POST" and "use_profile" in request.POST
+    if not requested and (request.method != "GET" or not proof.account_id):
         return None
     if not request.user.is_authenticated or "quote" in request.POST:
         raise Http404
+    if not requested:
+        return [{"first_name": request.user.first_name, "last_name": request.user.last_name}] + [
+            {} for _ in range(proof.quantity - 1)
+        ]
     rows=[{field:request.POST.get(f"person-{i}-{field}","") for field in ("first_name","last_name","rate")}
-          for i in range(quantity)]
+          for i in range(proof.quantity)]
     for field in ("first_name","last_name"):
         value=getattr(request.user,field)
         if value and not rows[0][field].strip():
@@ -185,7 +190,7 @@ def finish(request,pk):
     if proof.generation!=policy.generation or proof.occurrence_revision!=policy.occurrence.revision or not services.available(policy,proof.quantity):
         return render(request,"registration/closed.html",status=409)
     post=request.POST if request.method=="POST" else None
-    initial=participant_defaults(request,proof.quantity)
+    initial=participant_defaults(request,proof)
     if initial is not None:
         post=None
     people=[Person(post,prefix=f"person-{i}",initial=initial[i] if initial else None)

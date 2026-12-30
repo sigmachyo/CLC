@@ -114,7 +114,7 @@ class PasskeyTests(TransactionTestCase):
             self.assertEqual(sum(bool(x) for x in pool.map(run, range(2))), 1)
         self.assertEqual(StaffSession.objects.count(), 1)
 
-    def delegation(self):
+    def delegation(self, preappointed=True):
         from datetime import timedelta
         from apps.events.services import create_one_off
 
@@ -131,7 +131,9 @@ class PasskeyTests(TransactionTestCase):
             delegable=True)
         other = Account.objects.create(is_active=True)
         EmailIdentity.objects.create(account=other, email="other@example.invalid", verified_at=now)
-        self.target = StaffAccess.objects.create(account=other)
+        self.recipient = other
+        if preappointed:
+            self.target = StaffAccess.objects.create(account=other)
         self.data = dict(target_id=str(other.public_id), source_id=source.pk, revoke="0",
                          hours=2, reason="shift", confirmed="on")
         return session, source
@@ -163,6 +165,31 @@ class PasskeyTests(TransactionTestCase):
         grant.refresh_from_db()
         self.assertIsNotNone(grant.revoked_at)
         self.assertEqual(GrantAudit.objects.count(), 2)
+
+    def test_assign_checkin_by_email_to_a_regular_account(self):
+        from datetime import timedelta
+        from apps.events.models import EventOccurrence
+
+        _, template = self.delegation(preappointed=False)
+        meeting = EventOccurrence.objects.get(event_id=template.event_id)
+        source = PermissionGrant.objects.create(
+            staff=self.staff, capability="checkin.scan", scope_type="occurrence", occurrence=meeting,
+            valid_from=timezone.now(), valid_until=timezone.now() + timedelta(hours=4), delegable=True,
+        )
+        self.data.pop("target_id")
+        self.data.update(email="other@example.invalid", source_id=source.pk)
+        review = self.client.post("/staff/access/", self.data, secure=True)
+        self.assertContains(review, "Проверка QR-билетов")
+        self.assertContains(review, "other@example.invalid")
+        appointment = StaffAccess.objects.get(account=self.recipient)
+        self.assertEqual(appointment.status, "pending")
+        self.assertFalse(appointment.grants.exists())
+        response = self.client.post("/staff/access/confirm/",
+            {"credential": self.answer(review.context["options"], count=2)}, secure=True)
+        self.assertContains(response, "Изменение сохранено")
+        grant = appointment.grants.get()
+        self.assertEqual((grant.capability, grant.occurrence_id), ("checkin.scan", meeting.pk))
+        self.assertFalse(grant.delegable)
 
     def test_delegation_fences(self):
         from . import grants

@@ -46,7 +46,7 @@ def select(request,pk):
     rates=offers(proof.admission)
     post=request.POST if request.method=="POST" else None
     editing=post if post is not None and "quote" not in post else None
-    initial=participant_defaults(request,proof.quantity)
+    initial=participant_defaults(request,proof)
     if initial is not None:
         editing=post=None
     people=[Choice(editing,prefix=f"person-{i}",initial=initial[i] if initial else None)

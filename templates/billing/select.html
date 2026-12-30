@@ -21,11 +21,13 @@
       {% endfor %}
       <h2>Итого {{ total }}</h2>
       <p>Расчёт действует до пяти минут. Оплата не проводится.</p>
+      {% include "registration/policies.html" %}
       <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю выбор участников и категорий, сумму и использование только вымышленных данных</label>
       <button class="button">Создать тестовый заказ</button>
       <a href="{% url 'checkout' proof.pk %}">Выбрать заново</a>
     {% else %}
       <p>Только тестовые сведения. Реальные платежи отключены.</p>
+      {% if proof.account_id %}<p>Проверьте имя и фамилию первого участника и выберите тариф. Данные можно изменить для этого заказа.</p>{% endif %}
       {% for rate in rates %}
         <p>{{ rate.title }} · {{ rate.label }} {% if rate.early %}до {{ rate.early_end }}{% endif %} {{ rate.terms }}</p>
       {% empty %}<p>Нет доступных тарифов.</p>{% endfor %}
