@@ -174,7 +174,7 @@ class PasskeyTests(TransactionTestCase):
         meeting = EventOccurrence.objects.get(event_id=template.event_id)
         source = PermissionGrant.objects.create(
             staff=self.staff, capability="checkin.scan", scope_type="occurrence", occurrence=meeting,
-            valid_from=timezone.now(), valid_until=timezone.now() + timedelta(hours=4), delegable=True,
+            valid_from=timezone.now(), valid_until=timezone.now() + timedelta(minutes=45), delegable=True,
         )
         self.data.pop("target_id")
         self.data.update(email="other@example.invalid", source_id=source.pk)
@@ -189,6 +189,7 @@ class PasskeyTests(TransactionTestCase):
         self.assertContains(response, "Изменение сохранено")
         grant = appointment.grants.get()
         self.assertEqual((grant.capability, grant.occurrence_id), ("checkin.scan", meeting.pk))
+        self.assertEqual(grant.valid_until, source.valid_until)
         self.assertFalse(grant.delegable)
 
     def test_delegation_fences(self):

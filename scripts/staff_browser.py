@@ -81,6 +81,11 @@ class BrowserTests(TransactionTestCase):
         member.set_password(member_password)
         member.save()
         EmailIdentity.objects.create(account=member,email="guest@example.invalid",verified_at=timezone.now())
+        helper = Account.objects.create(is_active=True)
+        helper_password = secrets.token_urlsafe(24)
+        helper.set_password(helper_password)
+        helper.save()
+        EmailIdentity.objects.create(account=helper, email="helper@example.invalid", verified_at=timezone.now())
         owner = Account.objects.create(is_active=True)
         owner.set_password(password)
         owner.save()
@@ -429,28 +434,50 @@ class BrowserTests(TransactionTestCase):
             page.locator("img.ticket-qr").evaluate("img => img.decode()")
             self.assertTrue(page.locator("img.ticket-qr").evaluate("img => img.complete && img.naturalWidth > 200"))
             from concurrent.futures import ThreadPoolExecutor
+            from io import BytesIO
+            from PIL import Image
+            import pyotp
+            import zxingcpp
+            synthetic_code = zxingcpp.read_barcode(Image.open(BytesIO(page.locator("img.ticket-qr").screenshot()))).text
             def scan_fixture():
                 from apps.registration.models import Ticket
                 from django.db import close_old_connections
-                from django.conf import settings
-                from cryptography.fernet import Fernet
                 try:
                     ticket = Ticket.objects.get(participant__position=2)
-                    for cap in ("checkin.scan","checkin.lookup","checkin.correct","desk.register"):
+                    for cap in ("checkin.lookup","checkin.correct","desk.register"):
                         PermissionGrant.objects.create(staff=staff,capability=cap,
                             scope_type="occurrence",occurrence=ticket.participant.booking.admission.occurrence,
                             valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
-                    return Fernet(settings.TICKET_KEY).decrypt(bytes(ticket.encrypted_token)).decode()
                 finally:
                     close_old_connections()
             with ThreadPoolExecutor(1) as pool:
-                synthetic_code = pool.submit(scan_fixture).result()
+                pool.submit(scan_fixture).result()
+            page.goto(origin+"/staff/access/")
+            page.fill("[name=email]", "helper@example.invalid")
+            option = page.locator("[name=source_id] option").filter(has_text="Проверка QR-билетов · Запись гостей")
+            page.select_option("[name=source_id]", option.get_attribute("value"))
+            page.locator("[name=confirmed]").check()
+            page.get_by_text("Проверить изменение", exact=True).click()
+            page.get_by_text("Подтвердить изменение", exact=True).click()
+            page.get_by_text("Изменение сохранено", exact=True).wait_for()
             page.goto(origin+"/staff/desk/")
             page.locator("main a").first.click()
-            page.fill("[name=code]",synthetic_code)
-            page.get_by_text("Проверить и отметить вход",exact=True).click()
-            page.get_by_text("Вход отмечен",exact=True).wait_for()
             desk_path = page.url.removeprefix(origin)
+            scanner = browser.new_page(ignore_https_errors=True, viewport={"width":390,"height":844})
+            self.assertEqual(scanner.goto(origin + desk_path).status, 403)
+            scanner.goto(origin + "/staff/login/")
+            scanner.fill("[name=email]", "helper@example.invalid")
+            scanner.fill("[name=password]", helper_password)
+            scanner.locator("main button").click()
+            secret = scanner.locator("main code").inner_text().strip()
+            scanner.fill("[name=code]", pyotp.TOTP(secret).now())
+            scanner.get_by_text("Подтвердить", exact=True).click()
+            scanner.wait_for_url(origin + "/staff/")
+            scanner.goto(origin + desk_path)
+            for result in ("Вход отмечен", "Вход уже отмечен"):
+                scanner.fill("[name=code]", synthetic_code)
+                scanner.get_by_text("Проверить и отметить вход",exact=True).click()
+                scanner.get_by_text(result, exact=True).wait_for()
             guest = browser.new_page(ignore_https_errors=True, viewport={"width":320,"height":640})
             guest.set_default_timeout(5000)
             guest.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
@@ -626,6 +653,26 @@ class BrowserTests(TransactionTestCase):
                                     (width, path))
                 guest.get_by_role("link", name="Открыть запись", exact=True).click()
                 guest.wait_for_url("**/join/receipt/**")
+            # Complete a personal registration for the same free meeting and
+            # present its actual displayed QR to the separately signed-in helper.
+            guest.goto(origin + start_path)
+            guest.get_by_text("Продолжить с аккаунтом", exact=True).click()
+            self.assertEqual(guest.locator("[name=person-0-first_name]").input_value(), "Участник")
+            guest.fill("[name=person-0-last_name]", "По записи")
+            guest.locator("[name=consent]").check()
+            guest.get_by_text("Подтвердить бесплатную запись", exact=True).click()
+            repeat = guest.get_by_role("button", name="Оформить ещё одну запись", exact=True)
+            if repeat.is_visible():
+                guest.locator("[name=consent]").check()
+                repeat.click()
+            guest.get_by_text("Билет участника 1", exact=True).click()
+            personal_qr = guest.locator("img.ticket-qr")
+            personal_qr.evaluate("img => img.decode()")
+            ticket_code = zxingcpp.read_barcode(Image.open(BytesIO(personal_qr.screenshot()))).text
+            scanner.fill("[name=code]", ticket_code)
+            scanner.get_by_text("Проверить и отметить вход", exact=True).click()
+            scanner.get_by_text("Вход отмечен", exact=True).wait_for()
+            scanner.close()
             guest.close()
             page.goto(origin+"/manage/support/")
             for label in ("Заблокировать вход","Снять блокировку"):
@@ -648,4 +695,4 @@ class BrowserTests(TransactionTestCase):
             page.get_by_text("Подтвердить ключом", exact=True).click()
             page.wait_for_url(origin + "/staff/login/")
             browser.close()
-        self.assertEqual(StaffSession.objects.filter(revoked_at__isnull=False).count(), 3)
+        self.assertEqual(StaffSession.objects.filter(staff=staff, revoked_at__isnull=False).count(), 4)

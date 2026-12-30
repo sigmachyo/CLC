@@ -97,6 +97,8 @@ def prepare(session_id, target_id, source_id, hours, reason, revoke=False):
                      or not existing.valid_until):
         return None
     until = existing.valid_until if existing else now + timedelta(hours=hours)
+    if not existing and source.capability == "checkin.scan" and source.valid_until:
+        until = min(until, source.valid_until)
     if not within(session, source, until, now):
         return None
     options = assertion_options(session.staff)

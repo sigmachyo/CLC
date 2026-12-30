@@ -87,6 +87,23 @@ def configure(key,occurrence,version,*,enabled,named,capacity,per_booking,opens_
     policy.ticketed,policy.checkin_start,policy.checkin_end=ticketed,checkin_start,checkin_end
     policy.full_clean()
     policy.save()
+    if ticketed and enabled and session.method == "webauthn":
+        from apps.accounts.mfa import current_grants
+        from apps.accounts.models import PermissionGrant
+        now = timezone.now()
+        authority = current_grants(session.staff, now).filter(capability="access.manage", scope_type="global").first()
+        if authority and checkin_end > now:
+            until = min(checkin_end, authority.valid_until) if authority.valid_until else checkin_end
+            grant, created = PermissionGrant.objects.get_or_create(
+                staff=session.staff, capability="checkin.scan", scope_type="occurrence", occurrence=row,
+                revoked_at=None, defaults={"delegable": True, "valid_from": now, "valid_until": until,
+                                          "granted_by": session.staff.account},
+            )
+            if (not created and grant.delegable and grant.granted_by_id == session.staff.account_id
+                    and grant.valid_until != until):
+                grant.valid_until = until
+                grant.revision += 1
+                grant.save(update_fields=["valid_until", "revision"])
     RegistrationAudit.objects.create(admission=policy,generation=policy.generation,action="configure",
                                     actor=session.staff.account.public_id)
     return policy
