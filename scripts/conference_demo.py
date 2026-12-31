@@ -4,6 +4,7 @@ import os
 import select
 import sys
 import secrets
+import pyotp
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -72,7 +73,7 @@ class ConferenceDemo(TransactionTestCase):
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
         for cap in ("content.view","registration.view","finance.view","finance.reconcile","pricing.manage","registration.manage",
-                    "event.manage","event.publish"):
+                    "event.manage","event.publish","access.manage"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=False)
         from apps.events.models import EventCategory
@@ -274,23 +275,43 @@ class ConferenceDemo(TransactionTestCase):
             payer.reload()
             payer.locator("main .time").filter(has_text=(first+datetime.timedelta(minutes=30)).strftime("%H:%M")).wait_for()
             show(payer,"11-updated")
-            def grant_desk():
-                row=Ticket.objects.first().participant.booking.admission.occurrence
-                for cap in ("checkin.scan","checkin.lookup"):
-                    PermissionGrant.objects.create(staff=staff,capability=cap,scope_type="occurrence",
-                        occurrence=row,valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
-            database(grant_desk)
             page.set_viewport_size({"width":390,"height":844})
             page.goto(event_url)
-            page.get_by_text("Открыть стойку", exact=True).click()
-            page.wait_for_url(origin+"/manage/events/*/desk/")
+            page.get_by_text("Назначить помощника на стойку", exact=True).click()
+            assignment_url = page.url
+            self.assertEqual(page.locator("[name=source_id] option").count(), 1)
+            page.fill("[name=email]", "guest@example.invalid")
+            page.locator("[name=confirmed]").check()
+            page.get_by_text("Проверить изменение", exact=True).click()
+            page.get_by_text("Подтвердить изменение", exact=True).click()
+            page.get_by_text("Изменение сохранено", exact=True).wait_for()
+            scanner = browser.new_page(ignore_https_errors=True, viewport={"width":390,"height":844})
+            scanner.goto(origin+"/staff/login/")
+            scanner.fill("[name=email]", "guest@example.invalid")
+            scanner.fill("[name=password]", member_password)
+            scanner.locator("main button").click()
+            secret = scanner.locator("main code").inner_text().strip()
+            scanner.fill("[name=code]", pyotp.TOTP(secret).now())
+            scanner.get_by_text("Подтвердить", exact=True).click()
+            scanner.get_by_role("link", name="Открыть стойку · Конференция «Вместе»").click()
+            scanner.wait_for_url(origin+"/manage/events/*/desk/")
             for name,label in (("12-entry","Вход отмечен"),("13-repeat","Вход уже отмечен")):
-                page.locator("#camera").wait_for(state="visible")
-                page.locator("#camera-photo").set_input_files({
+                scanner.locator("#camera").wait_for(state="visible")
+                scanner.locator("#camera-photo").set_input_files({
                     "name": "ticket.png", "mimeType": "image/png", "buffer": ticket_image,
                 })
-                page.get_by_text(label,exact=True).wait_for()
-                show(page,name)
+                scanner.get_by_text(label,exact=True).wait_for()
+                show(scanner,name)
+            desk_url = scanner.url
+            page.goto(assignment_url)
+            page.fill("[name=email]", "guest@example.invalid")
+            page.select_option("[name=revoke]", "1")
+            page.select_option("[name=reason]", "ended")
+            page.locator("[name=confirmed]").check()
+            page.get_by_text("Проверить изменение", exact=True).click()
+            page.get_by_text("Подтвердить изменение", exact=True).click()
+            page.get_by_text("Изменение сохранено", exact=True).wait_for()
+            self.assertEqual(scanner.goto(desk_url).status, 403)
             page.goto(event_url)
             page.get_by_text("Настроить регистрацию").click()
             page.get_by_text("Список участников").click()
