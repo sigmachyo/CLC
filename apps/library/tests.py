@@ -44,7 +44,8 @@ class LibraryTests(TransactionTestCase):
         self.post(2,"approve",source=source.pk)
         self.assertEqual(self.client.get(self.public).status_code,404)
         self.post(3,"publish")
-        with self.assertNumQueries(3):
+        # One batched query resolves approved preview sources for the whole page.
+        with self.assertNumQueries(4):
             self.assertContains(self.client.get("/library/?kind=sermon"),self.data["title"])
         page = self.client.get(self.public)
         self.assertContains(page,"https://www.youtube.com/watch?v=test0000000")

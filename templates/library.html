@@ -5,13 +5,20 @@
   <header><h1>Медиатека</h1><p>Богослужения, проповеди, прославление и аудиоподкасты церкви.</p>
   <form class="catalog-search" method="get" role="search" aria-label="Поиск по медиатеке">
     {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
-    <input type="search" name="q" value="{{ q }}" maxlength="120" placeholder="Название или имя спикера" aria-label="Название или имя спикера"><button>Найти</button>
+    <input type="search" name="q" value="{{ q }}" maxlength="120" placeholder="Название или спикер" aria-label="Название или имя спикера"><button>Найти</button>
   </form></header>
   <nav aria-label="Категории медиатеки">
     <a href="{% url 'library' %}{% if q %}?q={{ q|urlencode }}{% endif %}"{% if not kind %} aria-current="page"{% endif %}>Все</a>
     {% for code,label in kinds %}<a href="?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if code == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
-  {% if page %}<p class="shelf-count">Показано {{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}</p>{% endif %}
+  {% if featured %}
+    <section class="podcast-spotlight" aria-labelledby="featured-episode">
+      <div><p>Из аудиоподкаста</p><h2 id="featured-episode">{{ featured.title }}</h2>
+      {% if featured.speaker %}<p>{{ featured.speaker }}{% if featured.duration %} · {{ featured.runtime }}{% endif %}</p>{% endif %}</div>
+      {% include "components/player.html" with sources=featured_sources title=featured.title audio="podcast" %}
+    </section>
+  {% endif %}
+  {% if q and page %}<p class="shelf-count">Найдено записей: {{ page.paginator.count }}</p>{% endif %}
   {% for code,label,items in shelves %}
   <section class="library-section">
   <div class="section-heading"><h2>{{ label }}</h2>{% if not kind %}<a href="?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Все записи →</a>{% endif %}</div>

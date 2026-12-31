@@ -1,6 +1,7 @@
 {% load static %}
 <div class="media-player{% if audio == 'podcast' %} audio-player{% endif %}" data-player>
   <div class="player-screen">
+    {% if preview_image %}<img class="player-cover" src="{% static preview_image %}" alt="" width="320" height="180" fetchpriority="high">{% endif %}
     <div class="player-prompt"><button type="button" class="button gold" data-play>
       {% if audio == 'podcast' %}Слушать выпуск{% else %}Запустить видео{% endif %}
     </button></div>

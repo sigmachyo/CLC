@@ -16,7 +16,7 @@ class SecurityBoundaryMiddleware:
             "img-src 'self'; font-src 'self'; object-src 'none'; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
-        if getattr(request.resolver_match, "url_name", None) in ("material", "live", "home"):
+        if getattr(request.resolver_match, "url_name", None) in ("material", "live", "home", "library"):
             response["Content-Security-Policy"] += (
                 "; frame-src https://rutube.ru https://www.youtube-nocookie.com"
                 " https://vkvideo.ru https://podster.fm"

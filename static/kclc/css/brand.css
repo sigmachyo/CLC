@@ -385,3 +385,72 @@
 .booking-review-total { background: #f3ead9; border-radius: 16px; padding: 1.2rem; }
 .booking-review-total h2, .booking-review-total p { margin: 0; }
 @media (max-width: 720px) { .booking-panel .booking-review-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Public home and media */
+.landing .site-header { background: var(--navy); }
+.landing .hero.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  margin: clamp(18px, 4vw, 45px) 0 0;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #eae4d7;
+  color: var(--navy);
+}
+.landing .hero.home-hero::before { content: none; }
+.landing .home-hero .hero-copy { max-width: none; padding: clamp(24px, 4vw, 65px); align-self: center; }
+.landing .home-hero h1 {
+  max-width: 16ch;
+  margin: .35em 0;
+  color: var(--navy);
+  font-size: clamp(2.15rem, 4.65vw, 4.6rem);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+.home-hero .eyebrow { color: #56483c; }
+.landing .home-hero .hero-copy p:not(.eyebrow) { color: #484553; }
+.home-hero .eyebrow::before { content: none; }
+.home-hero .button.watch { background: transparent; color: var(--navy); border: 1px solid currentColor; }
+.home-hero-photo { display: block; width: 100%; height: 100%; min-height: 290px; object-fit: cover; object-position: 64% center; }
+.home-hero > .notice-cover { width: 100%; height: 100%; max-height: 440px; object-fit: contain; margin: 0; background: #252239; }
+.landing .section { margin-block: clamp(2.4rem, 5vw, 4.5rem); }
+.posters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 3vw, 34px); }
+.posters .poster:only-child { max-width: none; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-content: center; column-gap: clamp(20px, 4vw, 50px); align-items: center; padding: clamp(14px, 2.5vw, 32px); background: #eee7dc; border-radius: 20px; }
+.posters .poster:only-child img { grid-row: span 5; margin: 0; }
+.posters .poster:only-child h3 { font-size: clamp(1.3rem, 3vw, 2.1rem); }
+.media-shelf header { color: var(--navy); background: #eee9df; padding: clamp(18px, 4vw, 42px); }
+.media-shelf header h1 { margin: 0; color: inherit; font-size: clamp(2.15rem, 5vw, 4rem); line-height: 1.1; }
+.media-shelf header p { margin: .55rem 0 0; max-width: 42ch; }
+.media-shelf .library-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 28px); }
+.record-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.record-art img { width: 100%; height: 100%; object-fit: cover; }
+.record-art > span { position: absolute; inset: auto auto .6rem .65rem; display: grid; place-items: center; width: 42px; height: 42px; background: #171a2de8; color: white; border-radius: 50%; font-size: 15px; }
+.record-art:not(:has(img)) > span { inset: 50% auto auto 50%; transform: translate(-50%,-50%); }
+.player-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player-screen:has(.player-cover) .player-prompt { background: #171a2d23; }
+.audio-player .player-screen { height: 190px; background: #ece5f2; border-radius: 14px; }
+.audio-player .player-prompt { background: linear-gradient(110deg, #302642, #514464); }
+.audio-player .player-screen:has(.player-prompt) { height: 112px; }
+.audio-player .player-sources:has(button:only-child) { display: none; }
+.audio-player details { margin-top: .75rem; }
+.podcast-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  gap: clamp(16px, 4vw, 50px);
+  align-items: center;
+  margin-block: 1.8rem 2.5rem;
+  padding: clamp(18px, 4vw, 42px);
+  background: #eae3f0;
+  border-radius: 20px;
+}
+.podcast-spotlight h2 { font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1.15; margin: .4em 0; }
+.podcast-spotlight .media-player { width: 100%; margin: 0; }
+@media (max-width: 900px) { .media-shelf .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .landing .hero.home-hero, .podcast-spotlight, .posters .poster:only-child { grid-template-columns: minmax(0,1fr); }
+  .home-hero-photo { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+  .posters .poster:only-child img { grid-row: auto; }
+}
+@media (max-width: 510px) { .media-shelf .library-grid { grid-template-columns: minmax(0,1fr); } }

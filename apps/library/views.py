@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from .models import Material
+from .previews import cover_path, sources_with_previews
 from .services import visible, current, link, playback, Metadata, Attachment, CAPS, change
 
 
@@ -31,22 +32,31 @@ def listing(request,kind=""):
             expression=RowNumber(), partition_by=[F("kind")],
             order_by=[F("published_at").desc(), F("title"), F("pk")],
         )).order_by("shelf_index", "-published_at", "pk")
-    page = Paginator(rows, 12).get_page(request.GET.get("page"))
+    page = Paginator(rows.prefetch_related(sources_with_previews()), 12).get_page(request.GET.get("page"))
+    for item in page:
+        item.preview_image = cover_path(item.preview_sources)
     shelves = []
     for code, label in Material.Kind.choices:
         items = [item for item in page if item.kind == code]
         if items:
             shelves.append((code, label, items))
-    return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind, kinds=Material.Kind.choices, q=query))
+    featured = None
+    sources = []
+    if kind == "podcast" and not query and page.number == 1 and page.object_list:
+        featured = page.object_list[0]
+        sources = [playback(source) for source in featured.preview_sources if link(source)]
+    return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind,
+        kinds=Material.Kind.choices, q=query, featured=featured, featured_sources=sources))
 
 
 @require_GET
 def detail(request,pk):
     item = get_object_or_404(visible().select_related("catalog"),pk=pk)
-    sources = [playback(s) for s in current().filter(material=item) if link(s)]
+    approved_sources = list(current().filter(material=item))
+    sources = [playback(s) for s in approved_sources if link(s)]
     if not sources:
         raise Http404
-    return render(request,"material.html",dict(item=item,sources=sources))
+    return render(request,"material.html",dict(item=item,sources=sources, preview_image=cover_path(approved_sources)))
 
 
 @protected

@@ -10,7 +10,7 @@
 <p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
 {% endif %}
 {% if phone %}<div class="preview-phone">{% endif %}
-<section class="hero">
+<section class="hero home-hero{% if hero_announcement %} home-hero-announcement{% endif %}">
   {% if live %}{% include "components/live.html" %}
   {% elif hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
@@ -23,6 +23,10 @@
       <div class="invitation"><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a>
       <a class="button watch" href="{% url 'live' %}">Смотреть онлайн</a></div>
     </div>
+  {% endif %}
+  {% if not hero_announcement %}
+    {% if hero_event.event.cover.available %}{% include "components/event_cover.html" with a=hero_event.event %}
+    {% else %}<img class="home-hero-photo" src="{% static 'kclc/brand/hero.webp' %}" alt="" fetchpriority="high">{% endif %}
   {% endif %}
 </section>
 {% if live %}{% include "components/player.html" with sources=live.sources title=live.title %}{% endif %}
