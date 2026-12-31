@@ -65,9 +65,11 @@ class LibraryTests(TransactionTestCase):
         second = Source.objects.get(provider="rutube")
         self.post(4,"approve",source=second.pk)
         self.post(5,"publish")
-        self.assertEqual(self.client.get(self.public).context["sources"][0][0],"RUTUBE")
+        player = self.client.get(self.public).context["sources"][0]
+        self.assertEqual(player["name"], "RUTUBE")
+        self.assertTrue(player["embed"].startswith("https://rutube.ru/play/embed/"))
         self.post(6,"block",source=second.pk)
-        self.assertEqual(self.client.get(self.public).context["sources"][0][0],"YouTube")
+        self.assertEqual(self.client.get(self.public).context["sources"][0]["name"],"YouTube")
         PermissionGrant.objects.filter(capability="media.publish").delete()
         with self.assertRaises(PermissionDenied):
             change(self.key,self.pk,7,"revoke",confirmed=True)

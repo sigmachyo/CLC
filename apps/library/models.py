@@ -67,6 +67,7 @@ class Source(models.Model):
         RUTUBE = "rutube","RUTUBE"
         YOUTUBE = "youtube","YouTube"
         PODSTER = "podster","Podster"
+        VK = "vk","VK Видео"
 
     material = models.ForeignKey(Material,on_delete=models.PROTECT,related_name="sources")
     provider = models.CharField(max_length=12,choices=Provider.choices)
@@ -80,7 +81,7 @@ class Source(models.Model):
         ordering = ["priority","pk"]
         constraints = [
             models.UniqueConstraint(fields=["provider","external_id"],name="library_source_identity"),
-            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster"]) & ~Q(external_id=""),
+            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster","vk"]) & ~Q(external_id=""),
                                    name="library_provider"),
             models.CheckConstraint(condition=Q(state__in=["pending","revoked"]) |
                 Q(state="approved",checked_at__isnull=False,expires_at__gt=F("checked_at")),name="library_rights"),
@@ -117,7 +118,7 @@ class Channel(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["provider","identifier"],name="library_channel_identity"),
-            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster"]) &
+            models.CheckConstraint(condition=Q(provider__in=["rutube","youtube","podster","vk"]) &
                 Q(kind__in=["service","sermon","worship","podcast"]) & ~Q(identifier="") & ~Q(owner=""),
                 name="library_channel_scope"),
         ]
@@ -160,7 +161,7 @@ class BroadcastSource(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["provider","external_id"],name="live_external_identity"),
-            models.CheckConstraint(condition=Q(provider__in=["youtube","rutube"]) & ~Q(external_id=""),
+            models.CheckConstraint(condition=Q(provider__in=["youtube","rutube","vk"]) & ~Q(external_id=""),
                                    name="live_video_platform"),
             models.CheckConstraint(condition=Q(state="live",observed_at__isnull=False,
                 expires_at__isnull=False,expires_at__gt=F("observed_at")) |

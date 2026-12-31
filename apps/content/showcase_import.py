@@ -113,3 +113,22 @@ def import_showcase():
         import_posters(files)
         import_catalog()
         import_church(ACTOR, CHECKED)
+        import_daily_readings()
+
+
+def import_daily_readings():
+    from .models import Verse
+    from .verses import plan
+
+    readings = (
+        ("psalm-22-1", "Псалом 22:1", "Господь — Пастырь мой; я ни в чем не буду нуждаться."),
+        ("john-14-27", "Иоанна 14:27", "Мир оставляю вам, мир Мой даю вам; не так, как мир дает, "
+         "Я даю вам. Да не смущается сердце ваше и да не устрашается."),
+    )
+    for passage, reference, text in readings:
+        Verse.objects.get_or_create(passage=passage, translation="Синодальный перевод", defaults={
+            "reference": reference, "text": text, "attribution": "Синодальная Библия, 1876",
+            "source": "Синодальная Библия, издание 1876 года", "valid_from": CHECKED.date(),
+            "state": "approved", "approved_at": CHECKED,
+        })
+    plan()

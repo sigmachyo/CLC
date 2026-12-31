@@ -1,0 +1,19 @@
+{% load static %}
+<section class="countdown-card">
+  {% if upcoming_broadcast or service or regular_service_start %}
+    {% with broadcast_start=upcoming_broadcast.effective_start_at service_start=service.effective_start_at %}
+    {% with start=broadcast_start|default:service_start|default:regular_service_start %}
+    <h2>{% if upcoming_broadcast %}До начала трансляции{% else %}До воскресного богослужения{% endif %}</h2>
+    <p><time datetime="{{ start|date:'c' }}">{{ start|date:"j E, H:i" }}</time> · Красноярск</p>
+    <div class="countdown-units" data-countdown="{{ start|date:'c' }}" hidden>
+      <div><strong>00</strong><small>дн.</small></div>
+      <div><strong>00</strong><small>ч.</small></div>
+      <div><strong>00</strong><small>мин.</small></div>
+      <div><strong>00</strong><small>сек.</small></div>
+    </div>
+    <script defer src="{% static 'kclc/js/countdown.js' %}"></script>
+    {% endwith %}
+    {% endwith %}
+  {% else %}<h2>Прямой эфир</h2><p>Дата следующей трансляции уточняется.</p>{% endif %}
+  <a href="{% if request.resolver_match.url_name == 'live' %}{% url 'library' %}?kind=service{% else %}{% url 'live' %}{% endif %}">{% if request.resolver_match.url_name == 'live' %}Записи богослужений{% else %}Открыть эфир{% endif %} →</a>
+</section>

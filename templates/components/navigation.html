@@ -12,7 +12,7 @@
       </nav>
       <div class="quick-nav">
         <a href="{% url 'search' %}" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></a>
-        {% if account_nav %}{% if request.user.is_authenticated %}<a href="{% url 'account_profile' %}">Профиль</a>{% else %}<a href="{% url 'account_login' %}">Войти</a>{% endif %}{% endif %}
+        {% if account_nav %}<a href="{% if request.user.is_authenticated %}{% url 'account_profile' %}{% else %}{% url 'account_login' %}{% endif %}">Кабинет</a>{% endif %}
       </div>
     {% else %}
       <a href="{% url 'home' %}">На главную</a>

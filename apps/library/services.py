@@ -1,6 +1,6 @@
-"""Approved outbound watch links. No network access, iframe HTML or downloaded recordings."""
+"""Approved watch links and provider player URLs."""
 import re
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, urlencode
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -13,13 +13,14 @@ from .models import Material, Source, LibraryAudit
 
 CAPS = ("media.library","media.manage","media.publish")
 PATTERNS = {"rutube":r"[0-9a-f]{32}", "youtube":r"[a-zA-Z0-9_-]{11}",
-            "podster":r"[a-zA-Z0-9_-]{1,80}/[a-zA-Z0-9_-]{1,90}"}
+            "podster":r"[a-zA-Z0-9_-]{1,80}/[a-zA-Z0-9_-]{1,90}",
+            "vk":r"-?[0-9]{1,16}_[0-9]{1,16}"}
 BASE = {"rutube":"https://rutube.ru/video/", "youtube":"https://www.youtube.com/watch?v=",
-        "podster":"https://podster.fm/podcasts/"}
+        "podster":"https://podster.fm/podcasts/", "vk":"https://vkvideo.ru/video"}
 
 
 def identity(url):
-    error = ValidationError("Нужна прямая HTTPS-ссылка на выпуск RUTUBE, YouTube или Podster.")
+    error = ValidationError("Нужна прямая HTTPS-ссылка на выпуск RUTUBE, YouTube, VK Видео или Podster.")
     try:
         parts = urlsplit(url)
         params = parse_qs(parts.query,keep_blank_values=True,max_num_fields=12)
@@ -34,6 +35,8 @@ def identity(url):
         provider, code = "youtube",params["v"][0]
     elif parts.netloc=="youtu.be":
         provider, code = "youtube",path[1:]
+    elif parts.netloc in ("vk.com", "vkvideo.ru") and path.startswith("/video"):
+        provider, code = "vk", path[6:]
     elif parts.netloc=="kclcfamily.podster.fm" and re.fullmatch(r"/e/[0-9]{1,14}", path):
         provider, code = "podster", "kclcfamily/" + path[3:]
     elif parts.netloc=="podster.fm" and path.startswith("/podcasts/"):
@@ -51,6 +54,29 @@ def link(source):
     if source.provider=="podster" and re.fullmatch(r"kclcfamily/[0-9]{1,14}", source.external_id):
         return "https://kclcfamily.podster.fm/e/" + source.external_id.split("/")[1]
     return BASE[source.provider]+source.external_id+("/" if source.provider=="rutube" else "")
+
+
+def embed(source):
+    if not link(source):
+        return None
+    code = source.external_id
+    if source.provider == "rutube":
+        return f"https://rutube.ru/play/embed/{code}/"
+    if source.provider == "youtube":
+        return f"https://www.youtube-nocookie.com/embed/{code}"
+    if source.provider == "vk":
+        owner, video = code.split("_")
+        return "https://vkvideo.ru/video_ext.php?" + urlencode({"oid": owner, "id": video})
+    if re.fullmatch(r"kclcfamily/[0-9]{1,14}", code):
+        return "https://podster.fm/new/player/large?" + urlencode({
+            "episode": code.split("/")[1], "podcast": "46787", "modalPage": "episode",
+            "playerType": "episode", "showList": "false", "theme": "light",
+        })
+    return None
+
+
+def playback(source):
+    return {"name": source.get_provider_display(), "embed": embed(source), "url": link(source)}
 
 
 def current():

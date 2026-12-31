@@ -27,7 +27,7 @@
   {% else %}
   <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a></div>
   {% endif %}
-{% if landing and not service %}
+{% if landing and not service and not regular_service_start %}
 <div class="sunday">
   <a href="{% url 'visit' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2V7M16 2V7M8 15h3"/></svg><span><small>Богослужение</small>Воскресенье · 11:00</span></a>
   <a href="{% url 'visit' %}#hall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span><small>Красноярск</small>ул. Бограда, 134</span></a>
@@ -35,12 +35,23 @@
 </div>
 {% endif %}
 </section>
+{% if live %}
+{% include "components/player.html" with sources=live.sources title=live.title %}
+{% endif %}
 {% if landing %}
+<div class="home-now">
+  {% if not live %}{% include "components/countdown.html" %}{% endif %}
+  <section class="daily-card"><h2>Стих дня</h2>
+    {% if daily_verse %}<blockquote>{{ daily_verse.verse.text }}</blockquote><p>{{ daily_verse.verse.reference }} · {{ daily_verse.verse.translation }}</p>{% endif %}
+    <a href="{% url 'verse' %}">Открыть стих дня →</a>
+  </section>
+</div>
 <nav class="section-jumps home-jumps" aria-label="Разделы главной">
-  <a href="{% url 'events' %}#calendar">Календарь церкви</a>
-  <a href="{% url 'events' %}#archive">Прошедшие встречи</a>
-  {% if recent_materials %}<a href="#latest-media">Записи и подкасты</a>{% endif %}
-  <a href="{% url 'visit' %}#hall">Как добраться</a>
+  <a href="{% url 'events' %}#calendar">Календарь</a>
+  <a href="{% url 'library' %}?kind=sermon">Проповеди</a>
+  <a href="{% url 'library' %}?kind=worship">Прославление</a>
+  <a href="{% url 'library' %}?kind=podcast">Подкасты</a>
+  {% if account_nav %}<a href="{% if request.user.is_authenticated %}{% url 'account_profile' %}{% else %}{% url 'account_login' %}{% endif %}">Личный кабинет</a>{% endif %}
 </nav>
 {% endif %}
 {% for block in sections %}

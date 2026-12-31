@@ -1,8 +1,4 @@
 <div class="hero-copy">
   <p class="eyebrow">В эфире</p>
   <h1>{{ live.title }}</h1>
-  {% for source in live.sources %}
-    <p><a {% if forloop.first %}class="button"{% endif %} href="{{ source.url }}" rel="noreferrer noopener">Смотреть на {{ source.name }}</a></p>
-  {% endfor %}
-  <p>Переход на внешнюю площадку. Для проверки статуса <a href="{% url 'live' %}">обновите трансляции</a>.</p>
 </div>

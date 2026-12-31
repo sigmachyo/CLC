@@ -1,0 +1,17 @@
+{% load static %}
+<div class="media-player{% if audio == 'podcast' %} audio-player{% endif %}" data-player>
+  <div class="player-screen">
+    <div class="player-prompt"><button type="button" class="button gold" data-play>
+      {% if audio == 'podcast' %}Слушать выпуск{% else %}Запустить видео{% endif %}
+    </button></div>
+  </div>
+  <div class="player-sources" aria-label="Источники воспроизведения">
+    {% for source in sources %}
+      {% if source.embed %}<button type="button" class="button" data-embed="{{ source.embed }}" data-title="{{ title }} · {{ source.name }}" aria-pressed="false">{{ source.name }}</button>{% endif %}
+    {% endfor %}
+  </div>
+  <details><summary>Открыть на площадке</summary>
+    {% for source in sources %}<a href="{{ source.url }}" rel="noreferrer noopener">{{ source.name }}</a> {% endfor %}
+  </details>
+</div>
+<script defer src="{% static 'kclc/js/player.js' %}"></script>

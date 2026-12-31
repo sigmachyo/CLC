@@ -48,8 +48,7 @@
 <section class="section" id="archive"><div class="section-heading"><h2>Прошедшие встречи</h2></div>
 <div class="report-grid">{% for report in reports %}<article class="report-card">
 <div><small>{{ report.kind }}</small><span>{{ report.date }}</span></div>
-<h3><a href="{{ report.url }}">{{ report.title }}</a></h3><p>{{ report.text }}</p>
-<a class="report-source" href="{{ report.url }}" aria-label="Отчёт о встрече «{{ report.title }}» на kclc.ru">Отчёт на kclc.ru ↗</a>
+<h3>{{ report.title }}</h3><p>{{ report.text }}</p>
 </article>{% endfor %}</div></section>
 </div>
 {% endblock %}

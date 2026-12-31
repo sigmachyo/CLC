@@ -24,7 +24,13 @@ def home_context(revision=None,offset=0,layout=None):
     landing = layout is None and revision is None
     layout=layout or (snapshot(revision) if revision else home_defaults())
     from apps.library.services import visible
+    from apps.library.live import scheduled, weekly_service_start
+    from .verses import published
+    from django.utils import timezone
+    upcoming_broadcast = next(iter(scheduled()), None) if landing else None
     return dict(homepage_data(offset=offset),intro=layout, landing=landing,
+        upcoming_broadcast=upcoming_broadcast, daily_verse=published(timezone.localdate()) if landing else None,
+        regular_service_start=weekly_service_start() if landing else None,
         featured_podcast=visible().filter(kind="podcast").first() if landing else None,
         recent_materials=visible().select_related("catalog")[:3] if landing else (),
         sections=[block for block in layout["blocks"] if not block["hidden"]])

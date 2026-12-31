@@ -1,14 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ item.title }} — kclc{% endblock %}
 {% block content %}
-<section class="reading">
+<section class="watch-page">
   <a href="{% url 'library' %}">Медиатека</a>
   <h1>{{ item.title }}</h1>
   <p>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}{% if item.recorded %} · {{ item.recorded }}{% elif item.catalog.original_publication %} · Опубликовано {{ item.catalog.original_publication }}{% endif %}{% if item.speaker %} · {{ item.speaker }}{% endif %}{% if item.duration %} · {{ item.runtime }}{% endif %}</p>
   {{ item.summary|linebreaks }}
-  {% for name,url in sources %}
-    <p><a {% if forloop.first %}class="button"{% endif %} href="{{ url }}" rel="noreferrer noopener">{% if item.kind == "podcast" %}Слушать{% else %}Смотреть{% endif %} на {{ name }}</a></p>
-  {% endfor %}
-  <p>Запись откроется на внешней площадке.</p>
+  {% include "components/player.html" with title=item.title audio=item.kind %}
 </section>
 {% endblock %}

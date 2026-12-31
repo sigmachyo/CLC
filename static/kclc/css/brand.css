@@ -290,3 +290,52 @@
 .record h3{font-size:clamp(1.12rem,2vw,1.42rem);margin:1.1rem 0 .55rem;line-height:1.24}
 .record:hover h3{text-decoration:underline;text-underline-offset:.15em}
 @media(max-width:720px){.report-grid{grid-template-columns:1fr}.podcast-feature{align-items:flex-start;flex-direction:column}.section-jumps{column-gap:1rem}.catalog-search input{width:0}}
+
+.home-now {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.2rem;
+  margin-block: 1.4rem;
+}
+.countdown-card, .daily-card {
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  border-radius: 22px;
+}
+.countdown-card { color: #fff; background: linear-gradient(135deg, #10243a, #244860); }
+.daily-card { color: #253149; background: #f3e7d4; }
+.countdown-card h2, .daily-card h2 { margin: 0 0 .45rem; color: inherit; }
+.countdown-card a { color: #ffdd9c; }
+.daily-card blockquote { margin: 1rem 0; font-size: clamp(1.15rem, 2vw, 1.55rem); line-height: 1.4; }
+.countdown-units:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem;
+  margin: 1rem 0;
+}
+.countdown-units div { padding: .65rem .2rem; background: #ffffff19; border-radius: 12px; text-align: center; }
+.countdown-units strong { display: block; font-size: clamp(1.4rem, 4vw, 2.65rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.watch-page { max-width: 1000px; margin: clamp(20px, 5vw, 56px) auto; }
+.watch-page h1 { font-size: clamp(1.8rem, 5vw, 3.5rem); overflow-wrap: anywhere; }
+.media-player { max-width: 1000px; margin: 1.4rem auto; }
+.player-screen { position: relative; aspect-ratio: 16 / 9; background: #121b2c; color: white; border-radius: 20px; overflow: hidden; }
+.audio-player .player-screen { aspect-ratio: auto; height: 245px; }
+.player-prompt { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; background: linear-gradient(120deg, #102436de, #23374f84), url(../brand/38.jpg) center / cover; }
+.player-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player-sources { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.player-sources [aria-pressed=true] { background: #14283f; color: white; }
+
+.record { overflow: hidden; padding: 0 0 1rem; }
+.record > :not(.record-art) { margin-inline: 1rem; }
+.record-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.4;
+  margin-bottom: .85rem;
+  color: #fff;
+  font-size: 1.8rem;
+  background: linear-gradient(120deg, #102436bf, #23374f44), url(../brand/38.jpg) center / cover;
+}
+.record.worship .record-art { background-image: linear-gradient(120deg, #36201aba, #432c3c4d), url(../brand/16.jpg); }
+.record.podcast .record-art { background-image: linear-gradient(135deg, #263750, #63533e); }
+.record:hover .record-art { filter: brightness(1.13); }
+.home-now:first-child { margin-top: 0; }

@@ -1,6 +1,6 @@
 """One public read model, separate authorized source observations. No discovery on page view."""
 import json
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django import forms
 from django.core import signing
@@ -17,7 +17,7 @@ from apps.accounts.policy import valid_session
 from apps.accounts.passkeys import assertion_options, verify_assertion
 from apps.events.models import EventOccurrence, Event
 from .models import Broadcast, BroadcastSource, BroadcastAudit
-from .services import identity, link
+from .services import identity, link, playback
 
 CAPS = ("live.view","live.configure","live.override")
 ACTIONS = {"bind":"Привязать проверенный источник", "live":"Подтвердить эфир на 4 часа",
@@ -44,7 +44,7 @@ def snapshot(now=None):
         if not url or (selected and selected.pk!=row.broadcast_id):
             continue
         selected = row.broadcast
-        sources.append(dict(name=row.get_provider_display(),url=url,expires=row.expires_at))
+        sources.append({**playback(row), "expires": row.expires_at})
     if selected:
         return dict(title=selected.occurrence.event.title,sources=sources)
     return None
@@ -54,6 +54,14 @@ def scheduled():
     return EventOccurrence.objects.filter(broadcast__in=eligible().filter(
         bindings__state__in=["unknown","live"]),effective_start_at__gt=timezone.now()).select_related(
         "event__default_location","event__category","location_override").order_by("effective_start_at","pk")[:5]
+
+
+def weekly_service_start():
+    """Regular Sunday service shown in the church's public schedule."""
+    now = timezone.localtime()
+    day = now.date() + timedelta(days=(6 - now.weekday()) % 7)
+    start = datetime.combine(day, time(11), now.tzinfo)
+    return start if start >= now else start + timedelta(days=7)
 
 
 class MeetingChoice(forms.ModelChoiceField):
@@ -74,7 +82,7 @@ class Binding(forms.Form):
 
     def clean_url(self):
         provider,code = identity(self.cleaned_data["url"])
-        if provider not in ("youtube","rutube"):
+        if provider not in ("youtube","rutube","vk"):
             raise ValidationError("Выберите RUTUBE или YouTube.")
         return provider,code
 

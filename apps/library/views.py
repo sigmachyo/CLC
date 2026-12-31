@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from .models import Material
-from .services import visible, current, link, Metadata, Attachment, CAPS, change
+from .services import visible, current, link, playback, Metadata, Attachment, CAPS, change
 
 
 @require_GET
@@ -43,7 +43,7 @@ def listing(request,kind=""):
 @require_GET
 def detail(request,pk):
     item = get_object_or_404(visible().select_related("catalog"),pk=pk)
-    sources = [(s.get_provider_display(),link(s)) for s in current().filter(material=item) if link(s)]
+    sources = [playback(s) for s in current().filter(material=item) if link(s)]
     if not sources:
         raise Http404
     return render(request,"material.html",dict(item=item,sources=sources))
