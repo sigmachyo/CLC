@@ -63,6 +63,6 @@ def workspace(session,active,grants,now):
         data["job_problems"]=Job.objects.filter(Q(state="failed")|Q(state="expired")|
             Q(state="running",lease_until__lte=now)).order_by("-created_at").values("kind","state","created_at")[:5]
     data["site_section"] = bool(data["modules"].intersection(
-        {"content", "media", "live", "verse", "places", "contact", "groups", "ministry"}))
+        {"content", "media", "live", "verse", "places", "contact", "groups", "ministry", "prayer"}))
     data["events_section"] = bool(data["events"] or data["payments"] or data.get("admissions") or data["desk"])
     return data

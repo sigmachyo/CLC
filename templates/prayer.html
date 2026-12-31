@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Молитвенные нужды — KCLC{% endblock %}
+{% block content %}
+<section class="prayer-intro"><div><h1>Попросить о молитве</h1>
+<p>Если вам нужна поддержка, напишите, о чём вы хотите попросить. Вашу просьбу прочитает молитвенная команда церкви.</p></div>
+<img src="{% static 'kclc/brand/community.jpg' %}" alt=""></section>
+<div class="prayer-columns"><section class="notice-card">
+<h2>Ваша просьба</h2>
+{% if request.user.is_authenticated %}
+<form method="post" class="account-form">{% csrf_token %}
+{{ form.body.label_tag }} {{ form.body.errors }} {{ form.body }}
+<small>На локальном стенде используйте вымышленный пример. Не указывайте контакты и чужие личные сведения.</small>
+<label>{{ form.public_consent }} {{ form.public_consent.label }}</label>
+<button class="button">Передать молитвенной команде</button></form>
+{% else %}<p>Войдите в кабинет, чтобы передать просьбу команде и управлять её видимостью.</p><a class="button" href="{% url 'account_login' %}?from=prayer">Войти в кабинет</a>{% endif %}
+</section><section class="notice-card"><h2>Помолимся вместе</h2>
+{% for item in wall %}<article><p class="prayer-text">{{ item.body }}</p><small>{{ item.approved_at|date:"j E" }}</small></article>
+{% empty %}<p>Пока здесь нет опубликованных просьб. На стене появляются только те, которыми автор разрешил поделиться и которые проверила команда.</p>{% endfor %}
+{% if wall.has_previous %}<a href="?page={{ wall.previous_page_number }}">Назад</a>{% endif %}
+{% if wall.has_next %}<a href="?page={{ wall.next_page_number }}">Ещё просьбы</a>{% endif %}</section></div>
+{% if own %}<section class="section"><h2>Мои просьбы</h2>
+{% for item in own %}<article class="notice-card"><p class="prayer-text">{{ item.body }}</p>
+<p>{% if item.approved_at %}Опубликована на стене{% elif item.public_consent and not item.reviewed_by %}Передана команде, ожидает проверки для стены{% else %}Видна только вам и молитвенной команде{% endif %}</p>
+<form action="{% url 'prayer_withdraw' item.pk %}" method="post">{% csrf_token %}<button>Удалить просьбу</button></form></article>{% endfor %}
+{% if own.has_previous %}<a href="?mine={{ own.previous_page_number }}">Назад</a>{% endif %}
+{% if own.has_next %}<a href="?mine={{ own.next_page_number }}">Ещё мои просьбы</a>{% endif %}</section>{% endif %}
+{% endblock %}

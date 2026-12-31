@@ -117,6 +117,8 @@ def signin(request,uid=None):
     if uid is not None and (not settings.ENABLE_REGISTRATION_SANDBOX or not request.is_secure()):
         raise Http404
     def destination():
+        if uid is None and request.GET.get("from") == "prayer":
+            return redirect("prayer_wall")
         return redirect("guest_start",uid=uid) if uid else redirect("account_profile")
     if request.user.is_authenticated:
         return destination()

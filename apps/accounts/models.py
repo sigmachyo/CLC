@@ -100,7 +100,7 @@ CAPABILITIES = (
     "registration.view","registration.manage","registration.export",
     "checkin.scan","checkin.lookup","checkin.correct","desk.register",
     "pricing.manage","finance.view","finance.reconcile","finance.export",
-    "media.library","media.manage","media.publish",
+    "media.library","media.manage","media.publish","prayer.moderate",
     "groups.edit","groups.manage","ministry.edit","ministry.manage","verse.edit","verse.manage","contact.edit","contact.manage","places.edit","places.manage",
     "live.view","live.configure","live.override",
     "system.status","system.configure","audit.view","access.manage",

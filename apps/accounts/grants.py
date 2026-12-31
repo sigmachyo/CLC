@@ -14,10 +14,11 @@ from .policy import valid_session
 from .verification import _require_sandbox
 
 DELEGABLE = ("content.view", "content.edit", "event.view", "event.manage",
-             "checkin.scan", "checkin.lookup", "desk.register", "media.library")
+             "checkin.scan", "checkin.lookup", "desk.register", "media.library", "prayer.moderate")
 REASONS = {"assignment": "Назначение задачи", "shift": "Дежурство",
            "change": "Смена обязанностей", "ended": "Задача завершена"}
 LABELS = {
+    "prayer.moderate": "Молитвенная команда и модерация просьб",
     "content.view": "Просмотр страниц",
     "content.edit": "Редактирование страниц",
     "event.view": "Просмотр мероприятия",

@@ -2,6 +2,22 @@ import uuid
 from django.db import models
 from django.db.models import Q
 from django.core.validators import RegexValidator
+
+
+class PrayerRequest(models.Model):
+    author = models.ForeignKey("accounts.Account", on_delete=models.CASCADE)
+    body = models.CharField(max_length=800)
+    public_consent = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.UUIDField(null=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=Q(approved_at__isnull=True) | Q(public_consent=True, reviewed_by__isnull=False),
+            name="church_prayer_publish_consent")]
+        ordering = ["-created_at", "-pk"]
+
 class Location(models.Model):
     name = models.CharField(max_length=200)
     public_address = models.CharField(max_length=300, blank=True)

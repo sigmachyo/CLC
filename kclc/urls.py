@@ -12,6 +12,7 @@ from apps.library import views as library
 from apps.content import verse_views
 from apps.core.search import search
 from apps.church import card_covers
+from apps.church import prayer
 from apps.church import ministry_views
 from apps.church import group_views
 from apps.church import views as church
@@ -32,6 +33,9 @@ from apps.accounts import views as accounts
 from apps.accounts import social_views
 
 urlpatterns = [
+    path("prayer/", prayer.wall, name="prayer_wall"),
+    path("prayer/<int:pk>/withdraw/", prayer.withdraw, name="prayer_withdraw"),
+    path("staff/prayer/", prayer.moderation, name="prayer_moderation"),
     path("sandbox/payments/signal/", receive, name="sandbox_signal"),
     path("checkout/<uuid:pk>/", checkout_views.select, name="checkout"),
     path("orders/<uuid:pk>/", checkout_views.order, name="order"),

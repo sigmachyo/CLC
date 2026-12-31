@@ -8,7 +8,7 @@ class ClosedLegacyRoutes(SimpleTestCase):
             "/donate/gateway/123/", "/donate/success/", "/donate/fail/",
             "/events/legacy/register/", "/news/", "/news/legacy/", "/library/bible/plan/",
             "/library/bible/complete/", "/library/kids/", "/user/fake/", "/api/user/1/toggle-friend/",
-            "/api/verses/favorite/", "/prayer/", "/prayer/my/", "/prayer/add/",
+            "/api/verses/favorite/", "/prayer/my/", "/prayer/add/",
             "/api/push/subscribe/", "/api/push/test/", "/api/debug/stream-status/",
             "/api/ministries/1/apply/", "/api/upload-pastor-photo/", "/admin/",
         ):

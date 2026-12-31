@@ -57,6 +57,7 @@
         {% endif %}
         {% if "verse" in modules %}<a href="{% url 'cms_verses' %}">Стих дня</a>{% endif %}
         {% if library %}<a href="{% url 'cms_library' %}">Медиатека</a>{% endif %}
+        {% if "prayer" in modules %}<a href="{% url 'prayer_moderation' %}">Молитвенные нужды</a>{% endif %}
         {% if live %}<a href="{% url 'cms_live' %}">Управление эфиром</a>{% endif %}
         {% if "places" in modules or "contact" in modules %}<a href="{% url 'cms_directory' %}">Контакты и места</a>{% endif %}
         {% if "groups" in modules %}<a href="{% url 'cms_groups' %}">Домашние группы</a>{% endif %}

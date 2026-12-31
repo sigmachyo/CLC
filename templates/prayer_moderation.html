@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Молитвенная команда — KCLC{% endblock %}
+{% block content %}<section class="reading account-panel"><a href="{% url 'staff_home' %}">Панель сотрудника</a>
+<h1>Молитвенные нужды</h1>
+{% for item in rows %}<article class="notice-card"><small>{{ item.created_at|date:"j E, H:i" }}</small><p class="prayer-text">{{ item.body }}</p>
+{% if item.public_consent %}<form method="post">{% csrf_token %}<input type="hidden" name="request" value="{{ item.pk }}">
+{% if item.approved_at %}<p>На общей стене</p><button name="action" value="hide">Снять со стены</button>
+{% else %}<p>Автор разрешил публикацию</p><button name="action" value="approve">Опубликовать на стене</button>
+{% if not item.reviewed_by %}<button name="action" value="hide">Оставить только команде</button>{% endif %}{% endif %}</form>
+{% else %}<p>Только для молитвенной команды</p>{% endif %}</article>{% empty %}<p>Просьб пока нет.</p>{% endfor %}
+{% if rows.has_previous %}<a href="?page={{ rows.previous_page_number }}">Назад</a>{% endif %}
+{% if rows.has_next %}<a href="?page={{ rows.next_page_number }}">Дальше</a>{% endif %}</section>{% endblock %}
