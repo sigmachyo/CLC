@@ -21,7 +21,7 @@ class SecurityBoundaryMiddleware:
         ):
             response["Content-Security-Policy"] += (
                 "; frame-src https://rutube.ru https://www.youtube-nocookie.com"
-                " https://vkvideo.ru https://podster.fm"
+                " https://vkvideo.ru; media-src 'self' https://podster.fm"
             )
         response["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
         if getattr(request.resolver_match, "url_name", None) in ("desk", "legacy_desk") and response.status_code == 200:

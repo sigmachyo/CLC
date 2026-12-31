@@ -483,3 +483,5 @@
 .media-dialog header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: .85rem; }
 .media-dialog h2 { font-size: clamp(1.05rem, 3vw, 1.65rem); margin: 0; overflow-wrap: anywhere; }
 .media-dialog p { margin-bottom: 0; }
+.player-screen:has(> audio) { display: grid; align-content: center; gap: .5rem; padding: 1rem; height: auto; min-height: 6rem; aspect-ratio: auto; background: #ece5f2; color: #302642; }
+.player-screen audio { display: block; width: 100%; }

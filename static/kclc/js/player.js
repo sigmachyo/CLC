@@ -9,9 +9,10 @@ for (const player of document.querySelectorAll("[data-player]")) {
     button.addEventListener("click", () => {
       if (button.getAttribute("aria-pressed") === "true") return;
       stopInlinePlayer?.();
-      screen.replaceChildren(videoFrame(button.dataset.embed, button.dataset.title));
+      playSource(screen, button.dataset.embed, button.dataset.title);
       for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
       stopInlinePlayer = () => {
+        screen.querySelector("audio")?.pause();
         screen.replaceChildren(...prompt);
         button.setAttribute("aria-pressed", "false");
         stopInlinePlayer = undefined;
@@ -19,14 +20,28 @@ for (const player of document.querySelectorAll("[data-player]")) {
     });
   }
 }
-function videoFrame(url, title) {
+function playSource(screen, url, title) {
+  if (url.startsWith("https://podster.fm/episodes/")) {
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.setAttribute("aria-label", title);
+    audio.src = url;
+    const message = document.createElement("span");
+    message.setAttribute("role", "status");
+    audio.addEventListener("error", () => {
+      message.textContent = "Не удалось загрузить звук. Проверьте подключение и откройте выпуск ещё раз.";
+    });
+    screen.replaceChildren(audio, message);
+    audio.play().catch(() => {});
+    return;
+  }
   const frame = document.createElement("iframe");
   frame.src = url;
   frame.title = title;
   frame.allow = "encrypted-media; fullscreen; picture-in-picture";
   frame.allowFullscreen = true;
   frame.referrerPolicy = "strict-origin-when-cross-origin";
-  return frame;
+  screen.replaceChildren(frame);
 }
 
 
@@ -45,11 +60,12 @@ if (typeof dialog?.showModal === "function") {
       opener = button;
       stopInlinePlayer?.();
       dialog.classList.toggle("audio-player", button.dataset.kind === "podcast");
-      screen.replaceChildren(videoFrame(button.dataset.quickEmbed, title.textContent));
       dialog.showModal();
+      playSource(screen, button.dataset.quickEmbed, title.textContent);
     });
   }
   dialog.addEventListener("close", () => {
+    screen.querySelector("audio")?.pause();
     screen.replaceChildren();
     opener?.focus();
     opener = null;

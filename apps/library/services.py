@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.editorial import editor
 from .models import Material, Source, LibraryAudit
+from .podcast_audio import EPISODES
 
 CAPS = ("media.library","media.manage","media.publish")
 PATTERNS = {"rutube":r"[0-9a-f]{32}", "youtube":r"[a-zA-Z0-9_-]{11}",
@@ -67,11 +68,8 @@ def embed(source):
     if source.provider == "vk":
         owner, video = code.split("_")
         return "https://vkvideo.ru/video_ext.php?" + urlencode({"oid": owner, "id": video})
-    if re.fullmatch(r"kclcfamily/[0-9]{1,14}", code):
-        return "https://podster.fm/new/player/large?" + urlencode({
-            "episode": code.split("/")[1], "podcast": "46787", "modalPage": "episode",
-            "playerType": "episode", "showList": "false", "theme": "light",
-        })
+    if source.provider == "podster":
+        return EPISODES.get(code)
     return None
 
 
