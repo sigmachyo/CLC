@@ -8,5 +8,13 @@ __pycache__/
 staticfiles/
 media/
 private/
+.vscode/
+.idea/
+.DS_Store
+*.log
+*.zip
+*.coverage
+coverage/
+htmlcov/
 .coverage
 .pytest_cache/

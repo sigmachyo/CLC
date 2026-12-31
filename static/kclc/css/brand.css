@@ -454,3 +454,32 @@
   .posters .poster:only-child img { grid-row: auto; }
 }
 @media (max-width: 510px) { .media-shelf .library-grid { grid-template-columns: minmax(0,1fr); } }
+
+.record-entry { position: relative; min-width: 0; }
+.record-entry .record { height: 100%; }
+.record-entry:has(.record-play:not([hidden])) .record-art > span { visibility: hidden; }
+.record-play {
+  position: absolute;
+  inset: .65rem auto auto .65rem;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #171a2de8;
+  color: #fff;
+  cursor: pointer;
+}
+.record-play:hover, .record-play:focus-visible { background: #fff; color: var(--navy); }
+.media-dialog {
+  width: min(940px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: clamp(14px, 3vw, 26px);
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--navy);
+}
+.media-dialog::backdrop { background: #101528b8; }
+.media-dialog header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: .85rem; }
+.media-dialog h2 { font-size: clamp(1.05rem, 3vw, 1.65rem); margin: 0; overflow-wrap: anywhere; }
+.media-dialog p { margin-bottom: 0; }

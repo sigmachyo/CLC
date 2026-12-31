@@ -1,4 +1,5 @@
 {% load static %}
+<div class="record-entry">
 <a class="record {{ item.kind }}" href="{% url 'material' item.pk %}">
         <span class="record-art" aria-hidden="true">
           {% if item.preview_image %}<img src="{% static item.preview_image %}" alt="" width="320" height="180" loading="lazy" decoding="async">{% endif %}
@@ -10,3 +11,8 @@
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
         {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
       </a>
+{% if item.quick_video %}
+  <button class="record-play" type="button" data-quick-video="{{ item.quick_video }}"
+    aria-label="Смотреть видео «{{ item.title }}»" aria-haspopup="dialog" hidden>▶</button>
+{% endif %}
+</div>

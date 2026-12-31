@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Медиатека — kclc{% endblock %}
 {% block content %}
 <section class="media-shelf">
@@ -15,7 +16,7 @@
     <section class="podcast-spotlight" aria-labelledby="featured-episode">
       <div><p>Из аудиоподкаста</p><h2 id="featured-episode">{{ featured.title }}</h2>
       {% if featured.speaker %}<p>{{ featured.speaker }}{% if featured.duration %} · {{ featured.runtime }}{% endif %}</p>{% endif %}</div>
-      {% include "components/player.html" with sources=featured_sources title=featured.title audio="podcast" %}
+      {% include "components/player.html" with sources=featured_sources title=featured.title audio="podcast" shared_script=True %}
     </section>
   {% endif %}
   {% if q and page %}<p class="shelf-count">Найдено записей: {{ page.paginator.count }}</p>{% endif %}
@@ -37,4 +38,12 @@
     </nav>
   {% endif %}
 </section>
+<dialog class="media-dialog" aria-labelledby="quick-video-title" data-quick-player>
+  <header><h2 id="quick-video-title"></h2>
+    <form method="dialog"><button class="button" type="submit" autofocus>Закрыть</button></form>
+  </header>
+  <div class="player-screen"></div>
+  <p><a class="media-dialog-details">Подробнее о записи и другие источники</a></p>
+</dialog>
+<script defer src="{% static 'kclc/js/player.js' %}"></script>
 {% endblock %}

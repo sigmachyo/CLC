@@ -15,4 +15,4 @@
     {% for source in sources %}<a href="{{ source.url }}" rel="noreferrer noopener">{{ source.name }}</a> {% endfor %}
   </details>
 </div>
-<script defer src="{% static 'kclc/js/player.js' %}"></script>
+{% if not shared_script %}<script defer src="{% static 'kclc/js/player.js' %}"></script>{% endif %}

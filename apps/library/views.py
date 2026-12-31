@@ -13,7 +13,7 @@ from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
 from .models import Material
 from .previews import cover_path, sources_with_previews
-from .services import visible, current, link, playback, Metadata, Attachment, CAPS, change
+from .services import visible, current, link, embed, playback, Metadata, Attachment, CAPS, change
 
 
 @require_GET
@@ -35,6 +35,8 @@ def listing(request,kind=""):
     page = Paginator(rows.prefetch_related(sources_with_previews()), 12).get_page(request.GET.get("page"))
     for item in page:
         item.preview_image = cover_path(item.preview_sources)
+        if item.kind != Material.Kind.PODCAST:
+            item.quick_video = next(filter(None, map(embed, item.preview_sources)), "")
     shelves = []
     for code, label in Material.Kind.choices:
         items = [item for item in page if item.kind == code]
