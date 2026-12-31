@@ -485,3 +485,25 @@
 .media-dialog p { margin-bottom: 0; }
 .player-screen:has(> audio) { display: grid; align-content: center; gap: .5rem; padding: 1rem; height: auto; min-height: 6rem; aspect-ratio: auto; background: #ece5f2; color: #302642; }
 .player-screen audio { display: block; width: 100%; }
+
+.footer-layout { display: grid; grid-template-columns: minmax(0,1.35fr) repeat(3,minmax(0,1fr)); gap: 2rem; }
+.footer-brand p { margin: .7rem 0; color: #d7dce5; }
+.footer-layout nav { display: grid; align-content: start; justify-items: start; }
+.footer-layout nav h2 { font-size: 1.05rem; color: white; margin-bottom: .6rem; }
+.footer-layout nav a, .footer-service a { color: #e4e8ef; padding: .4rem 0; text-decoration: none; }
+.footer-layout a:hover, .footer-layout a:focus-visible { text-decoration: underline; }
+.footer-service { grid-column: 1/-1; display: flex; gap: .5rem 1.5rem; flex-wrap: wrap; border-top: 1px solid #ffffff40; padding-top: .8rem; }
+.participation-heading { font-size: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.event-rates { list-style: none; padding: 0; }
+.event-rates li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+.event-rates small { grid-column: 1/-1; }
+.broadcast-banner { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius); margin: 1.5rem 0; background: #192237; color: white; }
+.broadcast-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; z-index: -2; }
+.broadcast-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #121b2ded, #121b2d8a 70%, #121b2d50); }
+.broadcast-banner > div { padding: clamp(24px, 6vw, 78px); }
+.broadcast-banner h1 { color: inherit; }
+@media (max-width: 760px) {
+  .footer-layout { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem 1rem; }
+  .footer-layout nav a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 380px) { .footer-brand { grid-column: 1/-1; } }

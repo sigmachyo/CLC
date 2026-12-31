@@ -25,9 +25,9 @@
     {% if event.online_description %}<p>Онлайн · {{ event.online_description }}</p>{% endif %}
   {% else %}<p>Ближайшая дата уточняется.</p>{% endif %}
   {% if occurrence.schedule_state == "scheduled" and not ended %}
-  <p>{{ event.get_registration_mode_display }}</p>
+  <h2 class="participation-heading">Участие</h2><p>{{ event.get_registration_mode_display }}</p>
   {% if rates %}
-    {% for rate in rates %}<p>{{ rate.title }} · {{ rate.label }} · {{ rate.terms }}</p>{% endfor %}
+    <ul class="event-rates">{% for rate in rates %}<li><strong>{{ rate.title }}</strong><span>{{ rate.label }}</span>{% if rate.terms %}<small>{{ rate.terms }}</small>{% endif %}</li>{% endfor %}</ul>
     <a class="button" href="{% url 'guest_start' occurrence.public_id %}">Оформить тестовый заказ</a>
   {% elif signup %}<p><a href="{% url "guest_find" %}">Найти мои билеты</a></p><a class="button" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
   {% endif %}

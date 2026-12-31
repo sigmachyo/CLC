@@ -126,7 +126,8 @@ class EventEditorTests(TransactionTestCase):
         self.assertContains(self.client.get(url), "Конференция")
         self.assertContains(self.client.get("/staff/events/?filter=future", secure=True), "Конференция")
         distant = timezone.localdate(first.effective_start_at) + timedelta(days=364)
-        self.assertContains(self.client.get("/events/", {"day": distant, "span": 1}), "Конференция")
+        distant_page = self.client.get("/events/", {"day": distant, "span": 1})
+        self.assertIn(event.pk, [meeting.event.pk for meeting in distant_page.context["page_obj"]])
         self.assertFalse(event.occurrences.exists())
         choice = f"{event.pk}:{first.slot_key}:{first.nominal_local_date}"
         form = {"generation": 0, "token": str(uuid4()), "occurrence": choice,
@@ -139,7 +140,8 @@ class EventEditorTests(TransactionTestCase):
             starts_at=first.effective_start_at+timedelta(days=1), ends_at=first.effective_end_at+timedelta(days=1))
         self.assertContains(self.client.get(url), "Время мероприятия изменилось")
         self.assertEqual(self.client.get(url).context["occurrence"].pk, moved.pk)
-        self.assertNotContains(self.client.get("/events/", {"day": first.nominal_local_date, "span": 1}), "Конференция")
+        original_day = self.client.get("/events/", {"day": first.nominal_local_date, "span": 1})
+        self.assertNotIn(event.pk, [meeting.event.pk for meeting in original_day.context["page_obj"]])
         self.assertEqual(event.occurrences.count(), 1)
 
     @skipUnlessDBFeature("has_select_for_update")

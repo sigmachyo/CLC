@@ -2,11 +2,15 @@
 {% block title %}Трансляции — kclc{% endblock %}
 {% block content %}
 {% load static %}
-{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/38.jpg' %}" alt="">{% endif %}
 {% if live %}<section class="hero">{% include "components/live.html" %}</section>
 {% include "components/player.html" with sources=live.sources title=live.title %}
-{% else %}<h1>Трансляции</h1><p>Сейчас нет подтверждённого эфира.</p>{% endif %}
-{% if not live %}
+{% else %}
+<header class="broadcast-banner">
+  <img src="{% static 'kclc/brand/38.jpg' %}" alt="">
+  <div><h1>Трансляции</h1><p>Сейчас нет подтверждённого эфира.</p>
+    {% if recording %}<a class="button" href="{% url 'material' recording.pk %}">Смотреть последнее богослужение</a>{% endif %}
+  </div>
+</header>
   {% with upcoming_broadcast=schedule|first %}
     {% include "components/countdown.html" %}
   {% endwith %}
@@ -22,7 +26,7 @@
     {% for meeting in schedule %}{% include "components/meeting.html" %}{% endfor %}
   {% endif %}
   {% if service %}<h2>Ближайшее богослужение</h2>{% include "components/meeting.html" with meeting=service %}{% endif %}
-  {% if recording %}<h2>Последняя запись богослужения</h2><a href="{% url 'material' recording.pk %}">{{ recording.title }}</a>{% endif %}
+  {% if recording and live %}<h2>Последняя запись богослужения</h2><a href="{% url 'material' recording.pk %}">{{ recording.title }}</a>{% endif %}
   <p><a href="{% url 'library' %}">Медиатека</a> · <a href="{% url 'events' %}">Расписание</a></p>
 </section>
 {% endblock %}

@@ -12,13 +12,13 @@
 {% if periods %}
 <nav class="periods" aria-label="Быстрый выбор периода">
 {% for label,query,active in periods %}
-  <a href="?{{ query }}"{% if active %} aria-current="true"{% endif %}>{{ label }}</a>
+  <a href="?{{ query }}#calendar"{% if active %} aria-current="true"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav>
 {% endif %}
 <details class="calendar-options"{% if form.errors %} open{% endif %}>
   <summary>Выбрать дату{% if categories %} и категорию{% endif %}{% if selected_category %}<span>{{ selected_category }}</span>{% endif %}</summary>
-  <form class="calendar-filter account-form" method="get">
+  <form class="calendar-filter account-form" method="get" action="#calendar">
     <div>{{ form.day.label_tag }}{{ form.day }}{{ form.day.errors }}</div>
     <div>{{ form.span.label_tag }}{{ form.span }}{{ form.span.errors }}</div>
     {% if categories or form.category.errors %}<div>{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>{% endif %}
@@ -33,15 +33,15 @@
   {% empty %}
     <div class="empty">
       <p>В выбранный период нет опубликованных мероприятий.</p>
-      {% if jump %}<a href="?{{ jump }}">К ближайшему мероприятию · {{ nearest|date:"j E Y" }}</a>{% elif calendar_origin %}<a href="{% url 'events' %}">Все мероприятия на 30 дней</a>{% else %}<a href="{% url 'visit' %}">Узнать о воскресном богослужении</a>{% endif %}
+      {% if jump %}<a href="?{{ jump }}#schedule">К ближайшему мероприятию · {{ nearest|date:"j E Y" }}</a>{% elif calendar_origin %}<a href="{% url 'events' %}">Все мероприятия на 30 дней</a>{% else %}<a href="{% url 'visit' %}">Узнать о воскресном богослужении</a>{% endif %}
     </div>
   {% endfor %}
   <nav class="pagination" aria-label="Страницы и периоды">
-    {% if page_obj.has_previous %}<a href="?{{ current }}&amp;page={{ page_obj.previous_page_number }}">Назад</a>
-    {% elif previous %}<a href="?{{ previous }}">Предыдущий период</a>{% endif %}
+    {% if page_obj.has_previous %}<a href="?{{ current }}&amp;page={{ page_obj.previous_page_number }}#schedule">Назад</a>
+    {% elif previous %}<a href="?{{ previous }}#schedule">Предыдущий период</a>{% endif %}
     {% if page_obj.has_other_pages %}<span>{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>{% endif %}
-    {% if page_obj.has_next %}<a href="?{{ current }}&amp;page={{ page_obj.next_page_number }}">Показать ещё</a>
-    {% elif following %}<a href="?{{ following }}">Следующий период</a>{% endif %}
+    {% if page_obj.has_next %}<a href="?{{ current }}&amp;page={{ page_obj.next_page_number }}#schedule">Показать ещё</a>
+    {% elif following %}<a href="?{{ following }}#schedule">Следующий период</a>{% endif %}
   </nav>
 {% else %}<p role="alert">Проверьте выбранные фильтры.</p>{% endif %}
 </section>
