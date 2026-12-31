@@ -25,7 +25,8 @@ HOME_SECTIONS = {
 
 
 def home_defaults():
-    return dict(title="Добро пожаловать в kclc",body="Приглашаем вас познакомиться с нашей церковью.",
+    return dict(title="Церковь Христианской Жизни",
+          body="Собираемся вместе, чтобы молиться, петь и читать Библию. Будем рады познакомиться.",
         blocks=[dict(position=i,kind=k,heading=v,hidden=False,
             text="Узнайте, как проходит знакомство с церковью и как нас найти." if k=="welcome" else "")
             for i,(k,v) in enumerate(HOME_SECTIONS.items(),1)])

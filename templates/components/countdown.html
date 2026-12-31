@@ -1,8 +1,8 @@
 {% load static %}
 <section class="countdown-card">
-  {% if upcoming_broadcast or service or regular_service_start %}
+  {% if upcoming_broadcast or service %}
     {% with broadcast_start=upcoming_broadcast.effective_start_at service_start=service.effective_start_at %}
-    {% with start=broadcast_start|default:service_start|default:regular_service_start %}
+    {% with start=broadcast_start|default:service_start %}
     <h2>{% if upcoming_broadcast %}До начала трансляции{% else %}До воскресного богослужения{% endif %}</h2>
     <p><time datetime="{{ start|date:'c' }}">{{ start|date:"j E, H:i" }}</time> · Красноярск</p>
     <div class="countdown-units" data-countdown="{{ start|date:'c' }}" hidden>

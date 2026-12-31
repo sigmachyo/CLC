@@ -22,17 +22,11 @@
   {% if revision %}<div class="info-lead">{{ revision.body|linebreaks }}</div>{% endif %}
 </header>
 {% if not revision and code == "visit" %}
-<div class="visit-card">
-<p class="service-hour">Воскресенье · 11:00</p>
-<p>Богослужение проходит в основном зале ДК «Комбайностроителей».</p>
-{% include "components/address.html" with address="Красноярск, ул. Бограда, 134" %}
-</div>
 <div class="visit-links"><a href="{% url 'events' %}">Расписание →</a><a href="{% url 'live' %}">Смотреть онлайн →</a></div>
 <section class="other-meetings">
 <h2>Другие места встреч</h2>
 <p>Адреса филиалов и залов есть в <a href="{% url 'places' %}">справочнике</a>. Время конкретной встречи смотрите в <a href="{% url 'events' %}">календаре</a>.</p>
 </section>
-<script defer src="{% static 'kclc/js/address.js' %}"></script>
 {% elif not revision and code == "about" %}
 <p>Церковь Христианской Жизни в Красноярске объединяет людей, которые хотят жить по Евангелию. По воскресеньям мы собираемся на богослужение, а в течение недели встречаемся в домашних группах.</p>
 <a class="button" href="{% url 'visit' %}">Как нас найти</a>
@@ -48,7 +42,9 @@
   {% endif %}
 {% endfor %}
 {% if blocks %}</div>{% endif %}
-{% if service %}<h2>Ближайшее богослужение</h2>{% include 'components/meeting.html' with meeting=service %}{% endif %}
+{% if code == "visit" or code == "about" and service %}
+<h2>Ближайшее богослужение</h2>{% include "components/service_visit.html" %}
+{% endif %}
 {% if code == "alpha" %}
   <section>
     <h2>Ближайший набор</h2>
@@ -64,9 +60,9 @@
 {% if code == 'visit' %}
 <section id="contacts">
   <h2>Офис церкви</h2>
-  <p>Ул. Бограда, 134, левое крыло, 3-й этаж.</p>
   {% for point in contacts %}{% include "components/contact.html" %}{% empty %}<p>Телефон и почта уточняются.</p>{% endfor %}
 </section>
 {% endif %}
 </article>
+{% if service %}<script defer src="{% static 'kclc/js/address.js' %}"></script>{% endif %}
 {% endblock %}

@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Домашние группы — kclc{% endblock %}
 {% block content %}
-{% load static %}
-{% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/18.jpg' %}" alt="">{% endif %}
 <section class="reading account-panel">
   <h1>Домашние группы</h1>
   <p>Небольшие встречи в Красноярске для общения, молитвы и совместного изучения Библии. Чтобы познакомиться с группой, свяжитесь с церковью и назовите район.</p>
@@ -15,7 +13,8 @@
     </form>
   {% endif %}
   {% for card in cards %}{% include "components/group.html" with compact=True %}
-  {% empty %}<p>Подходящих групп пока нет. <a href="{% url 'visit' %}#contacts">Уточнить в церкви</a></p>{% endfor %}
+  {% empty %}<p>Актуальный список уточняется. Офис церкви поможет подобрать домашнюю встречу в вашем районе.</p>
+  <a class="button" href="{% url 'visit' %}#contacts">Связаться с офисом</a>{% endfor %}
   {% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
   {% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">Дальше</a>{% endif %}
 </section>

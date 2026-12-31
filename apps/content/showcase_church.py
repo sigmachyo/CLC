@@ -2,7 +2,7 @@
 from datetime import datetime
 from uuid import uuid5
 
-from apps.church.models import ContactPoint, DirectoryAudit, DirectoryEntry, Location
+from apps.church.models import ContactPoint, DirectoryAudit, DirectoryEntry, Location, RegionalChurch
 from apps.events import editorial as event_editorial
 from apps.events.models import Event, EventCategory, EventRevision
 
@@ -11,6 +11,17 @@ from .models import Page, PageBlock, PageRevision
 
 
 PAGES = {
+    "visit": (
+        "Впервые у нас?",
+        "Приходите на открытое богослужение. Адрес и время конкретной встречи есть в календаре церкви.",
+        (
+            ("text", "Как проходит богослужение",
+             "Мы собираемся для общей молитвы, прославления и проповеди. "
+             "Если не знаете, куда подойти, уточните вход у офиса церкви перед поездкой."),
+            ("faq", "Где посмотреть программу и адрес?",
+             "Откройте карточку встречи в календаре. В ней указаны площадка, время и условия участия."),
+        ),
+    ),
     "about": (
         "О церкви",
         "Церковь «Христианской Жизни» появилась в Красноярске в 1995 году. "
@@ -108,7 +119,18 @@ def import_church(actor, checked):
         entry = DirectoryEntry.objects.create(pk=key, contact=contact, generation=1)
         DirectoryAudit.objects.create(entry=entry, actor=actor, generation=1, action="publish")
 
+    for city, website in (("Находка", "https://clcnakhodka.ru/"),
+                          ("Новороссийск", "https://kclc123.ru/")):
+        key = uuid5(actor, "region:" + city)
+        if DirectoryEntry.objects.filter(pk=key).exists() or RegionalChurch.objects.filter(city=city).exists():
+            continue
+        region = RegionalChurch.objects.create(city=city, name="Церковь «Христианская жизнь»",
+            website=website, approved=True, verified_at=checked)
+        entry = DirectoryEntry.objects.create(pk=key, region=region, generation=1)
+        DirectoryAudit.objects.create(entry=entry, actor=actor, generation=1, action="publish")
+
     category, _ = EventCategory.objects.get_or_create(code="church-meetings", defaults={"label": "Встречи"})
+    import_main_service(actor, checked)
     for slug, title, description, start, end, room, address in CALENDAR:
         event, created = Event.objects.get_or_create(slug=slug, defaults={"title": title})
         if not created:
@@ -123,3 +145,22 @@ def import_church(actor, checked):
         )
         event_editorial.apply_revision(event, revision, checked)
         event_editorial.record(event, actor, "publish", revision.number)
+
+
+def import_main_service(actor, checked):
+    """Regular main service from the public calendar on new.kclc.ru."""
+    room = Location.objects.filter(name="ДК «Комбайностроителей» · основной зал",
+                                   approved=True, withdrawn_at=None, verified_at__isnull=False).first()
+    if not room or Event.objects.filter(is_main_service=True).exists():
+        return
+    event, created = Event.objects.get_or_create(slug="voskresnoe-bogosluzhenie")
+    if not created:
+        return
+    category, _ = EventCategory.objects.get_or_create(code="worship", defaults={"label": "Богослужения"})
+    revision = EventRevision.objects.create(event=event, number=1, author=actor,
+        title="Воскресное богослужение", description="Общая молитва, прославление и проповедь.",
+        category=category, default_location=room, is_main_service=True, interval_weeks=1,
+        starts_at=datetime.fromisoformat("2027-01-03T11:00+07:00"),
+        ends_at=datetime.fromisoformat("2027-01-03T13:00+07:00"))
+    event_editorial.apply_revision(event, revision, checked)
+    event_editorial.record(event, actor, "publish", revision.number)

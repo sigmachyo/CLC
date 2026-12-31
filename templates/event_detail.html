@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ event.title }} — kclc{% endblock %}
 {% block content %}
 {% if preview %}
@@ -6,17 +7,23 @@
   <a href="?size=phone">Телефон</a><a href="?size=desktop">Компьютер</a></nav>
 <p class="notice">Версия №{{ preview.number }} · Афиша {{ event.show_in_calendar|yesno:"включена,выключена" }} · Главная {{ event.show_on_home|yesno:"включена,выключена" }}{% if preview.interval_weeks %} · Повтор через {{ preview.interval_weeks }} нед.{% endif %}</p>
 {% endif %}
-<article class="reading{% if phone %} preview-phone{% endif %}">
+<article class="event-page{% if phone %} preview-phone{% endif %}">
   <a class="back calendar-back" href="{% url 'events' %}{% if calendar_return %}?{{ calendar_return }}#schedule{% endif %}">← Мероприятия</a><h1>{{ event.title }}</h1>
+  <div class="event-columns">
+  <div class="event-story">
   {% include "components/event_cover.html" with a=event %}
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
+  {{ event.description|linebreaks }}
+  </div>
+  <aside class="event-details" aria-label="Время, место и участие">
   {% if occurrence %}
     {% if occurrence.schedule_state == 'cancelled' %}<p class="notice">Мероприятие отменено.</p>{% elif occurrence.schedule_state == 'postponed' %}<p class="notice">Мероприятие перенесено.</p>{% elif ended %}<p class="notice">Мероприятие завершено.</p>{% elif occurrence.rescheduled_at %}<p class="notice">Время мероприятия изменилось.</p>{% endif %}
     <p>{% include "components/meeting_time.html" with meeting=occurrence %} · Время Красноярска</p>
-    {% if occurrence.public_location %}<p>{{ occurrence.public_location.name }}{% if occurrence.public_location.public_address %} · {{ occurrence.public_location.public_address }}{% endif %}</p>{% elif not event.online_description %}<p>Место уточняется.</p>{% endif %}
+    {% if occurrence.public_location %}<p><strong>{{ occurrence.public_location.name }}</strong></p>
+    {% if occurrence.public_location.public_address %}{% include "components/address.html" with address=occurrence.public_location.public_address %}{% endif %}
+    {% elif not event.online_description %}<p>Место уточняется.</p>{% endif %}
     {% if event.online_description %}<p>Онлайн · {{ event.online_description }}</p>{% endif %}
   {% else %}<p>Ближайшая дата уточняется.</p>{% endif %}
-  {{ event.description|linebreaks }}
   {% if occurrence.schedule_state == "scheduled" and not ended %}
   <p>{{ event.get_registration_mode_display }}</p>
   {% if rates %}
@@ -24,5 +31,8 @@
     <a class="button" href="{% url 'guest_start' occurrence.public_id %}">Оформить тестовый заказ</a>
   {% elif signup %}<p><a href="{% url "guest_find" %}">Найти мои билеты</a></p><a class="button" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
   {% endif %}
+  </aside>
+  </div>
 </article>
+{% if occurrence.public_location.public_address %}<script defer src="{% static 'kclc/js/address.js' %}"></script>{% endif %}
 {% endblock %}

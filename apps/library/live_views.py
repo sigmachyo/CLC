@@ -15,7 +15,7 @@ from .services import link,visible
 @require_GET
 def watch(request):
     return render(request,"live.html",dict(live=live.snapshot(),schedule=live.scheduled(),
-        service=next_service(),regular_service_start=live.weekly_service_start(),
+        service=next_service(),
         recording=visible().filter(kind="service").first()))
 
 

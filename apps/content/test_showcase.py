@@ -70,6 +70,11 @@ class PresentationTests(TestCase):
                 self.assertEqual(url in hits.content.decode(), day == 27)
 
     def test_church_snapshot_preserves_editorial_changes(self):
+        main_room = Location.objects.create(
+            name="ДК «Комбайностроителей» · основной зал",
+            public_address="Красноярск, ул. Бограда, 134",
+            approved=True, catalog_visible=True, verified_at=CHECKED,
+        )
         Location.objects.create(
             name="Левый берег · конференц-зал отеля «Золотое сечение»",
             public_address="Красноярск, ул. Партизана Железняка, 38",
@@ -84,7 +89,11 @@ class PresentationTests(TestCase):
         self.assertContains(self.client.get("/visit/"), "mailto:office@kclc.ru")
         self.assertContains(self.client.get("/locations/"), "8 Марта, 24Г")
         self.assertContains(self.client.get("/events/"), "Клуб друзей")
-        self.assertContains(self.client.get("/"), "Церковь<br>Христианской<br>Жизни", html=True)
+        self.assertContains(self.client.get("/"), "<h1>Клуб друзей</h1>", html=True)
+        main_room.public_address = "Красноярск, адрес из справочника"
+        main_room.save(update_fields=["public_address"])
+        for path in ("/", "/visit/", "/locations/", "/events/voskresnoe-bogosluzhenie/"):
+            self.assertContains(self.client.get(path), main_room.public_address)
         self.assertEqual(Announcement.objects.get(slug="post-i-molitva").status, "hidden")
         Page.objects.filter(code="about").update(published_revision=None)
         EventOccurrence.objects.filter(event__slug="club-2027-01-02").update(schedule_state="cancelled")

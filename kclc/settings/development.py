@@ -24,6 +24,7 @@ else:
         "ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3",
     }}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+REGION_WEBSITE_HOSTS = ("clcnakhodka.ru", "kclc123.ru")
 
 if os.name == "nt":
     VERSE_FONT_DIR = Path(os.environ["WINDIR"]) / "Fonts"

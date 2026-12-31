@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Тарифы и участники — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel booking-panel">
+<section class="reading account-panel booking-panel{% if quote %} booking-review{% endif %}">
   {% include "registration/progress.html" with stage=quote|yesno:"review,people" paid=True account=proof.account_id %}
   <h1>{{ proof.admission.occurrence.event.title }}</h1>
   {% if proof.account_id %}<p>Заказ появится в кабинете. Почта оформителя — {{ proof.email }}</p>{% endif %}
   <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Тестовая среда</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
-  <form method="post" class="account-form">{% csrf_token %}
+  <form method="post" class="account-form{% if quote %} booking-review-layout{% endif %}">{% csrf_token %}
     {% if duplicate %}{% include "registration/duplicate.html" %}{% endif %}
     {% if quote %}
       <input type="hidden" name="quote" value="{{ quote }}">
+      <div class="booking-review-people">
       {% for line in lines %}
         <article class="notice-card">
           <h2>{{ line.person.first_name }} {{ line.person.last_name }}</h2>
@@ -19,12 +20,15 @@
           {% if line.terms %}<p>{{ line.terms }}</p>{% endif %}
         </article>
       {% endfor %}
+      </div>
+      <div class="booking-review-total">
       <h2>Итого {{ total }}</h2>
       <p>Расчёт действует до пяти минут. Оплата не проводится.</p>
       {% include "registration/policies.html" %}
       <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю выбор участников и категорий, сумму и использование только вымышленных данных</label>
       <button class="button">Создать тестовый заказ</button>
       <a href="{% url 'checkout' proof.pk %}">Выбрать заново</a>
+      </div>
     {% else %}
       <p>Только тестовые сведения. Реальные платежи отключены.</p>
       {% if proof.account_id %}<p>Проверьте имя и фамилию первого участника и выберите тариф. Данные можно изменить для этого заказа.</p>{% endif %}
