@@ -2,7 +2,9 @@
 {% block title %}Рабочий стол — kclc{% endblock %}
 {% block content %}
 <section class="page-head workspace">
-  <h1>Рабочий стол</h1>
+  <header class="workspace-heading"><h1>Рабочий стол</h1>
+    {% if create_event %}<a class="button gold" href="{% url 'cms_event_new' %}">Создать мероприятие</a>{% endif %}
+  </header>
   <nav class="workspace-menu" aria-label="Разделы рабочего стола">
     <a href="#today">Сегодня</a>
     {% if site_section %}<a href="#site">Сайт</a>{% endif %}
@@ -14,10 +16,9 @@
   {% if not reviews and not job_problems and not unmatched and not upcoming and not desk %}
     <p>Срочных задач нет.</p>
   {% endif %}
-  {% if create_notice or create_event or create_material or desk %}
+  {% if create_notice or create_material or desk %}
   <div class="account-actions work-actions">
     {% if create_notice %}<a class="button" href="{% url 'cms_notice_new' %}">Создать объявление</a>{% endif %}
-    {% if create_event %}<a class="button" href="{% url 'cms_event_new' %}">Создать мероприятие</a>{% endif %}
     {% if create_material %}<a class="button" href="{% url 'cms_material' create_material %}">Добавить материал</a>{% endif %}
     {% if desk %}<a class="button gold" href="{% url 'desks' %}">Стойка регистрации</a>{% endif %}
   </div>

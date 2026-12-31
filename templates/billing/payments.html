@@ -2,28 +2,30 @@
 {% block title %}Тестовые платежи — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel">
-  <h1>Тестовые платежи</h1>
-  <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p>
+  <header class="workspace-heading"><div><h1>Тестовые платежи</h1>
+  <p>{{ policy.occurrence.event.title }} · {{ policy.occurrence.effective_start_at }}</p></div></header>
   <h2>За всё время по встрече</h2>
   <p>Подтверждённые заказы · {{ totals.number }} на {{ totals.sales }}</p>
-  <p>Поступления {{ totals.gross }} · Внешние корректировки {{ totals.returned }} · Остаток {{ totals.net }}</p>
+  <dl class="payment-totals"><div><dt>Поступления</dt><dd>{{ totals.gross }}</dd></div>
+    <div><dt>Внешние корректировки</dt><dd>{{ totals.returned }}</dd></div>
+    <div><dt>Остаток</dt><dd>{{ totals.net }}</dd></div></dl>
   <p>Расхождений в корректировках {{ totals.exceptions }}. По комиссиям и зачислениям нет подтверждённых данных.</p>
   {% if can_export %}<p><a href="{% url "payment_export" policy.occurrence.public_id %}">Выгрузить сводку в CSV</a></p>{% endif %}
   {% if can_reconcile %}<p><a href="{% url "payment_reconcile" policy.occurrence.public_id %}">Сверить документ</a></p>{% endif %}
   <h2>Заказы</h2>
   {% if selected == "attention" %}<p><a href="?">Все заказы</a></p>
   {% else %}<p><a href="?state=attention">Требуют проверки</a></p>{% endif %}
-  <form method="get">
+  <form method="get" class="account-form">
     <label>Отбор заказов
       <select name="state">
         <option value="">Все</option>
         {% for key,value in states.items %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ value }}</option>{% endfor %}
       </select>
     </label>
-    <button>Показать</button>
+    <button class="button">Показать</button>
   </form>
   {% for item in page %}
-    <article>
+    <article class="notice-card">
       <h2>{{ item.label }} · {{ item.status }}</h2>
       {% for issue in item.issues %}<p class="notice">{{ issue }}</p>{% endfor %}
       <p>{{ item.check_label }}{% if item.last_check %} · {{ item.last_check|date:"d.m.Y H:i" }}{% endif %}</p>

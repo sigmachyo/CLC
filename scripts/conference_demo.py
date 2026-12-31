@@ -5,11 +5,8 @@ import select
 import sys
 import secrets
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 from pathlib import Path
 
-import zxingcpp
-from PIL import Image
 from django.core import mail
 from django.db import connections
 from django.test import TransactionTestCase, override_settings
@@ -106,7 +103,7 @@ class ConferenceDemo(TransactionTestCase):
             show(page,"01-tablet")
             page.set_viewport_size({"width":1366,"height":844})
             first = timezone.localtime() + datetime.timedelta(hours=2)
-            page.goto(origin+"/staff/events/new/")
+            page.get_by_role("link", name="Создать мероприятие", exact=True).click()
             page.fill("[name=title]","Конференция «Вместе»")
             page.fill("[name=description]","Только локальная проверка")
             page.fill("[name=online_description]","Тест")
@@ -202,7 +199,7 @@ class ConferenceDemo(TransactionTestCase):
             payer.get_by_text("Билет участника 2",exact=True).click()
             qr=payer.locator("img.ticket-qr")
             qr.evaluate("img => img.decode()")
-            token=zxingcpp.read_barcode(Image.open(BytesIO(qr.screenshot()))).text
+            ticket_image = qr.screenshot()
             show(payer,"05-ticket")
             guest = browser.new_page(ignore_https_errors=True, viewport={"width":320,"height":640})
             guest.set_default_timeout(5000)
@@ -213,6 +210,10 @@ class ConferenceDemo(TransactionTestCase):
             guest.locator("main button[type=submit]").first.click()
             guest.get_by_text("Мои билеты и заказы",exact=True).click()
             guest.get_by_text("Пока нет сохранённых записей.",exact=True).wait_for()
+            guest.goto(origin+"/account/")
+            show(guest, "account-profile")
+            guest.get_by_role("link", name="Мои билеты и заказы", exact=True).click()
+            guest.wait_for_url(origin+"/profile/bookings/")
             guest.goto(paid_start)
             guest.get_by_text("Продолжить с аккаунтом",exact=True).click()
             guest.fill("[name=person-0-first_name]","Тест")
@@ -284,8 +285,10 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Открыть стойку", exact=True).click()
             page.wait_for_url(origin+"/manage/events/*/desk/")
             for name,label in (("12-entry","Вход отмечен"),("13-repeat","Вход уже отмечен")):
-                page.fill("[name=code]",token)
-                page.get_by_text("Проверить и отметить вход",exact=True).click()
+                page.locator("#camera").wait_for(state="visible")
+                page.locator("#camera-photo").set_input_files({
+                    "name": "ticket.png", "mimeType": "image/png", "buffer": ticket_image,
+                })
                 page.get_by_text(label,exact=True).wait_for()
                 show(page,name)
             page.goto(event_url)
