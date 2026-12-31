@@ -4,9 +4,11 @@
 <div class="agenda">
 <header class="agenda-head">
   <h1>Мероприятия</h1>
-  <p>Время Красноярска</p>
+  <p>Календарь церкви · время Красноярска</p>
 </header>
-{% if posters %}<section class="ahead"><h2>Афиша</h2>{% include "components/posters.html" %}</section>{% endif %}
+<nav class="section-jumps" aria-label="Разделы календаря">{% if posters %}<a href="#posters">Афиша</a>{% endif %}<a href="#calendar">Расписание</a><a href="#archive">Прошедшие встречи</a></nav>
+{% if posters %}<section class="ahead" id="posters"><h2>Афиша</h2>{% include "components/posters.html" %}</section>{% endif %}
+<section id="calendar"><h2>Расписание встреч</h2>
 {% if periods %}
 <nav class="periods" aria-label="Быстрый выбор периода">
 {% for label,query,active in periods %}
@@ -42,5 +44,12 @@
     {% elif following %}<a href="?{{ following }}">Следующий период</a>{% endif %}
   </nav>
 {% else %}<p role="alert">Проверьте выбранные фильтры.</p>{% endif %}
+</section>
+<section class="section" id="archive"><div class="section-heading"><h2>Прошедшие встречи</h2></div>
+<div class="report-grid">{% for report in reports %}<article class="report-card">
+<div><small>{{ report.kind }}</small><span>{{ report.date }}</span></div>
+<h3><a href="{{ report.url }}">{{ report.title }}</a></h3><p>{{ report.text }}</p>
+<a class="report-source" href="{{ report.url }}" aria-label="Отчёт о встрече «{{ report.title }}» на kclc.ru">Отчёт на kclc.ru ↗</a>
+</article>{% endfor %}</div></section>
 </div>
 {% endblock %}

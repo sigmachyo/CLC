@@ -1,5 +1,6 @@
 from apps.content.services import active_announcements
 from .calendar import calendar_context, calendar_return
+from .chronicle import REPORTS
 from .resolver import resolve, upcoming_virtual, order
 from django.http import Http404
 from django.shortcuts import render, get_object_or_404
@@ -10,6 +11,7 @@ from .services import public_occurrences
 @require_safe
 def event_list(request):
     context = calendar_context(request.GET)
+    context["reports"] = REPORTS
     if not request.GET:
         context["posters"] = list(active_announcements().filter(
             kind="information", cover__isnull=False, cover__withdrawn_at=None

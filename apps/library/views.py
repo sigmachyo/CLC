@@ -4,7 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.http import Http404
-from django.db.models import F, Window
+from django.db.models import F, Q, Window
 from django.db.models.functions import RowNumber
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_GET, require_http_methods
@@ -21,6 +21,9 @@ def listing(request,kind=""):
     if kind and kind not in Material.Kind.values:
         raise Http404
     rows = visible().select_related("catalog").order_by("-published_at", "title", "pk")
+    query = request.GET.get("q", "").strip()[:120]
+    if query:
+        rows = rows.filter(Q(title__icontains=query) | Q(speaker__icontains=query))
     if kind:
         rows = rows.filter(kind=kind)
     else:
@@ -34,7 +37,7 @@ def listing(request,kind=""):
         items = [item for item in page if item.kind == code]
         if items:
             shelves.append((code, label, items))
-    return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind, kinds=Material.Kind.choices))
+    return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind, kinds=Material.Kind.choices, q=query))
 
 
 @require_GET

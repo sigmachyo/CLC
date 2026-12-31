@@ -35,6 +35,14 @@
 </div>
 {% endif %}
 </section>
+{% if landing %}
+<nav class="section-jumps home-jumps" aria-label="Разделы главной">
+  <a href="{% url 'events' %}#calendar">Календарь церкви</a>
+  <a href="{% url 'events' %}#archive">Прошедшие встречи</a>
+  {% if recent_materials %}<a href="#latest-media">Записи и подкасты</a>{% endif %}
+  <a href="{% url 'visit' %}#hall">Как добраться</a>
+</nav>
+{% endif %}
 {% for block in sections %}
 {% if block.kind == "service" and service or block.kind == "service" and not landing %}
 <section class="section" aria-labelledby="worship-title">
@@ -84,6 +92,11 @@
 {% if recent_materials %}
 <section class="section" aria-labelledby="latest-media">
   <div class="section-heading"><h2 id="latest-media">Из медиатеки</h2><a href="{% url 'library' %}">Все записи →</a></div>
+  {% if featured_podcast %}<article class="podcast-feature">
+    <div><small>Аудиоподкаст церкви</small><h3>{{ featured_podcast.title }}</h3>
+    {% if featured_podcast.speaker %}<p>{{ featured_podcast.speaker }}{% if featured_podcast.duration %} · {{ featured_podcast.runtime }}{% endif %}</p>{% endif %}</div>
+    <a class="button" href="{% url 'material' featured_podcast.pk %}">Открыть выпуск</a>
+  </article>{% endif %}
   <div class="library-grid">{% for item in recent_materials %}
     {% include 'components/material_card.html' %}
   {% endfor %}</div>
