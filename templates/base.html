@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'kclc/css/site.css' %}">
   <link rel="stylesheet" href="{% static 'kclc/css/brand.css' %}">
 </head>
-<body{% if landing and not conference_demo %} class="landing"{% endif %}>
+<body{% if landing and not conference_demo %} class="landing{% if preview %} editorial-preview{% endif %}"{% endif %}>
 <a class="skip" href="#main">К содержанию</a>
 {% include "components/navigation.html" %}
 {% if conference_demo %}<aside class="shell"><p class="notice">Тестовый стенд · Оплата и почта работают в симуляторе</p></aside>{% endif %}

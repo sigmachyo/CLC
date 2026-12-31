@@ -370,6 +370,13 @@
 .record.worship .record-art { background: #f0e2d5; color: #633d22; }
 .record.podcast .record-art { background: #e7e1ef; color: #453159; }
 .landing .hero .eyebrow { letter-spacing: .06em; }
+.landing.editorial-preview .hero::before {
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+.landing.editorial-preview .hero-copy { padding-inline: 1.25rem; }
 
 .booking-review { max-width: 1030px; }
 .booking-panel .booking-review-layout { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(270px, 40%); align-items: start; gap: clamp(16px, 3vw, 32px); }

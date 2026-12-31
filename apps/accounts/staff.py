@@ -101,6 +101,7 @@ def verify(request):
 @protected
 @require_GET
 def home(request):
+    from .models import DESK_CAPABILITIES
     now = timezone.now()
     session = valid_session(session_id(request), now)
     if not session:
@@ -112,6 +113,14 @@ def home(request):
     grants = list(active.order_by("capability", "pk")[:101])
     if not grants:
         return redirect("staff_login")
+    if (request.is_secure() and settings.ENABLE_REGISTRATION_SANDBOX
+            and not active.exclude(capability__in=DESK_CAPABILITIES).exists()):
+        from apps.registration.desk import assigned_meetings
+        from apps.registration.services import guard
+        guard()
+        return render(request, "registration/desks.html", {
+            "rows": assigned_meetings(active, now), "desk_home": True,
+        })
     from .dashboard import workspace
     return render(request, "accounts/staff.html", {
         **workspace(session,active,grants,now),"grants": grants[:100], "limited": len(grants) > 100,

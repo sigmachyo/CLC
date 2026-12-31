@@ -7,11 +7,19 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.editorial import editor
+from apps.events.models import EventOccurrence
 from .models import Admission, Booking, RegistrationAudit, Registration, Ticket, TicketAudit
 from .services import guard, meeting_lock, active_count, TERMS
 from .tickets import issue
 
 CAPS=("checkin.scan","checkin.lookup","checkin.correct","desk.register")
+
+
+def assigned_meetings(grants, now):
+    allowed = grants.filter(capability__in=CAPS, scope_type="occurrence")
+    return EventOccurrence.objects.filter(pk__in=allowed.values("occurrence_id"),
+        event__status="published", schedule_state="scheduled", admission__ticketed=True,
+        admission__checkin_end__gt=now).select_related("event").order_by("effective_start_at", "pk")[:50]
 
 
 def permission(key,row,caps,write=False):

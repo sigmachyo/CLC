@@ -288,13 +288,12 @@ def desks(request):
     from apps.accounts.policy import valid_session
     from apps.accounts.mfa import current_grants
     from django.core.exceptions import PermissionDenied
-    session=valid_session(session_id(request),timezone.now())
+    from .desk import assigned_meetings
+    now = timezone.now()
+    session=valid_session(session_id(request),now)
     if not session:
         raise PermissionDenied
-    from .desk import CAPS
-    allowed=current_grants(session.staff,timezone.now()).filter(capability__in=CAPS,scope_type="occurrence")
-    rows=EventOccurrence.objects.filter(pk__in=allowed.values("occurrence_id"),admission__ticketed=True,
-        admission__checkin_end__gt=timezone.now()).select_related("event").order_by("effective_start_at")[:50]
+    rows = assigned_meetings(current_grants(session.staff, now), now)
     return render(request,"registration/desks.html",dict(rows=rows))
 
 

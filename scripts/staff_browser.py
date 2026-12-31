@@ -357,7 +357,7 @@ class BrowserTests(TransactionTestCase):
             page.locator("[name=confirm]").last.check()
             page.get_by_text("Опубликовать черновик",exact=True).click()
             page.get_by_text("Проверить видимость").click()
-            page.get_by_text("Смотреть на YouTube",exact=True).wait_for()
+            page.get_by_role("button", name="YouTube", exact=True).wait_for()
             material_public = page.url.removeprefix(origin)
             page.goto(origin + "/staff/library/channels/")
             page.select_option("[name=provider]", "youtube")
@@ -474,7 +474,10 @@ class BrowserTests(TransactionTestCase):
             scanner.fill("[name=code]", pyotp.TOTP(secret).now())
             scanner.get_by_text("Подтвердить", exact=True).click()
             scanner.wait_for_url(origin + "/staff/")
-            scanner.goto(origin + desk_path)
+            self.assertEqual(scanner.locator("nav.workspace-menu").count(), 0)
+            self.assertEqual(scanner.get_by_role("link", name="Открыть стойку · Запись гостей").count(), 1)
+            scanner.get_by_role("link", name="Открыть стойку · Запись гостей").click()
+            scanner.wait_for_url(origin + desk_path)
             scanner.locator("#camera-photo").set_input_files({
                 "name": "ticket.png", "mimeType": "image/png", "buffer": ticket_image,
             })

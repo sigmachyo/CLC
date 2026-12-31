@@ -4,7 +4,14 @@
 <section class="reading account-panel">
   <h1>Стойка регистрации</h1>
   {% for row in rows %}
-    <p><a href="{% url 'desk' row.public_id %}">{{ row.event.title }} · {{ row.effective_start_at|date:"d.m.Y H:i" }}</a></p>
+    <article class="notice-card">
+      <h2>{{ row.event.title }}</h2>
+      <p>{% include "components/meeting_time.html" with meeting=row %}</p>
+      <a class="button" href="{% url 'desk' row.public_id %}" aria-label="Открыть стойку · {{ row.event.title }}">Открыть стойку</a>
+    </article>
   {% empty %}<p>Нет доступных встреч.</p>{% endfor %}
+  {% if desk_home %}<form method="post" action="{% url 'staff_logout' %}">{% csrf_token %}
+    <button class="button" type="submit">Выйти</button>
+  </form>{% endif %}
 </section>
 {% endblock %}
