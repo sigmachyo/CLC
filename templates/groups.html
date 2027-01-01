@@ -4,10 +4,10 @@
 <section class="reading account-panel">
   <h1>Домашние группы</h1>
   <p>Небольшие встречи в Красноярске для общения, молитвы и совместного изучения Библии. Чтобы познакомиться с группой, свяжитесь с церковью и назовите район.</p>
-  {% if form.district.field.choices|length > 1 %}
+  {% if form.district.field.choices|length > 1 or form.category.field.choices|length > 1 or form.errors %}
     <form class="account-form" method="get">
-      {{ form.district.as_field_group }}
-      {% if form.category.field.choices|length > 1 %}{{ form.category.as_field_group }}{% endif %}
+      {% if form.district.field.choices|length > 1 or form.district.errors %}{{ form.district.as_field_group }}{% endif %}
+      {% if form.category.field.choices|length > 1 or form.category.errors %}{{ form.category.as_field_group }}{% endif %}
       <button class="button">Показать группы</button>
       <a href="{% url 'groups' %}">Все группы</a>
     </form>

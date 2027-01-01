@@ -11,7 +11,7 @@
   <a class="back calendar-back" href="{% url 'events' %}{% if calendar_return %}?{{ calendar_return }}#schedule{% endif %}">← Мероприятия</a><h1>{{ event.title }}</h1>
   <div class="event-columns">
   <div class="event-story">
-  {% include "components/event_cover.html" with a=event %}
+  <div class="poster-frame" data-poster>{% include "components/event_cover.html" with a=event %}</div>
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {{ event.description|linebreaks }}
   </div>
@@ -34,5 +34,6 @@
   </aside>
   </div>
 </article>
+{% if event.cover.available %}<script defer src="{% static 'kclc/js/poster.js' %}"></script>{% endif %}
 {% if occurrence.public_location.public_address %}<script defer src="{% static 'kclc/js/address.js' %}"></script>{% endif %}
 {% endblock %}

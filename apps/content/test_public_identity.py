@@ -5,9 +5,10 @@ from django.urls import reverse
 class PublicIdentityTests(TestCase):
     def test_visit_distinguishes_hall_and_office(self):
         page = self.client.get(reverse("visit"))
-        self.assertContains(page, "основном зале ДК")
+        self.assertContains(page, "Ближайшее богослужение")
         self.assertContains(page, "Офис церкви")
-        self.assertContains(page, "11:00")
+        self.assertContains(page, "Дата ближайшего богослужения уточняется")
+        self.assertNotContains(page, "11:00")
 
     def test_documents_are_separate(self):
         page = self.client.get(reverse("policies"))
@@ -21,7 +22,7 @@ class PublicIdentityTests(TestCase):
 
     def test_home_uses_local_assets(self):
         page = self.client.get("/")
-        self.assertContains(page, "brand/logo.png")
+        self.assertContains(page, "brand/logo.webp")
         self.assertNotContains(page, 'src="https://')
 
     def test_local_destinations(self):
