@@ -1,0 +1,112 @@
+/* ==========================================================================
+   KCLC 2.2 — Design System Tokens
+   Hybrid identity: "Midnight Gold" (main) × "Modern Editorial" (audit 2.2)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ── Brand Palette: Midnight Gold ── */
+  --navy-deep: #0f1221;
+  --navy: #171a2d;
+  --navy-soft: #222742;
+  --navy-hover: #2c3358;
+  --navy-tint: #eef0f6;
+
+  --gold: #e4c170;
+  --gold-bright: #f0d084;
+  --gold-rich: #c9a84c;
+  --gold-soft: #fdf2d7;
+  --gold-border: #ead298;
+  /* WCAG AA text-safe gold for light backgrounds (ratio > 5.3:1 on #fff) */
+  --gold-ink: #825b10;
+
+  /* ── Neutral Editorial Surfaces ── */
+  --bg: #f8f6f1;
+  --bg-warm: #f1ece2;
+  --surface: #ffffff;
+  --surface-tint: #fbfaf6;
+  --ink: #171a2d;
+  --ink-secondary: #34394d;
+  --muted: #525665;
+  --line: #e2dfd7;
+  --line-strong: #c7c3b8;
+
+  /* ── Semantic Status (WCAG 2.2 AA) ── */
+  --success-bg: #e3f5ea;
+  --success-border: #9bd6b2;
+  --success-ink: #0f5732;
+
+  --warning-bg: #fff3d6;
+  --warning-border: #efd18b;
+  --warning-ink: #724500;
+
+  --danger-bg: #fdeaea;
+  --danger-border: #efb0b0;
+  --danger-ink: #841b1b;
+
+  --info-bg: #e8f1fa;
+  --info-border: #a8cbe9;
+  --info-ink: #184266;
+
+  /* ── Typography ── */
+  --font-sans: "Onest", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.2rem, 1.8vw, 1.45rem);
+  --text-2xl: clamp(1.5rem, 2.8vw, 2.2rem);
+  --text-3xl: clamp(2rem, 4.2vw, 3.35rem);
+  --text-hero: clamp(2.25rem, 5vw, 4.4rem);
+  --leading-tight: 1.1;
+  --leading-snug: 1.28;
+  --leading-normal: 1.58;
+
+  /* ── Spacing Scale ── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ── Radii ── */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* ── Elevation & Shadows ── */
+  --shadow-xs: 0 1px 2px rgba(23, 26, 45, 0.05);
+  --shadow-sm: 0 4px 12px -4px rgba(23, 26, 45, 0.08), 0 1px 3px rgba(23, 26, 45, 0.04);
+  --shadow-md: 0 12px 28px -12px rgba(23, 26, 45, 0.14), 0 2px 6px rgba(23, 26, 45, 0.04);
+  --shadow-lg: 0 24px 52px -20px rgba(15, 18, 33, 0.28);
+  --shadow-gold: 0 8px 24px -8px rgba(201, 168, 76, 0.42);
+
+  /* ── Glass & Motion ── */
+  --glass-navy: rgba(23, 26, 45, 0.92);
+  --glass-light: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --ease-spring: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-std: 240ms;
+
+  /* ── Layout & Layering ── */
+  --container-max: 1240px;
+  --reading-max: 52rem;
+  --header-height: 74px;
+  --focus-ring: #9a6c12;
+  --z-nav: 30;
+  --z-header: 40;
+  --z-drawer: 60;
+}

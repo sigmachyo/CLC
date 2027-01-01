@@ -4,7 +4,7 @@
 <section class="reading account-panel booking-panel{% if quote %} booking-review{% endif %}">
   {% include "registration/progress.html" with stage=quote|yesno:"review,people" paid=True account=proof.account_id %}
   <h1>{{ proof.admission.occurrence.event.title }}</h1>
-  {% if proof.account_id %}<p>Заказ появится в кабинете. Почта оформителя — {{ proof.email }}</p>{% endif %}
+  {% if proof.account_id %}<p>Заказ появится в кабинете. Почта оформителя — <strong>{{ proof.email }}</strong></p>{% endif %}
   <p>{% include "components/meeting_time.html" with meeting=proof.admission.occurrence %} · Тестовая среда</p>
   {% if errors %}<p role="alert" class="errorlist">{{ errors|join:" " }}</p>{% endif %}
   <form method="post" class="account-form{% if quote %} booking-review-layout{% endif %}">{% csrf_token %}
@@ -15,8 +15,8 @@
       {% for line in lines %}
         <article class="notice-card">
           <h2>{{ line.person.first_name }} {{ line.person.last_name }}</h2>
-          <p>{{ line.title }} · {{ line.amount }}</p>
-          {% if line.early %}<p>Ранняя цена</p>{% elif line.discount %}<p>Скидка {{ line.saving }}</p>{% endif %}
+          <p><strong>{{ line.title }} · {{ line.amount }}</strong></p>
+          {% if line.early %}<span class="status-pill status-active">Ранняя цена</span>{% elif line.discount %}<span class="status-pill status-active">Скидка {{ line.saving }}</span>{% endif %}
           {% if line.terms %}<p>{{ line.terms }}</p>{% endif %}
         </article>
       {% endfor %}
@@ -26,19 +26,23 @@
       <p>Расчёт действует до пяти минут. Оплата не проводится.</p>
       {% include "registration/policies.html" %}
       <label><input type="checkbox" name="consent" value="{{ terms }}" required> Подтверждаю выбор участников и категорий, сумму и использование только вымышленных данных</label>
-      <button class="button">Создать тестовый заказ</button>
-      <a href="{% url 'checkout' proof.pk %}">Выбрать заново</a>
+      <button class="button gold">Создать тестовый заказ</button>
+      <a class="account-return" href="{% url 'checkout' proof.pk %}">← Выбрать заново</a>
       </div>
     {% else %}
       <p>Только тестовые сведения. Реальные платежи отключены.</p>
       {% if proof.account_id %}<p>Проверьте имя и фамилию первого участника и выберите тариф. Данные можно изменить для этого заказа.</p>{% endif %}
-      {% for rate in rates %}
-        <p>{{ rate.title }} · {{ rate.label }} {% if rate.early %}до {{ rate.early_end }}{% endif %} {{ rate.terms }}</p>
-      {% empty %}<p>Нет доступных тарифов.</p>{% endfor %}
+      {% if rates %}
+        <div class="rate-list">
+          {% for rate in rates %}
+            <div class="rate-item"><p>{{ rate.title }} · {{ rate.label }} {% if rate.early %}до {{ rate.early_end }}{% endif %} {{ rate.terms }}</p></div>
+          {% endfor %}
+        </div>
+      {% else %}<p>Нет доступных тарифов.</p>{% endif %}
       {% if member and people %}{% include "registration/use_profile.html" %}{% endif %}
-    {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
+      {% for person in people %}<fieldset><legend>Участник {{ forloop.counter }}</legend>{{ person.as_div }}</fieldset>{% endfor %}
       {{ promo.as_div }}
-      <button class="button">Рассчитать стоимость</button>
+      <button class="button gold">Рассчитать стоимость</button>
     {% endif %}
   </form>
 </section>

@@ -1,23 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Тестовый заказ — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
+<section class="reading account-panel booking-panel">
   <h1>Тестовый заказ</h1>
   {% if item.account_id and item.account_id == request.user.pk %}
-    <a href="{% url 'my_bookings' %}">Мои билеты и заказы</a>
-  {% else %}<a href="{% url "guest_find" %}">Найти мои билеты и заказы</a>{% endif %}
-  <p>№ {{ item.pk }}</p>
-  <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
+    <a class="account-return" href="{% url 'my_bookings' %}">← Мои билеты и заказы</a>
+  {% else %}<a class="account-return" href="{% url "guest_find" %}">← Найти мои билеты и заказы</a>{% endif %}
+  <div class="order-meta">
+    <p><strong>Заказ № {{ item.pk }}</strong></p>
+    <p>{{ item.admission.occurrence.event.title }} · Итого {{ total }}</p>
+  </div>
   {% if item.state == "confirmed" %}
+    <span class="status-pill status-paid">✓ Оплачено</span>
     <h2>Оплачено</h2>
     <p>Регистрация подтверждена</p>
-    <a class="button" href="{% url 'guest_receipt' item.booking_id %}">Мои билеты</a>
-  {% elif item.state == "review" %}<h2>Нужна помощь</h2><p>Платёж проверяется. Не создавайте повторный заказ.</p><a href="{% url "order" item.pk %}">Проверить оплату</a>
-  {% elif item.state == "failed" %}<h2>Не оплачено</h2><p>Операция завершена без оплаты.</p>
+    <a class="button gold" href="{% url 'guest_receipt' item.booking_id %}">Мои билеты</a>
+  {% elif item.state == "review" %}
+    <span class="status-pill status-review">! Нужна проверка</span>
+    <h2>Нужна помощь</h2>
+    <p>Платёж проверяется. Не создавайте повторный заказ.</p>
+    <a class="button secondary" href="{% url "order" item.pk %}">Проверить оплату</a>
+  {% elif item.state == "failed" %}
+    <span class="status-pill status-failed">× Не оплачено</span>
+    <h2>Не оплачено</h2>
+    <p>Операция завершена без оплаты.</p>
   {% else %}
+    <span class="status-pill status-pending">• Ожидает оплаты</span>
     <h2>Ожидает оплаты</h2>
     <p>Ожидается результат симулятора. Реальная оплата недоступна. Не создавайте повторный заказ.</p>
-    <a href="{% url 'order' item.pk %}">Проверить оплату</a>
+    <a class="button gold" href="{% url 'order' item.pk %}">Проверить оплату</a>
   {% endif %}
 </section>
 {% endblock %}

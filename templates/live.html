@@ -5,24 +5,26 @@
 {% if not preview and not revision and not live %}<img class="section-photo" src="{% static 'kclc/brand/38.jpg' %}" alt="">{% endif %}
 {% if live %}<section class="hero">{% include "components/live.html" %}</section>
 {% include "components/player.html" with sources=live.sources title=live.title %}
-{% else %}<h1>Трансляции</h1><p>Сейчас нет подтверждённого эфира.</p>{% endif %}
+{% else %}<header class="page-head"><h1>Трансляции</h1><p class="lead">Сейчас нет подтверждённого эфира. Подключайтесь к нашему следующему служению.</p></header>{% endif %}
 {% if not live %}
   {% with upcoming_broadcast=schedule|first %}
     {% include "components/countdown.html" %}
   {% endwith %}
 {% endif %}
 <section class="section">
-  <h2>Каналы церкви</h2><div class="account-actions">
-  <a class="button" rel="noreferrer" href="https://rutube.ru/channel/39733690/">RUTUBE ↗</a>
-  <a class="button" rel="noreferrer" href="https://vk.com/kclcfamily">ВКонтакте ↗</a>
-  <a class="button" rel="noreferrer" href="https://www.youtube.com/user/TheKCLC">YouTube ↗</a></div>
+  <div class="section-heading"><h2>Каналы церкви</h2></div>
+  <div class="live-channels">
+    <a class="social-link" rel="noreferrer noopener" href="https://rutube.ru/channel/39733690/">{% include "icons/rutube.html" with class="social-icon" %}<span>RUTUBE ↗</span></a>
+    <a class="social-link" rel="noreferrer noopener" href="https://vk.com/kclcfamily">{% include "icons/vk.html" with class="social-icon" %}<span>ВКонтакте ↗</span></a>
+    <a class="social-link" rel="noreferrer noopener" href="https://www.youtube.com/user/TheKCLC">{% include "icons/youtube.html" with class="social-icon" %}<span>YouTube ↗</span></a>
+  </div>
 </section>
 <section class="section">
-  {% if schedule %}<h2>Планируемые трансляции</h2>
+  {% if schedule %}<div class="section-heading"><h2>Планируемые трансляции</h2></div>
     {% for meeting in schedule %}{% include "components/meeting.html" %}{% endfor %}
   {% endif %}
-  {% if service %}<h2>Ближайшее богослужение</h2>{% include "components/meeting.html" with meeting=service %}{% endif %}
-  {% if recording %}<h2>Последняя запись богослужения</h2><a href="{% url 'material' recording.pk %}">{{ recording.title }}</a>{% endif %}
+  {% if service %}<div class="section-heading"><h2>Ближайшее богослужение</h2></div>{% include "components/meeting.html" with meeting=service %}{% endif %}
+  {% if recording %}<div class="section-heading"><h2>Последняя запись богослужения</h2></div><div class="notice-card"><p><a href="{% url 'material' recording.pk %}">{{ recording.title }} →</a></p></div>{% endif %}
   <p><a href="{% url 'library' %}">Медиатека</a> · <a href="{% url 'events' %}">Расписание</a></p>
 </section>
 {% endblock %}

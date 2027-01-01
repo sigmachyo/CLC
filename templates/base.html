@@ -3,21 +3,74 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}kclc — Церковь Христианской Жизни{% endblock %}</title>
+  <meta name="theme-color" content="#171a2d">
+  <link rel="icon" href="{% static 'kclc/icons/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'kclc/icons/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'kclc/icons/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'kclc/icons/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'kclc/manifest.json' %}">
   <link rel="preload" href="{% static 'kclc/brand/onest.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'kclc/css/site.css' %}">
-  <link rel="stylesheet" href="{% static 'kclc/css/brand.css' %}">
+  <link rel="stylesheet" href="{% static 'kclc/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'kclc/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'kclc/css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'kclc/css/components.css' %}">
+  {% if '/staff/' in request.path or '/manage/' in request.path %}
+  <link rel="stylesheet" href="{% static 'kclc/css/pages/staff.css' %}">
+  <link rel="stylesheet" href="{% static 'kclc/css/pages/account.css' %}">
+  {% elif '/account' in request.path or '/profile' in request.path or '/join/' in request.path or '/checkout/' in request.path or '/orders/' in request.path or '/tickets/' in request.path %}
+  <link rel="stylesheet" href="{% static 'kclc/css/pages/account.css' %}">
+  {% else %}
+  <link rel="stylesheet" href="{% static 'kclc/css/pages/public.css' %}">
+  {% endif %}
+  {% block extra_css %}{% endblock %}
 </head>
-<body{% if landing and not conference_demo %} class="landing{% if preview %} editorial-preview{% endif %}"{% endif %}>
+<body class="{% if '/staff/' in request.path or '/manage/' in request.path %}surface-staff{% elif '/account' in request.path or '/profile' in request.path or '/join/' in request.path or '/checkout/' in request.path or '/orders/' in request.path or '/tickets/' in request.path %}surface-account{% else %}surface-public{% endif %}{% if landing and not conference_demo %} landing{% if preview %} editorial-preview{% endif %}{% endif %}">
 <a class="skip" href="#main">К содержанию</a>
 {% include "components/navigation.html" %}
-{% if conference_demo %}<aside class="shell"><p class="notice">Тестовый стенд · Оплата и почта работают в симуляторе</p></aside>{% endif %}
+{% if conference_demo %}<aside class="sandbox-ribbon"><div class="shell"><p>Тестовый стенд · Оплата и почта работают в симуляторе</p></div></aside>{% endif %}
 <main id="main" class="shell">{% block content %}{% endblock %}</main>
-<footer class="site-footer"><div class="shell footer-inner">
-  <div><img width="154" src="{% static 'kclc/brand/logo.webp' %}" alt="kclc"><p>Церковь Христианской Жизни · Красноярск</p></div>
-  {% if contacts %}<div>{% for point in contacts %}{% include "components/contact.html" %}{% endfor %}</div>{% endif %}
-  <nav aria-label="Дополнительная навигация"><a href="{% url "places" %}">Места и церкви</a><a href="{% url 'about' %}">О церкви</a><a href="{% url 'visit' %}">Контакты</a><a href="{% url 'events' %}">Мероприятия</a>{% if guest_navigation %}<a href="{% url "guest_tickets" %}">Найти мои билеты</a>{% endif %}{% if public_nav %}<a href="{% url 'policies' %}">Правовая информация</a>{% endif %}</nav>
-</div></footer>
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="{% url 'home' %}" aria-label="kclc — главная"><img width="152" height="45" src="{% static 'kclc/brand/logo.webp' %}" alt="kclc"></a>
+        <p>Церковь Христианской Жизни · Красноярск</p>
+        <div class="footer-socials" aria-label="Социальные сети и каналы">
+          <a class="social-link" href="https://vk.com/kclcfamily" rel="noreferrer noopener" aria-label="ВКонтакте">{% include "icons/vk.html" with class="social-icon" %}</a>
+          <a class="social-link" href="https://rutube.ru/channel/39733690/" rel="noreferrer noopener" aria-label="Rutube">{% include "icons/rutube.html" with class="social-icon" %}</a>
+          <a class="social-link" href="https://www.youtube.com/user/TheKCLC" rel="noreferrer noopener" aria-label="YouTube">{% include "icons/youtube.html" with class="social-icon" %}</a>
+          <a class="social-link" href="https://t.me/kclc_ru" rel="noreferrer noopener" aria-label="Telegram">{% include "icons/telegram.html" with class="social-icon" %}</a>
+        </div>
+      </div>
+      {% if contacts %}
+      <div class="footer-contacts">
+        <p class="footer-title">Контакты</p>
+        {% for point in contacts %}{% include "components/contact.html" %}{% endfor %}
+      </div>
+      {% endif %}
+      <div>
+        <p class="footer-title">Разделы</p>
+        <nav class="footer-nav" aria-label="Дополнительная навигация">
+          <a href="{% url 'events' %}">Мероприятия</a>
+          <a href="{% url 'library' %}">Медиатека</a>
+          <a href="{% url 'live' %}">Трансляции</a>
+          {% if account_nav %}<a href="{% url 'prayer_wall' %}">Молитва</a>{% endif %}
+          <a href="{% url 'places' %}">Места и церкви</a>
+          <a href="{% url 'about' %}">О церкви</a>
+          <a href="{% url 'visit' %}">Контакты</a>
+          {% if guest_navigation %}<a href="{% url 'guest_tickets' %}">Найти билеты</a>{% endif %}
+          {% if public_nav %}<a href="{% url 'policies' %}">Правовая информация</a>{% endif %}
+        </nav>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} Церковь Христианской Жизни · Красноярск</span>
+      <span><a href="{% url 'policies' %}">Политика конфиденциальности и обработка данных</a></span>
+    </div>
+  </div>
+</footer>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

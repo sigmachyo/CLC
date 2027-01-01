@@ -1,0 +1,279 @@
+/* ==========================================================================
+   KCLC 2.2 — Staff & CMS Operational Workspace Surface
+   Structured, scannable, high-contrast tables/forms/cards for daily work
+   ========================================================================== */
+
+.workspace {
+  overflow-wrap: anywhere;
+  padding-block: clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
+.workspace h1 {
+  margin-bottom: var(--space-4);
+}
+
+.workspace-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: var(--space-5);
+}
+
+.workspace-menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 620;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+}
+
+.workspace-menu a:hover {
+  background: var(--navy-tint);
+  color: var(--navy);
+}
+
+.workspace section[id] {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.workspace section:target {
+  outline: 2px solid var(--gold-rich);
+  outline-offset: 4px;
+}
+
+.workspace-today {
+  margin-top: var(--space-4);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold-rich);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.workspace-today h2,
+.workspace-today h3 {
+  margin-top: 0;
+}
+
+.workspace-today .notice-card {
+  margin-bottom: var(--space-5);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.workspace .account-actions {
+  margin-block: var(--space-4);
+}
+
+.work-actions {
+  gap: var(--space-3);
+}
+
+.work-queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-queue a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 560;
+  border-radius: var(--radius-xs);
+  transition: background var(--dur-fast) var(--ease-std);
+}
+
+.work-queue a:hover {
+  background: var(--surface-tint);
+  color: var(--navy);
+}
+
+.work-queue time {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.work-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-6);
+}
+
+.work-sections .notice-card {
+  padding: var(--space-5);
+}
+
+.work-sections h2 {
+  font-size: 1.25rem;
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--gold-soft);
+}
+
+.work-sections a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding-inline: var(--space-2);
+  font-weight: 540;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+  transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+}
+
+.work-sections a + a {
+  border-top: 1px solid var(--line);
+}
+
+.work-sections a:hover {
+  background: var(--navy-tint);
+  color: var(--navy);
+}
+
+.workspace summary {
+  font-weight: 660;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.work-permissions {
+  margin-block: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* ── CMS Editor Grid & Preview Frame ── */
+.cms-grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .cms-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.cms-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cms-grid fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  margin: 0 0 var(--space-4);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+
+.cms-grid fieldset > label {
+  margin-top: var(--space-3);
+}
+
+.cms-grid fieldset > .helptext {
+  margin: 0.3rem 0;
+}
+
+.cms-grid legend {
+  font-weight: 700;
+  padding: 0 var(--space-2);
+  color: var(--navy);
+}
+
+.cms-grid textarea {
+  width: 100%;
+  font: inherit;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem;
+  resize: vertical;
+}
+
+.cms-grid select {
+  max-width: 100%;
+}
+
+.cms-grid .notice-card + .notice-card {
+  margin-top: var(--space-4);
+}
+
+.cms-grid form + p {
+  margin-top: var(--space-6);
+}
+
+.cms-question {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cms-question summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.preview-phone {
+  max-width: 390px;
+  margin: var(--space-4) auto;
+  border: 2px solid var(--navy);
+  border-radius: 26px;
+  background: var(--bg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Data tables inside Staff/CMS */
+.workspace table,
+.account-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: 0.92rem;
+}
+
+.workspace th,
+.workspace td,
+.account-panel th,
+.account-panel td {
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.workspace th,
+.account-panel th {
+  background: var(--surface-tint);
+  font-weight: 680;
+  color: var(--navy);
+}
