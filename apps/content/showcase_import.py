@@ -70,7 +70,9 @@ def import_catalog():
     materials, sources, audits, references = [], [], [], []
     existing = set(CatalogReference.objects.values_list("material_id", flat=True))
     originals = set(LibraryAudit.objects.filter(actor=ACTOR, generation=1).values_list("material_id", flat=True))
-    for row in json.loads((DATA / "catalog.json").read_text(encoding="utf-8")):
+    catalog = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
+    catalog += json.loads((DATA / "official_media.json").read_text(encoding="utf-8"))
+    for row in catalog:
         pk = uuid5(ACTOR, row["key"])
         if pk in existing:
             continue

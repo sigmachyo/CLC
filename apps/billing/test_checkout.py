@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from threading import Barrier
 from uuid import uuid4
 
@@ -27,6 +28,18 @@ class CheckoutTests(TransactionTestCase):
         person=dict(rate=rate.pk,first_name="Тест",last_name="Пример")
         _,quote=checkout.review(pk,browser,[person],code)
         return pk,browser,quote,checkout.TERMS
+
+    def test_public_page_reflects_capacity_and_closed_registration(self):
+        self.policy.capacity = 1
+        self.policy.save(update_fields=["capacity"])
+        checkout.place(*self.intent(self.rate()))
+        path = "/events/paid/"
+        self.assertContains(self.client.get(path, secure=True), "Свободных мест нет.")
+        self.policy.closes_at = timezone.now() - timedelta(minutes=1)
+        self.policy.save(update_fields=["closes_at"])
+        page = self.client.get(path, secure=True)
+        self.assertContains(page, "Регистрация завершена.")
+        self.assertNotContains(page, "Оформить тестовый заказ")
 
     def test_change_price_and_repeat(self):
         rate=self.rate()

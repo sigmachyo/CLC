@@ -2,7 +2,7 @@
 from datetime import datetime
 from uuid import uuid5
 
-from apps.church.models import ContactPoint, DirectoryAudit, DirectoryEntry, Location, RegionalChurch
+from apps.church.models import ContactPoint, DirectoryAudit, DirectoryEntry, GroupAudit, GroupTerm, HomeGroup, Location, RegionalChurch
 from apps.events import editorial as event_editorial
 from apps.events.models import Event, EventCategory, EventRevision
 
@@ -57,6 +57,37 @@ PAGES = {
         ),
     ),
 }
+
+
+HOME_GROUPS = {
+    "Железнодорожный": "Смешанные и молодёжные встречи.",
+    "Ленинский": "Мужская домашняя группа.",
+    "Октябрьский": "Смешанная и молодёжная группы.",
+    "Свердловский": "Женская и молодёжные группы.",
+    "Советский": "Женские, смешанные и молодёжные встречи.",
+    "Центральный": "Смешанная и мужская молодёжная группы.",
+}
+
+
+def import_home_groups(actor, checked):
+    office = ContactPoint.objects.filter(
+        kind="email", value="office@kclc.ru", approved=True, verified_at__isnull=False, withdrawn_at=None,
+    ).first()
+    if not office:
+        return
+    for name, summary in HOME_GROUPS.items():
+        district, _ = GroupTerm.objects.get_or_create(
+            kind="district", name=name, defaults={"created_by": actor},
+        )
+        key = uuid5(actor, "group-district:" + name)
+        if HomeGroup.objects.filter(pk=key).exists() or HomeGroup.objects.filter(district=district).exists():
+            continue
+        group = HomeGroup.objects.create(
+            pk=key, district=district, title=f"Домашние встречи · {name} район",
+            summary=f"{summary} Напишите в офис церкви, чтобы уточнить возможность участия.",
+            fallback=office, availability="check", status="published", verified_at=checked, generation=1,
+        )
+        GroupAudit.objects.create(group=group, actor=actor, generation=1, action="publish")
 
 # Dated entries from the public calendar. No recurrence is inferred.
 CALENDAR = (
@@ -118,6 +149,8 @@ def import_church(actor, checked):
         contact.save()
         entry = DirectoryEntry.objects.create(pk=key, contact=contact, generation=1)
         DirectoryAudit.objects.create(entry=entry, actor=actor, generation=1, action="publish")
+
+    import_home_groups(actor, checked)
 
     for city, website in (("Находка", "https://clcnakhodka.ru/"),
                           ("Новороссийск", "https://kclc123.ru/")):

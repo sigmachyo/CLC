@@ -20,7 +20,7 @@
     <a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% else %}
     <div class="hero-copy"><p class="eyebrow">Красноярск</p><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p>
-      <div class="invitation"><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a>
+      <div class="invitation glass-actions"><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a>
       <a class="button watch" href="{% url 'live' %}">Смотреть онлайн</a></div>
     </div>
   {% endif %}

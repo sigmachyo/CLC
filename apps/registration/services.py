@@ -41,21 +41,33 @@ def active_count(admission):
     return Registration.objects.filter(booking__admission=admission,cancelled_at=None).count()
 
 
-def available(admission,quantity=1,*,paid=False):
+def registration_status(admission, quantity=1, *, paid=False):
     now = timezone.now()
     row = admission.occurrence
+    expected_mode = "paid" if paid else "free"
+    if (row.event.status != "published" or row.event.registration_mode != expected_mode
+            or row.schedule_state != "scheduled" or not admission.enabled or not 1 <= quantity <= admission.per_booking):
+        return "unavailable"
+    if now >= admission.closes_at or now >= row.effective_start_at:
+        return "closed"
+    if now < admission.opens_at:
+        return "upcoming"
+    reserved = 0
     if paid:
         if not settings.ENABLE_FINANCE_SANDBOX:
-            return False
+            return "unavailable"
         from apps.billing.checkout import reserved_count
         if not admission.rates.filter(enabled=True,starts__lte=now,ends__gt=now).exists():
-            return False
-        if admission.capacity is not None and active_count(admission)+reserved_count(admission)+quantity>admission.capacity:
-            return False
-    return (row.event.status=="published" and row.event.registration_mode==("paid" if paid else "free") and
-            row.schedule_state=="scheduled" and row.effective_start_at>now and admission.enabled and
-            admission.opens_at<=now<admission.closes_at and 1<=quantity<=admission.per_booking and
-            (admission.capacity is None or active_count(admission)+quantity<=admission.capacity))
+            return "unavailable"
+        if admission.capacity is not None:
+            reserved = reserved_count(admission)
+    if admission.capacity is not None and active_count(admission) + reserved + quantity > admission.capacity:
+        return "full"
+    return "open"
+
+
+def available(admission, quantity=1, *, paid=False):
+    return registration_status(admission, quantity, paid=paid) == "open"
 
 
 @transaction.atomic

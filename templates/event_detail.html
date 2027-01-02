@@ -29,8 +29,13 @@
   {% if rates %}
     <ul class="event-rates">{% for rate in rates %}<li><strong>{{ rate.title }}</strong><span>{{ rate.label }}</span>{% if rate.terms %}<small>{{ rate.terms }}</small>{% endif %}</li>{% endfor %}</ul>
     <a class="button" href="{% url 'guest_start' occurrence.public_id %}">Оформить тестовый заказ</a>
-  {% elif signup %}<p><a href="{% url "guest_find" %}">Найти мои билеты</a></p><a class="button" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
+  {% elif signup %}<a class="button gold" href="{% url 'guest_start' occurrence.public_id %}">Записаться бесплатно</a>
+  {% elif registration_status == 'upcoming' %}<p class="notice">Запись откроется {{ occurrence.admission.opens_at|date:"j E, H:i" }} по Красноярску.</p>
+  {% elif registration_status == 'closed' %}<p class="notice">Регистрация завершена.</p>
+  {% elif registration_status == 'full' %}<p class="notice">Свободных мест нет.</p>
+  {% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
   {% endif %}
+  {% if guest_navigation and event.registration_mode != "none" %}<p><a href="{% url 'guest_find' %}">Найти мои билеты</a></p>{% endif %}
   </aside>
   </div>
 </article>

@@ -5,8 +5,11 @@
 <header class="agenda-head">
   <h1>Мероприятия</h1>
   <p>Календарь церкви · время Красноярска</p>
+  <nav class="section-jumps glass-actions" aria-label="Разделы календаря">
+    {% if posters %}<a href="#posters">Афиша</a>{% endif %}
+    <a href="#calendar">Расписание</a><a href="#archive">Прошедшие встречи</a>
+  </nav>
 </header>
-<nav class="section-jumps" aria-label="Разделы календаря">{% if posters %}<a href="#posters">Афиша</a>{% endif %}<a href="#calendar">Расписание</a><a href="#archive">Прошедшие встречи</a></nav>
 {% if posters %}<section class="ahead" id="posters"><h2>Афиша</h2>{% include "components/posters.html" %}</section>{% endif %}
 <section id="calendar"><h2>Расписание встреч</h2>
 {% if periods %}

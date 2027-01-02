@@ -29,16 +29,16 @@ class PresentationTests(TestCase):
 
     def test_repeat_and_withdraw(self):
         import_showcase()
-        self.assertEqual(visible().count(), 85)
-        self.assertEqual(Source.objects.count(), 104)
-        self.assertEqual(CatalogReference.objects.count(), 88)
+        self.assertEqual(visible().count(), 262)
+        self.assertEqual(Source.objects.count(), 281)
+        self.assertEqual(CatalogReference.objects.count(), 265)
         self.assertEqual(Material.objects.filter(status="draft").count(), 3)
         page = self.client.get("/library/")
         self.assertEqual({row.kind for row in page.context["page"]}, set(Material.Kind.values))
         for draft in Material.objects.filter(status="draft"):
             self.assertEqual(self.client.get(reverse("material", args=[draft.pk])).status_code, 404)
         self.assertEqual(Announcement.objects.count(), 1)
-        for kind, count in (("service",7),("sermon",25),("worship",28),("podcast",25)):
+        for kind, count in (("service",7),("sermon",42),("worship",28),("podcast",185)):
             page = self.client.get("/library/", {"kind":kind})
             self.assertEqual(page.context["page"].paginator.count, count)
         episode = Material.objects.get(sources__external_id="kclcfamily/478537")
@@ -47,7 +47,7 @@ class PresentationTests(TestCase):
         self.assertContains(self.client.post("/search/", {"q":"что скрывают"}), url)
         episode.sources.update(state="revoked")
         import_showcase()
-        self.assertEqual(visible().count(), 84)
+        self.assertEqual(visible().count(), 261)
         self.assertEqual(self.client.get(url).status_code, 404)
         with patch("django.utils.timezone.now", return_value=REVIEW):
             self.assertFalse(visible().exists())

@@ -13,7 +13,7 @@ from apps.accounts.models import PermissionGrant
 from apps.content import test_cms
 from apps.events.services import create_one_off
 from . import ministries
-from .models import ContactPoint, MinistryAudit
+from .models import ContactPoint, Ministry, MinistryAudit
 
 
 @override_settings(**SANDBOX)
@@ -35,6 +35,17 @@ class MinistryTests(TransactionTestCase):
     def publish(self):
         ministries.change(self.key,self.pk,0,"save",self.data)
         return ministries.change(self.key,self.pk,1,"publish",confirmed=True)
+
+    def test_edit_existing_import_at_generation_zero(self):
+        item = Ministry.objects.create(
+            pk=self.pk, title="Публичное служение", summary="Краткое описание",
+            status="published", participation="info", verified_at=timezone.now(),
+        )
+        ministries.change(self.key, self.pk, 0, "save", self.data)
+        item.refresh_from_db()
+        self.assertEqual(item.generation, 1)
+        self.assertEqual(item.title, "Публичное служение")
+        self.assertEqual(item.draft["title"], self.data["title"])
 
     def test_ssr_and_pause(self):
         self.assertContains(self.client.get("/staff/ministries/",secure=True),"Добавить служение")

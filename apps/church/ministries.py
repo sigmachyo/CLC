@@ -139,7 +139,7 @@ def _change(key, pk, version, action, data, confirmed, verified):
         item.verified_at = timezone.now()
     item.generation += 1
     try:
-        item.save(force_insert=item.generation==1)
+        item.save(force_insert=item._state.adding)
     except IntegrityError:
         raise ValidationError("Не удалось сохранить версию. Обновите страницу.")
     MinistryAudit.objects.create(ministry=item, generation=item.generation, action=action,

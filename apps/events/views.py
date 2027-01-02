@@ -3,6 +3,7 @@ from .calendar import calendar_context, calendar_return
 from .chronicle import REPORTS
 from .resolver import resolve, upcoming_virtual, order
 from django.http import Http404
+from django.db.models import Q
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_safe
@@ -14,7 +15,7 @@ def event_list(request):
     context["reports"] = REPORTS
     if not request.GET:
         context["posters"] = list(active_announcements().filter(
-            kind="information", cover__isnull=False, cover__withdrawn_at=None
+            Q(kind="information") | Q(kind="event", event__show_in_calendar=True)
         )[:6])
     return render(request, "events.html", context, status=400 if context["form"].errors else 200)
 
@@ -42,13 +43,16 @@ def event_detail(request,slug):
             occurrence = rows.order_by("-effective_start_at","-pk").first()
     ended = bool(occurrence and occurrence.effective_end_at and occurrence.effective_end_at <= timezone.now())
     from django.conf import settings
-    from apps.registration.services import available
-    signup = (settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure() and event.registration_mode=="free"
-              and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission))
+    from apps.registration.services import registration_status
+    status = "unavailable"
+    paid = event.registration_mode == "paid"
+    if (settings.ENABLE_REGISTRATION_SANDBOX and request.is_secure() and (not paid or settings.ENABLE_FINANCE_SANDBOX)
+            and event.registration_mode in ("free", "paid") and occurrence and occurrence.pk and hasattr(occurrence, "admission")):
+        status = registration_status(occurrence.admission, paid=paid)
+    signup = not paid and status == "open"
     rates=[]
-    if (settings.ENABLE_FINANCE_SANDBOX and request.is_secure() and event.registration_mode=="paid"
-            and occurrence and occurrence.pk and hasattr(occurrence,"admission") and available(occurrence.admission,paid=True)):
+    if paid and status == "open":
         from apps.billing.checkout_views import offers
         rates=offers(occurrence.admission)
     return render(request, "event_detail.html", {"calendar_return": calendar_return(request.GET), "rates":rates,"event": event, "occurrence": occurrence, "ended": ended,
-                                                  "signup":signup})
+                                                  "signup":signup, "registration_status": status})

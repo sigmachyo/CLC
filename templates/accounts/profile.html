@@ -4,7 +4,10 @@
 <section class="reading account-panel account-workspace">
 <header class="workspace-heading"><div><h1>Мой аккаунт</h1>
 {% if email %}<p>{{ email }}</p>{% endif %}</div>
-{% if guest_navigation %}<a class="button gold" href="{% url 'my_bookings' %}">Мои билеты и заказы</a>{% endif %}</header>
+<nav class="glass-actions" aria-label="Разделы кабинета">
+  {% if guest_navigation %}<a class="button gold" href="{% url 'my_bookings' %}">Мои билеты и заказы</a>{% endif %}
+  <a href="#profile-data">Мои данные</a>
+</nav></header>
 <div class="account-overview">
   {% if guest_navigation %}
     <section class="notice-card account-meetings">
@@ -13,7 +16,7 @@
         <div class="next-booking">
           <h3>Ближайшая запись</h3>
           <p><strong>{{ next_booking.admission.occurrence.event.title }}</strong></p>
-          {% include "components/meeting_time.html" with meeting=next_booking.admission.occurrence %}
+          <p>{% include "components/meeting_time.html" with meeting=next_booking.admission.occurrence %}</p>
           <a class="button gold" href="{% url 'guest_receipt' next_booking.pk %}">Открыть запись</a>
         </div>
       {% else %}
@@ -23,7 +26,7 @@
       <p><a href="{% url 'guest_tickets' %}">Найти гостевую запись по почте</a></p>
     </section>
   {% endif %}
-  <section class="notice-card">
+  <section class="notice-card" id="profile-data" tabindex="-1">
     <h2>Мои данные</h2>
     <p class="notice">Локальный тестовый аккаунт. Используйте вымышленные данные.</p>
     <p>Эти поля необязательны и не публикуются.</p>
