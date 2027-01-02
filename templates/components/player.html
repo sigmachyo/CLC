@@ -1,12 +1,17 @@
 {% load static %}
+{% if external_player_only %}
+  <div class="account-actions" aria-label="Официальные источники записи">
+    {% for source in sources %}<a class="button" href="{{ source.url }}" rel="noreferrer noopener">Открыть на {{ source.name }} ↗</a>{% endfor %}
+  </div>
+{% else %}
 <div class="media-player{% if audio == 'podcast' %} audio-player{% endif %}" data-player>
-  <div class="player-screen">
+  <div class="player-screen" hidden>
     {% if preview_image %}<img class="player-cover" src="{% static preview_image %}" alt="" width="320" height="180" fetchpriority="high">{% endif %}
     <div class="player-prompt"><button type="button" class="button gold" data-play>
       {% if audio == 'podcast' %}Слушать выпуск{% else %}Запустить видео{% endif %}
     </button></div>
   </div>
-  <div class="player-sources" aria-label="Источники воспроизведения">
+  <div class="player-sources" aria-label="Источники воспроизведения" hidden>
     {% for source in sources %}
       {% if source.embed %}<button type="button" class="button" data-embed="{{ source.embed }}" data-title="{{ title }} · {{ source.name }}" aria-pressed="false">{{ source.name }}</button>{% endif %}
     {% endfor %}
@@ -16,3 +21,4 @@
   </details>
 </div>
 {% if not shared_script %}<script defer src="{% static 'kclc/js/player.js' %}"></script>{% endif %}
+{% endif %}

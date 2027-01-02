@@ -2,7 +2,7 @@
 {% block title %}{{ item.title }} — kclc{% endblock %}
 {% block content %}
 <section class="watch-page">
-  <a href="{% url 'library' %}">Медиатека</a>
+  <a href="{% url 'library' %}?kind={{ item.kind }}">← {{ item.get_kind_display }}</a>
   <h1>{{ item.title }}</h1>
   <p>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}{% if item.recorded %} · {{ item.recorded }}{% elif item.catalog.original_publication %} · Опубликовано {{ item.catalog.original_publication }}{% endif %}{% if item.speaker %} · {{ item.speaker }}{% endif %}{% if item.duration %} · {{ item.runtime }}{% endif %}</p>
   {{ item.summary|linebreaks }}

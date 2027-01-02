@@ -23,11 +23,14 @@ def listing(request,kind=""):
         raise Http404
     rows = visible().select_related("catalog").order_by("-published_at", "title", "pk")
     query = request.GET.get("q", "").strip()[:120]
-    if query:
-        rows = rows.filter(Q(title__icontains=query) | Q(speaker__icontains=query))
+    for word in query.split()[:10]:
+        rows = rows.filter(Q(title__icontains=word) | Q(speaker__icontains=word))
+    oldest = request.GET.get("sort") == "oldest"
+    if oldest:
+        rows = rows.order_by("published_at", "title", "pk")
     if kind:
         rows = rows.filter(kind=kind)
-    else:
+    elif not query and not oldest:
         rows = rows.annotate(shelf_index=Window(
             expression=RowNumber(), partition_by=[F("kind")],
             order_by=[F("published_at").desc(), F("title"), F("pk")],
@@ -36,6 +39,7 @@ def listing(request,kind=""):
     for item in page:
         item.preview_image = cover_path(item.preview_sources)
         item.quick_embed = next(filter(None, map(embed, item.preview_sources)), "")
+        item.platform_link = bool(item.preview_sources) and not item.quick_embed
     shelves = []
     for code, label in Material.Kind.choices:
         items = [item for item in page if item.kind == code]
@@ -43,11 +47,11 @@ def listing(request,kind=""):
             shelves.append((code, label, items))
     featured = None
     sources = []
-    if kind == "podcast" and not query and page.number == 1 and page.object_list:
+    if kind == "podcast" and not (query or oldest) and page.number == 1 and page.object_list:
         featured = page.object_list[0]
         sources = [playback(source) for source in featured.preview_sources if link(source)]
     return render(request, "library.html", dict(page=page, shelves=shelves, kind=kind,
-        kinds=Material.Kind.choices, q=query, featured=featured, featured_sources=sources))
+        kinds=Material.Kind.choices, q=query, oldest=oldest, featured=featured, featured_sources=sources))
 
 
 @require_GET
@@ -57,7 +61,9 @@ def detail(request,pk):
     sources = [playback(s) for s in approved_sources if link(s)]
     if not sources:
         raise Http404
-    return render(request,"material.html",dict(item=item,sources=sources, preview_image=cover_path(approved_sources)))
+    return render(request,"material.html",dict(item=item,sources=sources,
+        external_player_only=not any(source["embed"] for source in sources),
+        preview_image=cover_path(approved_sources)))
 
 
 @protected

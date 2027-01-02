@@ -1094,6 +1094,15 @@
 .broadcast-banner h1 { color: inherit; }
 .agenda-head .glass-actions { margin: 1.15rem 0 0; padding: 0; border: 0; }
 .agenda section[id] { scroll-margin-block: 1rem; }
+.library-results {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+}
+.library-results .shelf-count { margin: 0; }
 
 .home-hero:has(> .home-hero-photo) {
   position: relative;

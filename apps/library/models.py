@@ -72,6 +72,7 @@ class Source(models.Model):
     material = models.ForeignKey(Material,on_delete=models.PROTECT,related_name="sources")
     provider = models.CharField(max_length=12,choices=Provider.choices)
     external_id = models.CharField(max_length=180)
+    external_only = models.BooleanField(default=False)
     priority = models.PositiveSmallIntegerField(default=10)
     checked_at = models.DateTimeField(null=True)
     expires_at = models.DateTimeField()

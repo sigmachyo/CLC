@@ -6,11 +6,12 @@
   <header><h1>Медиатека</h1><p>Богослужения, проповеди, прославление и аудиоподкасты церкви.</p>
   <form class="catalog-search" method="get" role="search" aria-label="Поиск по медиатеке">
     {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    {% if oldest %}<input type="hidden" name="sort" value="oldest">{% endif %}
     <input type="search" name="q" value="{{ q }}" maxlength="120" placeholder="Название или спикер" aria-label="Название или имя спикера"><button>Найти</button>
   </form></header>
   <nav aria-label="Категории медиатеки">
-    <a href="{% url 'library' %}{% if q %}?q={{ q|urlencode }}{% endif %}"{% if not kind %} aria-current="page"{% endif %}>Все</a>
-    {% for code,label in kinds %}<a href="{% url 'library' %}?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if code == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    <a href="{% url 'library' %}?q={{ q|urlencode }}{% if oldest %}&amp;sort=oldest{% endif %}"{% if not kind %} aria-current="page"{% endif %}>Все</a>
+    {% for code,label in kinds %}<a href="{% url 'library' %}?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if oldest %}&amp;sort=oldest{% endif %}"{% if code == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
   {% if featured %}
     <section class="podcast-spotlight" aria-labelledby="featured-episode">
@@ -19,10 +20,17 @@
       {% include "components/player.html" with sources=featured_sources title=featured.title audio="podcast" shared_script=True %}
     </section>
   {% endif %}
-  {% if q and page %}<p class="shelf-count">Найдено записей: {{ page.paginator.count }}</p>{% endif %}
+  <div class="library-results">
+    <p class="shelf-count">{% if q %}Найдено записей{% else %}Записей в разделе{% endif %}: {{ page.paginator.count }}</p>
+    {% if page.paginator.count > 1 %}
+    <a class="button secondary" href="?kind={{ kind }}&amp;q={{ q|urlencode }}{% if not oldest %}&amp;sort=oldest{% endif %}">
+      {% if oldest %}Сначала новые{% else %}Сначала ранние{% endif %}
+    </a>
+    {% endif %}
+  </div>
   {% for code,label,items in shelves %}
   <section class="library-section">
-  <div class="section-heading"><h2>{{ label }}</h2>{% if not kind %}<a href="{% url 'library' %}?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Все записи →</a>{% endif %}</div>
+  <div class="section-heading"><h2>{{ label }}</h2>{% if not kind %}<a href="{% url 'library' %}?kind={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if oldest %}&amp;sort=oldest{% endif %}">Все записи →</a>{% endif %}</div>
   <div class="library-grid">
     {% for item in items %}
       {% include 'components/material_card.html' %}
@@ -32,9 +40,9 @@
   {% empty %}{% if q %}<p>По запросу «{{ q }}» записей не найдено. <a href="{% url 'library' %}{% if kind %}?kind={{ kind }}{% endif %}">Очистить поиск</a></p>{% else %}<p>Доступных записей пока нет. <a href="{% url 'live' %}">Каналы церкви</a></p>{% endif %}{% endfor %}
   {% if page.has_other_pages %}
     <nav aria-label="Страницы медиатеки">
-      {% if page.has_previous %}<a href="?kind={{ kind }}&amp;q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+      {% if page.has_previous %}<a href="?kind={{ kind }}&amp;q={{ q|urlencode }}{% if oldest %}&amp;sort=oldest{% endif %}&amp;page={{ page.previous_page_number }}">← Назад</a>{% endif %}
       <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?kind={{ kind }}&amp;q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">Дальше →</a>{% endif %}
+      {% if page.has_next %}<a href="?kind={{ kind }}&amp;q={{ q|urlencode }}{% if oldest %}&amp;sort=oldest{% endif %}&amp;page={{ page.next_page_number }}">Дальше →</a>{% endif %}
     </nav>
   {% endif %}
 </section>

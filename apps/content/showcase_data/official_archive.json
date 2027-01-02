@@ -1,0 +1,4805 @@
+[
+  {
+    "key": "episode-372197",
+    "title": "ИИСУС",
+    "kind": "podcast",
+    "published": "2024-10-01",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3625,
+    "sources": {
+      "podster": "kclcfamily/372197"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-372193",
+    "title": "ДОМАШНЯЯ ЦЕРКОВЬ",
+    "kind": "podcast",
+    "published": "2024-10-01",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2996,
+    "sources": {
+      "podster": "kclcfamily/372193"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-352535",
+    "title": "ТЫ ПИСЬМО ХРИСТОВО",
+    "kind": "podcast",
+    "published": "2024-05-16",
+    "speaker": "Андрей Горновский",
+    "summary": "",
+    "duration": 2527,
+    "sources": {
+      "podster": "kclcfamily/352535"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-352534",
+    "title": "ВОЗЛЮБИ БЛИЖНЕГО СВОЕГО",
+    "kind": "podcast",
+    "published": "2024-05-16",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1971,
+    "sources": {
+      "podster": "kclcfamily/352534"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-352533",
+    "title": "ЛЮБИТЬ БРАТСТВО",
+    "kind": "podcast",
+    "published": "2024-05-16",
+    "speaker": "Алексей Романов",
+    "summary": "",
+    "duration": 2740,
+    "sources": {
+      "podster": "kclcfamily/352533"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-352532",
+    "title": "ВАЖНОСТЬ ОТНОШЕНИЙ",
+    "kind": "podcast",
+    "published": "2024-05-16",
+    "speaker": "Владимир Плотников",
+    "summary": "",
+    "duration": 1908,
+    "sources": {
+      "podster": "kclcfamily/352532"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-347865",
+    "title": "Хуан Зуккарелли / Конференция ВЕРЫ / 07.04",
+    "kind": "podcast",
+    "published": "2024-04-16",
+    "speaker": "Хуан Зуккарелли",
+    "summary": "",
+    "duration": 2650,
+    "sources": {
+      "podster": "kclcfamily/347865"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-347864",
+    "title": "Хуан Зуккарелли / Конференция ВЕРЫ / 06.04 / 18:30",
+    "kind": "podcast",
+    "published": "2024-04-16",
+    "speaker": "Хуан Зуккарелли",
+    "summary": "",
+    "duration": 2236,
+    "sources": {
+      "podster": "kclcfamily/347864"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-347863",
+    "title": "Илья Федоров / Конференция ВЕРЫ / 06.04 / 15:00",
+    "kind": "podcast",
+    "published": "2024-04-16",
+    "speaker": "Илья Федоров",
+    "summary": "",
+    "duration": 6553,
+    "sources": {
+      "podster": "kclcfamily/347863"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-347860",
+    "title": "Ричард Грин / Конференция ВЕРЫ / 06.04 / 11:00",
+    "kind": "podcast",
+    "published": "2024-04-16",
+    "speaker": "Ричард Грин",
+    "summary": "",
+    "duration": 1895,
+    "sources": {
+      "podster": "kclcfamily/347860"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-347859",
+    "title": "Хуан Зуккарелли / Конференция ВЕРЫ / 05.04",
+    "kind": "podcast",
+    "published": "2024-04-16",
+    "speaker": "Хуан Зуккарелли",
+    "summary": "",
+    "duration": 2307,
+    "sources": {
+      "podster": "kclcfamily/347859"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "video-116131865234484486306982577013057056097",
+    "title": "Воскресное служение 27 декабря 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-12-27",
+    "speaker": "",
+    "summary": "",
+    "duration": 6926,
+    "sources": {
+      "rutube": "575e2f055792894ac2fb4fc9d102ed61"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-73655542503968004893403269781823538514",
+    "title": "Воскресное служение 20 декабря 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-12-20",
+    "speaker": "",
+    "summary": "",
+    "duration": 7852,
+    "sources": {
+      "rutube": "37698a9ef295d1f3f11795cf6091c552"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-328578996205594140653974131715222543212",
+    "title": "Онлайн-конференция «Церковь будущего» | День 3",
+    "kind": "service",
+    "published": "2026-12-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 9076,
+    "sources": {
+      "rutube": "f7320346223a513f5a310cb455dc1b6c"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-2733941759193972378727274939760516083",
+    "title": "Онлайн-конференция «Церковь будущего» | День 2",
+    "kind": "service",
+    "published": "2026-12-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 10056,
+    "sources": {
+      "rutube": "020e89bc55ee5f456fc180cc40a01bf3"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-58885500155124917024203199522547940164",
+    "title": "Онлайн-конференция «Церковь будущего» | День 1",
+    "kind": "service",
+    "published": "2026-12-14",
+    "speaker": "",
+    "summary": "",
+    "duration": 9911,
+    "sources": {
+      "rutube": "2c4cef4f4ee7a291a6a9d833387fbb44"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-109023285997085076465607880604341059711",
+    "title": "Воскресное служение 13 декабря 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-12-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 8231,
+    "sources": {
+      "rutube": "52051f014f2cc214b8e750dac0bd407f"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-283921337574062572646715215404362844818",
+    "title": "Воскресное служение 06 декабря 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-12-06",
+    "speaker": "",
+    "summary": "",
+    "duration": 8182,
+    "sources": {
+      "rutube": "d59942b5ec7c08057355fd3a34c74a92"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-245296413098225923974290729997338423563",
+    "title": "Воскресное служение 29 ноября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-11-29",
+    "speaker": "",
+    "summary": "",
+    "duration": 7376,
+    "sources": {
+      "rutube": "b88a5ee7bf030a783f4d0e498340310b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-146227113794505959169028010125595749675",
+    "title": "Воскресное служение 15 ноября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-11-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 8280,
+    "sources": {
+      "rutube": "6e025155b150b8e7de0f8af475a3ad2b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-38059761747047378400469029655205172914",
+    "title": "Воскресное служение 8 ноября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-11-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 8679,
+    "sources": {
+      "rutube": "1ca20b21ab18f0f2b529093c8f20d6b2"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-190317361922757044802727262404174738466",
+    "title": "Онлайн конференция \"Время Пробуждения\" 1 день",
+    "kind": "service",
+    "published": "2025-07-21",
+    "speaker": "",
+    "summary": "",
+    "duration": 9076,
+    "sources": {
+      "rutube": "8f2dca667d966fec46a11cc13b1cf422"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-221029101664383732748051639936504252286",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 10 августа 2025",
+    "kind": "service",
+    "published": "2025-08-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 7492,
+    "sources": {
+      "rutube": "a648a81381a65d657b7ce0d0303f477e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-3654463656212712983797045615432838612",
+    "title": "Сила крови Христа",
+    "kind": "sermon",
+    "published": "2025-08-05",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1530,
+    "sources": {
+      "rutube": "02bfd2f82082cf1f00b693302ba42dd4"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-154037567481384364843138224867752975465",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 3 августа 2025",
+    "kind": "service",
+    "published": "2025-08-03",
+    "speaker": "",
+    "summary": "",
+    "duration": 4500,
+    "sources": {
+      "rutube": "73e28e6ebe15daf54906ea80d7569c69"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-176040662899480232029175176722717097688",
+    "title": "Оставь соленый след в истории",
+    "kind": "sermon",
+    "published": "2025-07-29",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2711,
+    "sources": {
+      "rutube": "847032cb0ca91c7e052debbae9cc3ed8"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-239248078511334685992290935153921910560",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 27 июля 2025",
+    "kind": "service",
+    "published": "2025-07-27",
+    "speaker": "",
+    "summary": "",
+    "duration": 7084,
+    "sources": {
+      "rutube": "b3fd80fc96e4aeddd6fd153321d06720"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-335070904669119730856360377091774548471",
+    "title": "Принимай заботу и небесное наследие от Отца",
+    "kind": "sermon",
+    "published": "2025-07-22",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 1953,
+    "sources": {
+      "rutube": "fc144f12ba63998c50394f80e60909f7"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-197367951081327741370465898551009156075",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 20 июля 2025",
+    "kind": "service",
+    "published": "2025-07-20",
+    "speaker": "",
+    "summary": "",
+    "duration": 6852,
+    "sources": {
+      "rutube": "947baf48d37cae94eee65450a4ed1beb"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-309485464196019141047727799028025905782",
+    "title": "Какой о тебе слух?",
+    "kind": "sermon",
+    "published": "2025-07-15",
+    "speaker": "Владимир Мокрицын",
+    "summary": "",
+    "duration": 2745,
+    "sources": {
+      "rutube": "e8d4bb7703c13a4c46f2ff6e11d7d276"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-71081649424268481771070478783128757960",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 13 июля 2025",
+    "kind": "service",
+    "published": "2025-07-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 7200,
+    "sources": {
+      "rutube": "3579d3e4f36df83ef8192407e96366c8"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-326128880582828849277900432918526685321",
+    "title": "Сними обувь",
+    "kind": "sermon",
+    "published": "2025-07-08",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2275,
+    "sources": {
+      "rutube": "f55a233f48d994ad9c4c3c3b98adf089"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-57719976998148409019305395313365473180",
+    "title": "Величие Бога",
+    "kind": "sermon",
+    "published": "2025-07-08",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 4024,
+    "sources": {
+      "rutube": "2b6c7694dd93118a0633bb6cff43d79c"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-56297880256758319216403618742116581270",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 06 июля 2025",
+    "kind": "service",
+    "published": "2025-07-06",
+    "speaker": "",
+    "summary": "",
+    "duration": 7212,
+    "sources": {
+      "rutube": "2a5a93cc807e59752b25e619e04c7f96"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-75433526653832990501338933332898004041",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 29 июня 2025",
+    "kind": "service",
+    "published": "2025-06-29",
+    "speaker": "",
+    "summary": "",
+    "duration": 7824,
+    "sources": {
+      "rutube": "38bff801ec28b68c80cc3f6c1b60bc49"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-70044695175990906744032738280503326560",
+    "title": "Господь Пастырь мой",
+    "kind": "sermon",
+    "published": "2025-06-25",
+    "speaker": "Елена Зуева (Ашаева)",
+    "summary": "",
+    "duration": 2052,
+    "sources": {
+      "rutube": "34b21e1a478642c789e77b523ed53760"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-125780331750694740270111643631658109561",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 22 июня 2025",
+    "kind": "service",
+    "published": "2025-06-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 8016,
+    "sources": {
+      "rutube": "5ea06925d256b60a493c8e8796628a79"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-144739253903879004542494385313621737820",
+    "title": "Бог все обращает во благо",
+    "kind": "sermon",
+    "published": "2025-06-18",
+    "speaker": "Елена Зуева (Ашаева)",
+    "summary": "",
+    "duration": 2646,
+    "sources": {
+      "rutube": "6ce3c42db0a6d652c58e52680fd0015c"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-233354872839933473202881099236641346267",
+    "title": "Мышление изобилия",
+    "kind": "sermon",
+    "published": "2025-06-09",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2949,
+    "sources": {
+      "rutube": "af8e83839eb20d1827afbc66eb6812db"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-280302290723965079814270826498386470979",
+    "title": "Испытания и любовь Божья",
+    "kind": "sermon",
+    "published": "2025-05-28",
+    "speaker": "Виктория Кононова",
+    "summary": "",
+    "duration": 2029,
+    "sources": {
+      "rutube": "d2e041ecbc8a4829c92d44fd806ea843"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-72712878444162632829136457891519045886",
+    "title": "Воскресное служение 1 ноября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-11-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 7700,
+    "sources": {
+      "rutube": "36b3fdb1c56049de6f0771b7229ea0fe"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-102970642304889690172069118691592125011",
+    "title": "Воскресное служение 18 октября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-10-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 8116,
+    "sources": {
+      "rutube": "4d776ca198e15c01d445965c0f203a53"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-66377702342574882574876642440845753260",
+    "title": "Воскресное служение 11 октября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-10-11",
+    "speaker": "",
+    "summary": "",
+    "duration": 6572,
+    "sources": {
+      "rutube": "31efe165b409a1a457fa1a94851c7bac"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-2339685407327303418836490941518750153",
+    "title": "Воскресное служение 4 октября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-10-04",
+    "speaker": "",
+    "summary": "",
+    "duration": 8876,
+    "sources": {
+      "rutube": "01c29b6592de61000d61db26e2b6a1c9"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-160939928246163642694699761257933271977",
+    "title": "Воскресное служение 27 сентября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-09-27",
+    "speaker": "",
+    "summary": "",
+    "duration": 7488,
+    "sources": {
+      "rutube": "7913e717b835f682780da112a00973a9"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-316314717247073008078566601913912192920",
+    "title": "Воскресное служение 20 сентября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-09-20",
+    "speaker": "",
+    "summary": "",
+    "duration": 7560,
+    "sources": {
+      "rutube": "edf7ffa2ea83994054c697fc4642ef98"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-233151976400661496477738870957221781135",
+    "title": "Онлайн-конференция «Два источника, одна река» | День 3",
+    "kind": "service",
+    "published": "2026-09-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 10128,
+    "sources": {
+      "rutube": "af676ff285183ab0e721219bfc629e8f"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-134384773677657869268236942553497750679",
+    "title": "Онлайн-конференция «Два источника, одна река» | День 2",
+    "kind": "service",
+    "published": "2026-09-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 9992,
+    "sources": {
+      "rutube": "651990e3616506a4daf3335e28384c97"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-320388900391319303573961725285067911900",
+    "title": "Онлайн-конференция «Два источника, одна река» | День 1",
+    "kind": "service",
+    "published": "2026-09-14",
+    "speaker": "",
+    "summary": "",
+    "duration": 10244,
+    "sources": {
+      "rutube": "f108a85fc472783b5bd4cd30452ff2dc"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-160096706922610338276710263430080928013",
+    "title": "Пророческая онлайн конференция - 3 день",
+    "kind": "service",
+    "published": "2026-02-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 11816,
+    "sources": {
+      "rutube": "78718112557f5da782579d1daffc990d"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-15092491915994823114837511212105156218",
+    "title": "Пророческая онлайн конференция - 2 день",
+    "kind": "service",
+    "published": "2026-02-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 12379,
+    "sources": {
+      "rutube": "0b5ab54d5bb837515d6fd94eedd7467a"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-164809254968126277713788828165405528139",
+    "title": "Воскресное служение 13 сентября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-09-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 6936,
+    "sources": {
+      "rutube": "7bfd1ba101ded06000b4c7089275d04b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-86658523272700417510245949127756118275",
+    "title": "Воскресное служение 6 сентября 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-09-06",
+    "speaker": "",
+    "summary": "",
+    "duration": 7708,
+    "sources": {
+      "rutube": "4131d311d30522c92adfe9c450907903"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-122920040768566174644799591185734096506",
+    "title": "Воскресное служение 30 августа 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-08-30",
+    "speaker": "",
+    "summary": "",
+    "duration": 6916,
+    "sources": {
+      "rutube": "5c7989ea1681b3fadb6062a4cd86d67a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-257076499610040578254547212638868503011",
+    "title": "Воскресное служение 16 августа 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-08-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 6896,
+    "sources": {
+      "rutube": "c167220318458bb39346c1e45ed479e3"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-58142829968304853937103561919905099886",
+    "title": "Воскресное служение 9 августа 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-08-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 7068,
+    "sources": {
+      "rutube": "2bbde6d7b1ccf1999aede21ca057706e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-9835275366287800186484914843008336937",
+    "title": "Воскресное служение 2 августа 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-08-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 7868,
+    "sources": {
+      "rutube": "07663483a821a56cf71dbda6457b8429"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-327914773371216458603657775498653509130",
+    "title": "Ангелы и радость",
+    "kind": "sermon",
+    "published": "2026-07-29",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2473,
+    "sources": {
+      "rutube": "f6b2168f4fb613fd6ce87cbb9dfea60a"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-198388518170800086986813330002146897050",
+    "title": "Воскресное служение 26 июля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-07-26",
+    "speaker": "",
+    "summary": "",
+    "duration": 5565,
+    "sources": {
+      "rutube": "95403d207989e09dd963904e180a2c9a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-250910358513144387970112573650211550612",
+    "title": "Воскресное служение 19 июля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-07-19",
+    "speaker": "",
+    "summary": "",
+    "duration": 6728,
+    "sources": {
+      "rutube": "bcc393c8bc728e9b2ab9d07434b5b594"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-277132741867253971722965494596439867042",
+    "title": "Воскресное служение 12 июля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-07-12",
+    "speaker": "",
+    "summary": "",
+    "duration": 7484,
+    "sources": {
+      "rutube": "d07dd319da3f3d2c249d0e0aeb437ea2"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-273502721177013637821532602678927842592",
+    "title": "Воскресное служение 5 июля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-07-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 7592,
+    "sources": {
+      "rutube": "cdc2b543546a134236abcb6b28be5d20"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-281220145234427762186716322642661409434",
+    "title": "Воскресное служение 28 июня 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-06-28",
+    "speaker": "",
+    "summary": "",
+    "duration": 7255,
+    "sources": {
+      "rutube": "d39107a560515ce32c708004164f029a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-311733497407124229872118028919777419800",
+    "title": "Воскресное служение 21 июня 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-06-21",
+    "speaker": "",
+    "summary": "",
+    "duration": 7196,
+    "sources": {
+      "rutube": "ea85b00f3c9aaf540ca30866c24e6218"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-33039234431459040689885819691776753066",
+    "title": "Воскресное служение 14 июня 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-06-14",
+    "speaker": "",
+    "summary": "",
+    "duration": 6484,
+    "sources": {
+      "rutube": "18db20061a415f50e2811d100f8a3daa"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-186638357725550714929983960359446897223",
+    "title": "Воскресное служение 7 июня 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-06-07",
+    "speaker": "",
+    "summary": "",
+    "duration": 7008,
+    "sources": {
+      "rutube": "8c693d7d3080253abe4715c95c09e247"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-320883031554795324510377004244054825832",
+    "title": "Воображение и вера",
+    "kind": "sermon",
+    "published": "2026-05-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3976,
+    "sources": {
+      "rutube": "f167d2ebe0c81adb5c2fdc4ed46bdb68"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-221934224835763602379677261062563003729",
+    "title": "Воскресное служение 24 мая 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-05-24",
+    "speaker": "",
+    "summary": "",
+    "duration": 7320,
+    "sources": {
+      "rutube": "a6f6fa180e304defb7d0efcb06917d51"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-100885435269467377995872640963777524308",
+    "title": "Онлайн конференция \"Как пережить кризисный сезон\" - 3 день / 20.05.26",
+    "kind": "service",
+    "published": "2026-05-19",
+    "speaker": "",
+    "summary": "",
+    "duration": 10884,
+    "sources": {
+      "rutube": "4be5d3fca504d92cd183f956f4b5f254"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-309978888231724243578643121480811220956",
+    "title": "Онлайн конференция \"Как пережить кризисный сезон\" - 2 день / 19.05.26",
+    "kind": "service",
+    "published": "2026-05-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 11900,
+    "sources": {
+      "rutube": "e933c325eb082953e9469e1940d50fdc"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-142346868799348152881689458196835563608",
+    "title": "Онлайн конференция \"Как пережить кризисный сезон\" - 1 день / 18.05.26",
+    "kind": "service",
+    "published": "2026-05-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 10048,
+    "sources": {
+      "rutube": "6b17027c6c4244a762422616f0017858"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-288498647091844358537886035186062295186",
+    "title": "Воскресное служение 17 мая 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-05-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 7212,
+    "sources": {
+      "rutube": "d90ad17e6607929d0c58a16f24418092"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-115431633041205584743061979517093827289",
+    "title": "Сила Божьего завета",
+    "kind": "sermon",
+    "published": "2026-05-12",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1820,
+    "sources": {
+      "rutube": "56d752e8832cbe9328c28722e0f652d9"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-317870983637453288040418041720664098997",
+    "title": "Воскресное служение 10 мая 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-05-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 7180,
+    "sources": {
+      "rutube": "ef23b97e54ee0c440349daba6e1a08b5"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-173987072319329030543989152775307110789",
+    "title": "Современная церковь с древним посланием",
+    "kind": "sermon",
+    "published": "2026-05-05",
+    "speaker": "Алексей Романов",
+    "summary": "",
+    "duration": 2540,
+    "sources": {
+      "rutube": "82e4b0f5dd828352790ca1fe7da1a985"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-334444860683597754983459798473392197336",
+    "title": "Воскресное служение 3 мая 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-05-03",
+    "speaker": "",
+    "summary": "",
+    "duration": 7112,
+    "sources": {
+      "rutube": "fb9bbcb8b9de649c039d98b6640b0ed8"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-78364625526377958608631256794253362123",
+    "title": "Молодежная конференция \"Перезагрузка\" / ЗАКРЫТИЕ / ЦХЖ Красноярск / 2 мая 2026 г.",
+    "kind": "service",
+    "published": "2026-05-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 9516,
+    "sources": {
+      "rutube": "3af47a56e175f2d6f090eaef68c603cb"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-321923066107644117658115172102629486426",
+    "title": "Молодежная конференция \"Перезагрузка\" / Дневное служение / ЦХЖ Красноярск / 2 мая 2026 г.",
+    "kind": "service",
+    "published": "2026-05-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 7128,
+    "sources": {
+      "rutube": "f2302095758de2449fd7575e436bef5a"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-7336131976689247950491424125400409098",
+    "title": "Молодежная конференция \"Перезагрузка\" / Утреннее служение / ЦХЖ Красноярск / 2 мая 2026 г.",
+    "kind": "service",
+    "published": "2026-05-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 10384,
+    "sources": {
+      "rutube": "0584e33b6427aa76017b956df704640a"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-217977883861196583920528984579897093481",
+    "title": "Молодежная конференция \"Перезагрузка\" / Вечернее служение / ЦХЖ Красноярск / 1 мая 2026 г.",
+    "kind": "service",
+    "published": "2026-05-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 8336,
+    "sources": {
+      "rutube": "a3fd036c7e9550ccca1dbf68122ced69"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-84801251009655301397916105791576002843",
+    "title": "Как легко пережить кризис?",
+    "kind": "sermon",
+    "published": "2026-04-27",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2633,
+    "sources": {
+      "rutube": "3fcc207a2a65ba92133975f84ac4d11b"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-276565226785699044189674841480349121251",
+    "title": "Воскресное служение 26 апреля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-04-26",
+    "speaker": "",
+    "summary": "",
+    "duration": 7844,
+    "sources": {
+      "rutube": "d01086727a258d734670801d973c7ae3"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-182463848517286944813761268046565608141",
+    "title": "Почему Бог не спешит выдергивать сорняки",
+    "kind": "sermon",
+    "published": "2026-04-20",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1955,
+    "sources": {
+      "rutube": "8945424b622043f6c6cc545532fa0acd"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-130644823678192563658498972224618209654",
+    "title": "Воскресное служение 19 апреля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-04-19",
+    "speaker": "",
+    "summary": "",
+    "duration": 7780,
+    "sources": {
+      "rutube": "6249471de8519e726f117368020fa176"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-309843036226489628020955754349206112846",
+    "title": "Молодежная онлайн конференция евангелия - 2 день / 16 апреля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-04-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 5336,
+    "sources": {
+      "rutube": "e91999208b7da2908115f9cfda470a4e"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-78471239230316053984979758955974188575",
+    "title": "Молодежная онлайн конференция евангелия - 1 день / 15 апреля 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-04-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 5668,
+    "sources": {
+      "rutube": "3b0902cd0238026c44a34a19c3d95e1f"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-163892495968848668211623868149175896821",
+    "title": "Пасха",
+    "kind": "sermon",
+    "published": "2026-04-12",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 949,
+    "sources": {
+      "rutube": "7b4c8beba9a4dc3b6383b296eb3b4af5"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-143010238589944030739393764397613733634",
+    "title": "КОНФЕРЕНЦИЯ ВЕРЫ / Сергей Лукьянов  / ЦХЖ Красноярск / 3 апреля",
+    "kind": "service",
+    "published": "2026-04-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 3246,
+    "sources": {
+      "rutube": "6b96c52451a88a457f9404ed69625702"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-7342369175539513828035268398875663200",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 5 апреля 2026",
+    "kind": "service",
+    "published": "2026-04-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 8964,
+    "sources": {
+      "rutube": "058616bfe8953e6bc04e7c675bd7db60"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-333066102466420304907460279514857469528",
+    "title": "Конференция ВЕРЫ «ВРЕМЯ ЖАТВЫ» / 4 апреля 15:30",
+    "kind": "service",
+    "published": "2026-04-04",
+    "speaker": "",
+    "summary": "",
+    "duration": 10536,
+    "sources": {
+      "rutube": "fa9232b17107078c87a8b7b615c3f658"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-270268959022396439498908956300956136096",
+    "title": "Конференция ВЕРЫ «ВРЕМЯ ЖАТВЫ» / 4 апреля 11:00",
+    "kind": "service",
+    "published": "2026-04-04",
+    "speaker": "",
+    "summary": "",
+    "duration": 8312,
+    "sources": {
+      "rutube": "cb53e87aae4705c47c9e016bbbbff2a0"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-67055004494299074533463665588406657994",
+    "title": "Конференция ВЕРЫ «ВРЕМЯ ЖАТВЫ» / 3 апреля 19:00",
+    "kind": "service",
+    "published": "2026-04-03",
+    "speaker": "",
+    "summary": "",
+    "duration": 7847,
+    "sources": {
+      "rutube": "327252f8b834550b8ea19bb4fc0123ca"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-116640303969624909580079271484731137577",
+    "title": "Испытания",
+    "kind": "sermon",
+    "published": "2026-03-30",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3740,
+    "sources": {
+      "rutube": "57c01afc654dad9fa9abc5e1e4e79e29"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-169140847515069628194150756668126489677",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 29 марта 2026",
+    "kind": "service",
+    "published": "2026-03-29",
+    "speaker": "",
+    "summary": "",
+    "duration": 7632,
+    "sources": {
+      "rutube": "7f3f57a14a158b3cfbd88193ea7b6c4d"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-167202810622280234630403978686542226384",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 22 марта 2026",
+    "kind": "service",
+    "published": "2026-03-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 7516,
+    "sources": {
+      "rutube": "7dca1708b015a59bba9cc5db5285a3d0"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-153364256613093456088421704371427858615",
+    "title": "В твоем семени есть сила, жизнь и потенциал",
+    "kind": "sermon",
+    "published": "2026-03-17",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1385,
+    "sources": {
+      "rutube": "7360e1a4ce3e5ed6b2c7794d578fd8b7"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-48769684996295766939542369225575588381",
+    "title": "Слово о пожертвовании",
+    "kind": "sermon",
+    "published": "2026-03-17",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 972,
+    "sources": {
+      "rutube": "24b0b31da80622bf0e2809af2915621d"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-147913362537055802770437668922784321188",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 15 марта 2026",
+    "kind": "service",
+    "published": "2026-03-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 6864,
+    "sources": {
+      "rutube": "6f4713d10b53dfe47af050baaad18ea4"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-239651253094191969511351475592828544526",
+    "title": "Бог действует через тебя",
+    "kind": "sermon",
+    "published": "2026-03-13",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1457,
+    "sources": {
+      "rutube": "b44b2707407261dc1785424adcffe60e"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-188180224503784836912752423017300364697",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 8 марта 2026",
+    "kind": "service",
+    "published": "2026-03-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 7156,
+    "sources": {
+      "rutube": "8d923163f2af027d87640e17a9c40d99"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-236963514360295691164882122612739048361",
+    "title": "Таинство брака, венчание",
+    "kind": "sermon",
+    "published": "2026-03-06",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2292,
+    "sources": {
+      "rutube": "b245834714f38f4827eb4b34219683a9"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-414532178354622398604252804221328539",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 22 февраля 2026",
+    "kind": "service",
+    "published": "2026-02-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 7444,
+    "sources": {
+      "rutube": "004fd603abde514612632eb56e5d5c9b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-242081532845925228785140560447101161647",
+    "title": "Вера из милости",
+    "kind": "sermon",
+    "published": "2026-02-17",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2814,
+    "sources": {
+      "rutube": "b61f351235c451d752bcb5d9741350af"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-69252612188516656507785919952543533404",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 15 февраля 2026",
+    "kind": "service",
+    "published": "2026-02-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 6972,
+    "sources": {
+      "rutube": "3419916570727a7866f2c3bb4a4bc95c"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-212293908877225036811676792089030567586",
+    "title": "Живая церковь, это какая церковь?",
+    "kind": "sermon",
+    "published": "2026-02-12",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2209,
+    "sources": {
+      "rutube": "9fb651d213a3a547d555e1d696c226a2"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-288988322501176001844945224042597158202",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 08 февраля 202",
+    "kind": "service",
+    "published": "2026-02-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 7540,
+    "sources": {
+      "rutube": "d969205afc3aad0d435b8a2130798d3a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-165100793864669223727975455552775431986",
+    "title": "Поклонение Господу больше, чем пение",
+    "kind": "sermon",
+    "published": "2026-02-02",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1554,
+    "sources": {
+      "rutube": "7c35419b36703de757f7219a7cb8a732"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-162376768332897592004468961568455342906",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  1 февраля 2026",
+    "kind": "service",
+    "published": "2026-02-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 6968,
+    "sources": {
+      "rutube": "7a28a0c743634be9830b439f45a73b3a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-85799919531436997393034680504854862173",
+    "title": "Слово со властью",
+    "kind": "sermon",
+    "published": "2026-01-27",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2279,
+    "sources": {
+      "rutube": "408c76a3080689eb3bed7ea16e25595d"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-296659468010303973154094690908435263020",
+    "title": "Новое творение",
+    "kind": "sermon",
+    "published": "2026-01-23",
+    "speaker": "Денис Орловский",
+    "summary": "",
+    "duration": 2699,
+    "sources": {
+      "rutube": "df2e8907a1c28f0328e18f20a0062e2c"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-178470216434844414513088151624757419782",
+    "title": "Новое творение",
+    "kind": "sermon",
+    "published": "2026-01-23",
+    "speaker": "Денис Орловский",
+    "summary": "",
+    "duration": 2915,
+    "sources": {
+      "rutube": "86441d07de56079dba2dd3421a2e1f06"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-90262984920014654329750632847907999944",
+    "title": "Новое творение",
+    "kind": "sermon",
+    "published": "2026-01-23",
+    "speaker": "Денис Орловский",
+    "summary": "",
+    "duration": 3123,
+    "sources": {
+      "rutube": "43e804bfdf0a6be713f7291c8a8fd0c8"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-148146899700013311718271994373910071920",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  25 января 2026",
+    "kind": "service",
+    "published": "2026-01-25",
+    "speaker": "",
+    "summary": "",
+    "duration": 6928,
+    "sources": {
+      "rutube": "6f740e1672d8f68c224545e061a88a70"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-295752844423688234818492501816632522237",
+    "title": "Преображающая милость",
+    "kind": "sermon",
+    "published": "2026-01-18",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 3430,
+    "sources": {
+      "rutube": "de7fed092e1ebab0f42115145b65b5fd"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-227176678176940192415053975528683644012",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  18 января 2026",
+    "kind": "service",
+    "published": "2026-01-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 7332,
+    "sources": {
+      "rutube": "aae8a2ffde436c3a6ca5a2f894dca46c"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-164972865745352454485687783694344035173",
+    "title": "Твое новое имя - Изобилие и Богатство / Данил Кононов / 11.01.2026",
+    "kind": "sermon",
+    "published": "2026-01-11",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3376,
+    "sources": {
+      "rutube": "7c1c9e43572d0a3175be3b9bf7e29b65"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-149408874164334056569931397158650631698",
+    "title": "Семя: Бог еще не закончил с тобой",
+    "kind": "sermon",
+    "published": "2026-01-11",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1504,
+    "sources": {
+      "rutube": "70671a3b8a901365ad43886ae071d612"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-215984046004010665241776638562313382194",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 11января 2026",
+    "kind": "service",
+    "published": "2026-01-11",
+    "speaker": "",
+    "summary": "",
+    "duration": 7104,
+    "sources": {
+      "rutube": "a27d03a0b44ed9eece48d9fba6532932"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-143567696742166663555841473340891458161",
+    "title": "Рождество вне времени",
+    "kind": "sermon",
+    "published": "2026-01-07",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 199,
+    "sources": {
+      "rutube": "6c0221f3667cbc8a16fc8b0ddff7ea71"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-63042205212338913685089410444732734051",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  4 января 2026",
+    "kind": "service",
+    "published": "2026-01-04",
+    "speaker": "",
+    "summary": "",
+    "duration": 6680,
+    "sources": {
+      "rutube": "2f6d7cb1228c2d3ee277a11136b51a63"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-32359757242542752998995408540903710997",
+    "title": "Иисус",
+    "kind": "sermon",
+    "published": "2025-12-30",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1005,
+    "sources": {
+      "rutube": "1858433641e1c9c5739447cb3acca115"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-127158446447052582718031322058850108941",
+    "title": "Ты Бог Яхве  | Максим Притчин & kclcworship",
+    "kind": "worship",
+    "published": "2025-12-26",
+    "speaker": "",
+    "summary": "",
+    "duration": 384,
+    "sources": {
+      "rutube": "5fa9d372bb445229a1d2e4cc059d060d"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-103404849208155632317012555008454968857",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  21 декабря 2025",
+    "kind": "service",
+    "published": "2025-12-21",
+    "speaker": "",
+    "summary": "",
+    "duration": 7772,
+    "sources": {
+      "rutube": "4dcb0caf359ba279074bce1dcff04619"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-231488096392613713201560631553623781279",
+    "title": "Онлайн конференция \"Финансовая слава\" 3 день",
+    "kind": "service",
+    "published": "2025-12-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 10896,
+    "sources": {
+      "rutube": "ae26fc544a6886fb6f0c8f32b9c2ef9f"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-224276756185971378793375625282013971730",
+    "title": "Микрокосм и макрокосм",
+    "kind": "sermon",
+    "published": "2025-12-17",
+    "speaker": "Денис Орловский",
+    "summary": "",
+    "duration": 2122,
+    "sources": {
+      "rutube": "a8ba21ce7a75d80b8916e7c2bf1d4512"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-181602850490449784548666832799078451003",
+    "title": "Онлайн конференция \"Финансовая слава\" 2 день",
+    "kind": "service",
+    "published": "2025-12-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 10612,
+    "sources": {
+      "rutube": "889f6fd0753227b44e1cb869deb6873b"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-265784257738980853840204180464247346438",
+    "title": "Онлайн конференция \"Финансовая слава\" 1 день",
+    "kind": "service",
+    "published": "2025-12-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 9992,
+    "sources": {
+      "rutube": "c7f42fa27499f81114b8627458c99506"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-104639881558439507292294112114252532532",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  14 декабря 2025",
+    "kind": "service",
+    "published": "2025-12-14",
+    "speaker": "",
+    "summary": "",
+    "duration": 7272,
+    "sources": {
+      "rutube": "4eb8e87b03ba417c60ab0110ba194b34"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-166661621290042166356995228463711261598",
+    "title": "Рождество в твоей жизни",
+    "kind": "sermon",
+    "published": "2025-12-09",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1834,
+    "sources": {
+      "rutube": "7d61dc56fbc1cc2e8d21bd9166ae139e"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-226967353152231815459733475425348990853",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  7 декабря 2025",
+    "kind": "service",
+    "published": "2025-12-07",
+    "speaker": "",
+    "summary": "",
+    "duration": 6612,
+    "sources": {
+      "rutube": "aac0527a9cd27848f6ea0e8e8a13b785"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-232245668673852245844476990668684719659",
+    "title": "Жатва. Время спасения",
+    "kind": "sermon",
+    "published": "2025-12-03",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2270,
+    "sources": {
+      "rutube": "aeb8e386c7889c7b9790807110f0f62b"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-5847066340732331776551004573714343590",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  30 ноября 2025",
+    "kind": "service",
+    "published": "2025-11-30",
+    "speaker": "",
+    "summary": "",
+    "duration": 6565,
+    "sources": {
+      "rutube": "04661aa0be352904db2aff4ec9dbe6a6"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-278741922858522275762610870288169394311",
+    "title": "Идентичность",
+    "kind": "sermon",
+    "published": "2025-11-24",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1847,
+    "sources": {
+      "rutube": "d1b3bdd96d713e333067834121b56087"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-142004909301379718959655553338550069195",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 23 ноября 2025",
+    "kind": "service",
+    "published": "2025-11-23",
+    "speaker": "",
+    "summary": "",
+    "duration": 7712,
+    "sources": {
+      "rutube": "6ad52694c1cc69c6790365779af527cb"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-163673864296868136166507969145229346771",
+    "title": "Финансы",
+    "kind": "sermon",
+    "published": "2025-11-18",
+    "speaker": "Владимир Плотников",
+    "summary": "",
+    "duration": 2313,
+    "sources": {
+      "rutube": "7b22708c010482dbd444240ffe1907d3"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-1698360080647522264917756638098101839",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  16 ноября 2025",
+    "kind": "service",
+    "published": "2025-11-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 6788,
+    "sources": {
+      "rutube": "0147179dee05a07fc971aee1bc78164f"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-319295124913969874918462997978305694044",
+    "title": "Ты призвал меня из тьмы + Милости твоей полна вся земля | Дмитрий Тихонов | kclcworship",
+    "kind": "worship",
+    "published": "2025-11-14",
+    "speaker": "",
+    "summary": "",
+    "duration": 486,
+    "sources": {
+      "rutube": "f03601145b4d16c997d4b7946c7a895c"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-252886375570292854972659690098266126127",
+    "title": "Елей должен течь",
+    "kind": "sermon",
+    "published": "2025-11-11",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3221,
+    "sources": {
+      "rutube": "be4024f26835db69d83086025e6eb72f"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-6389805054839212609648868087187541528",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 9 ноября 2025",
+    "kind": "service",
+    "published": "2025-11-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 6376,
+    "sources": {
+      "rutube": "04cea1b6655c551d6f99a524cb4a8e18"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-178579486917201034323992690334561732448",
+    "title": "Валентина Моисеева / Где твои мысли, там твоя энергия / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-11-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 1945,
+    "sources": {
+      "rutube": "8659287b4127be4aca31c3bf40f00760"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-294959496277670038132462665332956901260",
+    "title": "Виктория Кононова / Любовь к ближнему начинается с нас / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-11-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 2324,
+    "sources": {
+      "rutube": "dde721f3cb4f96a6e5ca7c310618af8c"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-103506374734998696117634918145594081138",
+    "title": "Какой Он?",
+    "kind": "sermon",
+    "published": "2025-11-05",
+    "speaker": "Ринат Бахтеев",
+    "summary": "",
+    "duration": 2601,
+    "sources": {
+      "rutube": "4dde9a47837772f37d44bb319b49bf72"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-41050866197248634997906927561422233502",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 2 ноября 2025",
+    "kind": "service",
+    "published": "2025-11-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 7256,
+    "sources": {
+      "rutube": "1ee21bf77ed880f25e6c3c8720495f9e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-313483741602918064946337299833107342526",
+    "title": "Ольга Юнюшкина / В Нём / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-11-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 1934,
+    "sources": {
+      "rutube": "ebd6c5c2c464cf8884163a939cb164be"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-163094427363983816847642423364115246771",
+    "title": "Светлана Притчина / Надежда / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-10-31",
+    "speaker": "",
+    "summary": "",
+    "duration": 1541,
+    "sources": {
+      "rutube": "7ab2d819b5ad698e4f2a0128be5c2eb3"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-188039716599278809314884089299777320601",
+    "title": "Вера Плотникова / Мудрость ее сердца / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-10-31",
+    "speaker": "",
+    "summary": "",
+    "duration": 2290,
+    "sources": {
+      "rutube": "8d7721d0dd392be78fb0db313d3b7699"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-245720589637195792710879204667464562762",
+    "title": "Ольга Бученик / Благодарность - это духовная зрелость / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-10-31",
+    "speaker": "",
+    "summary": "",
+    "duration": 1922,
+    "sources": {
+      "rutube": "b8dc106c5cbac2981bebbd5bca6f384a"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-178049370496495452253741086384142383959",
+    "title": "Елена Ашаева / Эмоции, как дар от Бога / Женская конференция 2025",
+    "kind": "service",
+    "published": "2025-10-31",
+    "speaker": "",
+    "summary": "",
+    "duration": 1604,
+    "sources": {
+      "rutube": "85f30fb957a414d87ee1d723a2037b57"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-855934215211276976023676271663879053",
+    "title": "Божий замысел в наших обстоятельствах",
+    "kind": "sermon",
+    "published": "2025-10-28",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1211,
+    "sources": {
+      "rutube": "00a4d8d0a31b8f21a66db1c1cee1938d"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-155714213391358174518087875782396646249",
+    "title": "Возьми весь мой елей + Иешуа | All My Oil + Yeshua | KCLCWORSHIP COVER",
+    "kind": "worship",
+    "published": "2025-10-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 862,
+    "sources": {
+      "rutube": "752577754e94850a18ff9c61bd349369"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-234963998502605525973201971155667453655",
+    "title": "Помазание на владычество. Сила наследия",
+    "kind": "sermon",
+    "published": "2025-10-21",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1907,
+    "sources": {
+      "rutube": "b0c46b88d98dea95396372c6dea306d7"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-110204370780212048866922304535445236613",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 19 октября 2025",
+    "kind": "service",
+    "published": "2025-10-19",
+    "speaker": "",
+    "summary": "",
+    "duration": 7080,
+    "sources": {
+      "rutube": "52e896fb167cc97924e27fb15439eb85"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-7010789567757399369396344313611087151",
+    "title": "Помазание на владычество",
+    "kind": "sermon",
+    "published": "2025-10-14",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2032,
+    "sources": {
+      "rutube": "05463a9ce031f115520d75c6150ced2f"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-177948597466841387226750136225582540342",
+    "title": "Духовная деменция",
+    "kind": "sermon",
+    "published": "2025-10-07",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2646,
+    "sources": {
+      "rutube": "85dfa73ae35601eb509197890627e636"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-300227927618691095168684618122199960716",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 5 октября 2025",
+    "kind": "service",
+    "published": "2025-10-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 7544,
+    "sources": {
+      "rutube": "e1ddcbac1002f49a88d3ff2ee6860c8c"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-40928748729357761421078989483414664668",
+    "title": "Чудный Бог | Элеонора Притчина | kclcworship | Marvelous - Circuit Riders",
+    "kind": "worship",
+    "published": "2025-10-03",
+    "speaker": "",
+    "summary": "",
+    "duration": 507,
+    "sources": {
+      "rutube": "1eca971c5af31b3036ada32e820035dc"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-198496781819792335409460554869018867152",
+    "title": "Важность церкви",
+    "kind": "sermon",
+    "published": "2025-09-30",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 948,
+    "sources": {
+      "rutube": "955516efd64c82ed7afe0294e99635d0"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-110647842206271562971334013476715336132",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 28 сентября 2025",
+    "kind": "service",
+    "published": "2025-09-28",
+    "speaker": "",
+    "summary": "",
+    "duration": 7584,
+    "sources": {
+      "rutube": "533dffcf6ade75e9fe2b3378085b91c4"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-137638760122970277828322962506264100480",
+    "title": "Восстановители развалин, строители надежды",
+    "kind": "sermon",
+    "published": "2025-09-22",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2133,
+    "sources": {
+      "rutube": "678c42ce7735cb0c31f044301a343e80"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-334506601140627843504595282722714439811",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 21 сентября 2025",
+    "kind": "service",
+    "published": "2025-09-21",
+    "speaker": "",
+    "summary": "",
+    "duration": 7580,
+    "sources": {
+      "rutube": "fba7a0c2d9e7d8737ea9d9a595125083"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-202747880892058844604450246558953496448",
+    "title": "Мудрость приготовленная для славы",
+    "kind": "sermon",
+    "published": "2025-09-15",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2334,
+    "sources": {
+      "rutube": "9887d24da26987b98882d12de133df80"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-20102324446605861713960502981917410142",
+    "title": "Я календарь переверну...",
+    "kind": "sermon",
+    "published": "2025-09-10",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1781,
+    "sources": {
+      "rutube": "0f1f911dc28b23c78b6838a12588035e"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-14217268710399019767704675350693399124",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  7 сентября 2025",
+    "kind": "service",
+    "published": "2025-09-07",
+    "speaker": "",
+    "summary": "",
+    "duration": 6052,
+    "sources": {
+      "rutube": "0ab225776f3adae0dc09cb4fe189ca54"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-111612249692747258821635663975564568032",
+    "title": "Божья Слава",
+    "kind": "sermon",
+    "published": "2025-09-02",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2423,
+    "sources": {
+      "rutube": "53f7bcc538d42706d78b074eeffde5e0"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-15484461149174675928138486481952810080",
+    "title": "Непонимание своего предназначения не дает увидеть жатву",
+    "kind": "sermon",
+    "published": "2025-08-26",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2250,
+    "sources": {
+      "rutube": "0ba632e09fbbde05bdc049553b5da460"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-62097089552335119322339918334099123537",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  24 августа 2025",
+    "kind": "service",
+    "published": "2025-08-24",
+    "speaker": "",
+    "summary": "",
+    "duration": 6516,
+    "sources": {
+      "rutube": "2eb776e469dcc771e38aa043bbc6ed51"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-163620592292607310279148076414231925348",
+    "title": "Евангелие спасение",
+    "kind": "sermon",
+    "published": "2025-08-18",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2720,
+    "sources": {
+      "rutube": "7b182e08c7a81d1c092cbc2338a45264"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-84623984473390388379681802697607516036",
+    "title": "Онлайн конференция \"Время Пробуждения\" 2 день",
+    "kind": "service",
+    "published": "2025-08-11",
+    "speaker": "",
+    "summary": "",
+    "duration": 10308,
+    "sources": {
+      "rutube": "3fa9fc8febe0f6ec84e8795717588f84"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-284682088021570948936946244850818995538",
+    "title": "Исцеление источника",
+    "kind": "sermon",
+    "published": "2025-08-12",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2311,
+    "sources": {
+      "rutube": "d62bc69a82adfffd5356d3479bbbd552"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "episode-263758",
+    "title": "6 служение / Конференция \"Время Божьего Огня\" / Сергей Лукьянов",
+    "kind": "podcast",
+    "published": "2022-04-10",
+    "speaker": "Сергей Лукьянов",
+    "summary": "",
+    "duration": 4587,
+    "sources": {
+      "podster": "kclcfamily/263758"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263757",
+    "title": "5 служение / Конференция \"Время Божьего Огня\" / Олег Попов",
+    "kind": "podcast",
+    "published": "2022-04-10",
+    "speaker": "Олег Попов",
+    "summary": "",
+    "duration": 3721,
+    "sources": {
+      "podster": "kclcfamily/263757"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263756",
+    "title": "4 служение / Конференция \"Время Божьего Огня\" / Олег Попов",
+    "kind": "podcast",
+    "published": "2022-04-09",
+    "speaker": "Олег Попов",
+    "summary": "",
+    "duration": 3681,
+    "sources": {
+      "podster": "kclcfamily/263756"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263755",
+    "title": "3 служение / Конференция \"Время Божьего Огня\" / Сергей Лукьянов",
+    "kind": "podcast",
+    "published": "2022-04-09",
+    "speaker": "Сергей Лукьянов",
+    "summary": "",
+    "duration": 3793,
+    "sources": {
+      "podster": "kclcfamily/263755"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263754",
+    "title": "2 служение / Конференция \"Время Божьего Огня\" / Олег Попов",
+    "kind": "podcast",
+    "published": "2022-04-09",
+    "speaker": "Олег Попов",
+    "summary": "",
+    "duration": 3804,
+    "sources": {
+      "podster": "kclcfamily/263754"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263753",
+    "title": "1 служение / Конференция \"Время Божьего Огня\" / Сергей Лукьянов",
+    "kind": "podcast",
+    "published": "2022-04-08",
+    "speaker": "Сергей Лукьянов",
+    "summary": "",
+    "duration": 4462,
+    "sources": {
+      "podster": "kclcfamily/263753"
+    },
+    "section": "podcast",
+    "external_only": true
+  },
+  {
+    "key": "episode-263470",
+    "title": "ПОД КРОВОМ ВСЕВЫШНЕГО",
+    "kind": "podcast",
+    "published": "2022-04-03",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1063,
+    "sources": {
+      "podster": "kclcfamily/263470"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257932",
+    "title": "ВОЗГРЕВАЙ ДАР БОЖИЙ",
+    "kind": "podcast",
+    "published": "2022-03-27",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 3303,
+    "sources": {
+      "podster": "kclcfamily/257932"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257181",
+    "title": "ЛЮДИ НАДЕЖДЫ",
+    "kind": "podcast",
+    "published": "2022-03-20",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 2178,
+    "sources": {
+      "podster": "kclcfamily/257181"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257177",
+    "title": "ВЕРЕН ОБЕЩАВШИЙ",
+    "kind": "podcast",
+    "published": "2022-03-13",
+    "speaker": "Виктория Кононова",
+    "summary": "",
+    "duration": 1752,
+    "sources": {
+      "podster": "kclcfamily/257177"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257176",
+    "title": "ПЕРЕМЕНЫ ВСЕГДА К ЛУЧШЕМУ",
+    "kind": "podcast",
+    "published": "2022-03-06",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2067,
+    "sources": {
+      "podster": "kclcfamily/257176"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257175",
+    "title": "НЕ БОЙСЯ",
+    "kind": "podcast",
+    "published": "2022-02-27",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 2227,
+    "sources": {
+      "podster": "kclcfamily/257175"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257174",
+    "title": "ЗА КАЖДЫМ СТРАДАНИЕМ СВОЯ ЦЕНА",
+    "kind": "podcast",
+    "published": "2022-02-20",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1569,
+    "sources": {
+      "podster": "kclcfamily/257174"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257173",
+    "title": "СЧАСТЛИВАЯ СЕМЬЯ — ЭТО ВЫБОР",
+    "kind": "podcast",
+    "published": "2022-02-13",
+    "speaker": "Виктория Кононова",
+    "summary": "",
+    "duration": 3141,
+    "sources": {
+      "podster": "kclcfamily/257173"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-257170",
+    "title": "ПОЧЕМУ ЮРА НЕ ИСЦЕЛЯЕТСЯ",
+    "kind": "podcast",
+    "published": "2022-02-06",
+    "speaker": "Михаил Купцов",
+    "summary": "",
+    "duration": 2160,
+    "sources": {
+      "podster": "kclcfamily/257170"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-254158",
+    "title": "НИ ДНЯ БЕЗ МИССИИ",
+    "kind": "podcast",
+    "published": "2022-01-30",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2810,
+    "sources": {
+      "podster": "kclcfamily/254158"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-254157",
+    "title": "ТЫ ЭТО МОЖЕШЬ",
+    "kind": "podcast",
+    "published": "2022-01-23",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 2606,
+    "sources": {
+      "podster": "kclcfamily/254157"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-254155",
+    "title": "ТРАНСФОРМАЦИЯ ЛИЧНОСТИ",
+    "kind": "podcast",
+    "published": "2022-01-16",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1336,
+    "sources": {
+      "podster": "kclcfamily/254155"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-254156",
+    "title": "МОЛИТЕСЬ",
+    "kind": "podcast",
+    "published": "2022-01-09",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 296,
+    "sources": {
+      "podster": "kclcfamily/254156"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-254154",
+    "title": "СЛЕДУЮЩЕЕ ЧУДО, КОТОРОЕ БУДЕТ В ТВОЕЙ ЖИЗНИ, ПРИДЕТ ЧЕРЕЗ ТВОИ РУКИ",
+    "kind": "podcast",
+    "published": "2022-01-02",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1055,
+    "sources": {
+      "podster": "kclcfamily/254154"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-253744",
+    "title": "О РОЖДЕСТВЕ",
+    "kind": "podcast",
+    "published": "2021-12-26",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 813,
+    "sources": {
+      "podster": "kclcfamily/253744"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-253738",
+    "title": "СЕМЬЯ",
+    "kind": "podcast",
+    "published": "2021-12-19",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3611,
+    "sources": {
+      "podster": "kclcfamily/253738"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-253737",
+    "title": "ПОМАЗАНИЕ",
+    "kind": "podcast",
+    "published": "2021-12-12",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3306,
+    "sources": {
+      "podster": "kclcfamily/253737"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-253736",
+    "title": "ДРЕМЛЮЩИЕ ВРАГИ",
+    "kind": "podcast",
+    "published": "2021-12-05",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1187,
+    "sources": {
+      "podster": "kclcfamily/253736"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-252252",
+    "title": "ХРАНИ ТРУБОПРОВОД ВЕРЫ ЧИСТЫМ",
+    "kind": "podcast",
+    "published": "2021-11-28",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 3369,
+    "sources": {
+      "podster": "kclcfamily/252252"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-252244",
+    "title": "ДОВЕРИЕ",
+    "kind": "podcast",
+    "published": "2021-11-21",
+    "speaker": "Ксения Бахтеева",
+    "summary": "",
+    "duration": 1789,
+    "sources": {
+      "podster": "kclcfamily/252244"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-250535",
+    "title": "ТРАНСФОРМАЦИЯ",
+    "kind": "podcast",
+    "published": "2021-11-14",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1983,
+    "sources": {
+      "podster": "kclcfamily/250535"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-250534",
+    "title": "ВЛАСТЬ ВЕРУЮЩЕГО",
+    "kind": "podcast",
+    "published": "2021-11-07",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3035,
+    "sources": {
+      "podster": "kclcfamily/250534"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-250533",
+    "title": "СПОСОБНОСТЬ К ДЕЙСТВИЮ",
+    "kind": "podcast",
+    "published": "2021-10-31",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 2265,
+    "sources": {
+      "podster": "kclcfamily/250533"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-250532",
+    "title": "ОТЦОВСТВО. ЧАСТЬ 2",
+    "kind": "podcast",
+    "published": "2021-10-24",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3017,
+    "sources": {
+      "podster": "kclcfamily/250532"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-249340",
+    "title": "ОТЦОВСТВО",
+    "kind": "podcast",
+    "published": "2021-10-17",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2681,
+    "sources": {
+      "podster": "kclcfamily/249340"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-249299",
+    "title": "В ТЕБЕ ДНК ПОБЕДИТЕЛЯ",
+    "kind": "podcast",
+    "published": "2021-10-10",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2395,
+    "sources": {
+      "podster": "kclcfamily/249299"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-248361",
+    "title": "РЕЗУЛЬТАТ ЛИЧНЫХ ОТНОШЕНИЙ С БОГОМ",
+    "kind": "podcast",
+    "published": "2021-10-03",
+    "speaker": "Михаил Зырянов",
+    "summary": "",
+    "duration": 1963,
+    "sources": {
+      "podster": "kclcfamily/248361"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-248200",
+    "title": "ЖИЗНЬ В БОЖЬЕЙ ЛЮБВИ",
+    "kind": "podcast",
+    "published": "2021-09-26",
+    "speaker": "Дмитрий Шатров",
+    "summary": "",
+    "duration": 2734,
+    "sources": {
+      "podster": "kclcfamily/248200"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247962",
+    "title": "ВПЕЧАТЛИ БОГА СВОЕЙ ВЕРОЙ",
+    "kind": "podcast",
+    "published": "2021-09-19",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2086,
+    "sources": {
+      "podster": "kclcfamily/247962"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247930",
+    "title": "МЫШЛЕНИЕ",
+    "kind": "podcast",
+    "published": "2021-09-12",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 2181,
+    "sources": {
+      "podster": "kclcfamily/247930"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247647",
+    "title": "МЫСЛИ, МЕНЯЮЩИЕ МЫШЛЕНИЕ",
+    "kind": "podcast",
+    "published": "2021-09-05",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2552,
+    "sources": {
+      "podster": "kclcfamily/247647"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247406",
+    "title": "СИЛА ЦЕРКВИ",
+    "kind": "podcast",
+    "published": "2021-08-29",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2244,
+    "sources": {
+      "podster": "kclcfamily/247406"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247377",
+    "title": "МАЯТНИК ЖИЗНИ",
+    "kind": "podcast",
+    "published": "2021-08-22",
+    "speaker": "Дмитрий Родин",
+    "summary": "",
+    "duration": 1954,
+    "sources": {
+      "podster": "kclcfamily/247377"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247237",
+    "title": "Библия",
+    "kind": "podcast",
+    "published": "2021-08-15",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2501,
+    "sources": {
+      "podster": "kclcfamily/247237"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247240",
+    "title": "МОЛЧАНИЕ — СИЛА ТВОЕГО ПРОРЫВА",
+    "kind": "podcast",
+    "published": "2021-08-08",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2048,
+    "sources": {
+      "podster": "kclcfamily/247240"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247290",
+    "title": "МЕСТО ТВОЕГО ПРОРЫВА",
+    "kind": "podcast",
+    "published": "2021-08-01",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2271,
+    "sources": {
+      "podster": "kclcfamily/247290"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-247291",
+    "title": "ДЕРЖИ СВОЙ ФОКУС НА РАДОСТИ",
+    "kind": "podcast",
+    "published": "2021-07-25",
+    "speaker": "Юлия Александрова",
+    "summary": "",
+    "duration": 2334,
+    "sources": {
+      "podster": "kclcfamily/247291"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-205793",
+    "title": "Дилан Лонг и Бен Фитцджеральд - Как активировать себя",
+    "kind": "podcast",
+    "published": "2018-04-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 3546,
+    "sources": {
+      "podster": "kclcfamily/205793"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-202511",
+    "title": "Человек — венец творения",
+    "kind": "podcast",
+    "published": "2018-03-05",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1738,
+    "sources": {
+      "podster": "kclcfamily/202511"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-201401",
+    "title": "Кем мы являемся?",
+    "kind": "podcast",
+    "published": "2018-02-18",
+    "speaker": "Энди Мейсон",
+    "summary": "",
+    "duration": 2429,
+    "sources": {
+      "podster": "kclcfamily/201401"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-199774",
+    "title": "Семь гор",
+    "kind": "podcast",
+    "published": "2018-02-04",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2167,
+    "sources": {
+      "podster": "kclcfamily/199774"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-199144",
+    "title": "Исцеление прокажённого",
+    "kind": "podcast",
+    "published": "2018-01-28",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1252,
+    "sources": {
+      "podster": "kclcfamily/199144"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-199054",
+    "title": "О важности поклонения",
+    "kind": "podcast",
+    "published": "2018-01-21",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2172,
+    "sources": {
+      "podster": "kclcfamily/199054"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-197524",
+    "title": "Владимир Ашаев",
+    "kind": "podcast",
+    "published": "2018-01-14",
+    "speaker": "Божье Благоволение",
+    "summary": "",
+    "duration": 2514,
+    "sources": {
+      "podster": "kclcfamily/197524"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-197526",
+    "title": "Владимир Осипов",
+    "kind": "podcast",
+    "published": "2018-01-07",
+    "speaker": "Дети Света",
+    "summary": "",
+    "duration": 2060,
+    "sources": {
+      "podster": "kclcfamily/197526"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-197523",
+    "title": "Бог тебя не оставит",
+    "kind": "podcast",
+    "published": "2017-12-30",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 1454,
+    "sources": {
+      "podster": "kclcfamily/197523"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-197522",
+    "title": "Рождество — праздник ли это?",
+    "kind": "podcast",
+    "published": "2017-12-24",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1718,
+    "sources": {
+      "podster": "kclcfamily/197522"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-193923",
+    "title": "Безопасность в Господе",
+    "kind": "podcast",
+    "published": "2017-12-17",
+    "speaker": "Михаил Зырянов",
+    "summary": "",
+    "duration": 2664,
+    "sources": {
+      "podster": "kclcfamily/193923"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-193943",
+    "title": "Что значит любить",
+    "kind": "podcast",
+    "published": "2017-12-10",
+    "speaker": "Владимир Осипов",
+    "summary": "",
+    "duration": 2879,
+    "sources": {
+      "podster": "kclcfamily/193943"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-191898",
+    "title": "Сила надежды",
+    "kind": "podcast",
+    "published": "2017-12-03",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2314,
+    "sources": {
+      "podster": "kclcfamily/191898"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-185944",
+    "title": "Вера, которая побеждает",
+    "kind": "podcast",
+    "published": "2017-10-22",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2568,
+    "sources": {
+      "podster": "kclcfamily/185944"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-185941",
+    "title": "Мышление",
+    "kind": "podcast",
+    "published": "2017-10-15",
+    "speaker": "Михаил Зырянов",
+    "summary": "",
+    "duration": 2503,
+    "sources": {
+      "podster": "kclcfamily/185941"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-184548",
+    "title": "Мы те, кто расширяет меру",
+    "kind": "podcast",
+    "published": "2017-10-08",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1190,
+    "sources": {
+      "podster": "kclcfamily/184548"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-183454",
+    "title": "Какова твоя мера",
+    "kind": "podcast",
+    "published": "2017-10-01",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1411,
+    "sources": {
+      "podster": "kclcfamily/183454"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-196966",
+    "title": "Живи верой",
+    "kind": "podcast",
+    "published": "2017-09-24",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2062,
+    "sources": {
+      "podster": "kclcfamily/196966"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-181399",
+    "title": "Ты тот, кто привлекает души",
+    "kind": "podcast",
+    "published": "2017-09-17",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2117,
+    "sources": {
+      "podster": "kclcfamily/181399"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-179858",
+    "title": "Свобода от вины и осуждения",
+    "kind": "podcast",
+    "published": "2017-09-03",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2751,
+    "sources": {
+      "podster": "kclcfamily/179858"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-179255",
+    "title": "Доброе христианство",
+    "kind": "podcast",
+    "published": "2017-08-27",
+    "speaker": "Владимир Осипов",
+    "summary": "",
+    "duration": 1961,
+    "sources": {
+      "podster": "kclcfamily/179255"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-178656",
+    "title": "Затерянные в песках",
+    "kind": "podcast",
+    "published": "2017-08-20",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2028,
+    "sources": {
+      "podster": "kclcfamily/178656"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-178655",
+    "title": "Утверждаясь в праведности",
+    "kind": "podcast",
+    "published": "2017-08-13",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2580,
+    "sources": {
+      "podster": "kclcfamily/178655"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177249",
+    "title": "Ценности человеческой жизни",
+    "kind": "podcast",
+    "published": "2017-08-06",
+    "speaker": "Михаил Зырянов",
+    "summary": "",
+    "duration": 738,
+    "sources": {
+      "podster": "kclcfamily/177249"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177820",
+    "title": "Твое малое благословит многих",
+    "kind": "podcast",
+    "published": "2017-07-30",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2048,
+    "sources": {
+      "podster": "kclcfamily/177820"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-196960",
+    "title": "Если Бог за нас, кто против нас?",
+    "kind": "podcast",
+    "published": "2017-07-16",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 2212,
+    "sources": {
+      "podster": "kclcfamily/196960"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177821",
+    "title": "Что такое евангелие",
+    "kind": "podcast",
+    "published": "2017-07-02",
+    "speaker": "Михаил Зырянов",
+    "summary": "",
+    "duration": 3585,
+    "sources": {
+      "podster": "kclcfamily/177821"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177822",
+    "title": "Финансы",
+    "kind": "podcast",
+    "published": "2017-05-21",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2947,
+    "sources": {
+      "podster": "kclcfamily/177822"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177888",
+    "title": "Великое приобретение",
+    "kind": "podcast",
+    "published": "2017-03-05",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2078,
+    "sources": {
+      "podster": "kclcfamily/177888"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177883",
+    "title": "Михаил Зырянов",
+    "kind": "podcast",
+    "published": "2017-02-12",
+    "speaker": "Семья Рехавитов",
+    "summary": "",
+    "duration": 3153,
+    "sources": {
+      "podster": "kclcfamily/177883"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "episode-177245",
+    "title": "О почтении",
+    "kind": "podcast",
+    "published": "2017-01-15",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1508,
+    "sources": {
+      "podster": "kclcfamily/177245"
+    },
+    "section": "podcast"
+  },
+  {
+    "key": "video-16052156280549612284182965625429065192",
+    "title": "ВОСКРЕСНОЕ ПРАЗДНИЧНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 1 июня",
+    "kind": "service",
+    "published": "2025-06-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 10132,
+    "sources": {
+      "rutube": "0c1388688c2df56a17c34899443e7de8"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-125278890252598480162773001225296989119",
+    "title": "Праздничное воскресное служение / Церкви Христианской Жизни 32 года / 31 мая 2026 / ЦХЖ Красноярск",
+    "kind": "service",
+    "published": "2026-05-31",
+    "speaker": "",
+    "summary": "",
+    "duration": 8508,
+    "sources": {
+      "rutube": "5e3fd62c50e3f05513cd484f240ccbbf"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-151255834040642798862844865048713887088",
+    "title": "ПРАЗДНИЧНОЕ ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск /  28 декабря 2025",
+    "kind": "service",
+    "published": "2025-12-28",
+    "speaker": "",
+    "summary": "",
+    "duration": 6136,
+    "sources": {
+      "rutube": "71cad06294860164f961fbff3333fd70"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-303506586239782356604769918155596996973",
+    "title": "Вместе мы преодолеем любые трудности // Владимир и Елена Ашаевы",
+    "kind": "sermon",
+    "published": "2025-10-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 3125,
+    "sources": {
+      "rutube": "e4553e05c9557d7c67098a2d26eba16d"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-183798906433307656914165634882002425634",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 11 августа 2024",
+    "kind": "service",
+    "published": "2024-08-07",
+    "speaker": "",
+    "summary": "",
+    "duration": 6544,
+    "sources": {
+      "rutube": "8a4661bb52600bf47ba9312148331722"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-291827190833438172964050587280156065340",
+    "title": "Псалом 90 | Максим Притчин | kclcworship",
+    "kind": "worship",
+    "published": "2024-08-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 400,
+    "sources": {
+      "rutube": "db8bdf5edd10b0d77207d76ac5eafe3c"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-184142805631264070764623120774117931715",
+    "title": "Нет таких, как наш Господь | No one like the Lord | Элеонора Притчина | kclcworship",
+    "kind": "worship",
+    "published": "2024-08-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 533,
+    "sources": {
+      "rutube": "8a889d45718620c6a7e6e92277a73ac3"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-56228897538054687198535517357957351562",
+    "title": "За сокровище нужно платить",
+    "kind": "sermon",
+    "published": "2024-08-14",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1752,
+    "sources": {
+      "rutube": "2a4d4ab02ee5818379b76b78d0d2888a"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-121042497679682341120947169188198927071",
+    "title": "СЛУЖАЩИЙ / НЕ СЛУЖАЩИЙ \n©️ Владимир Ашаев",
+    "kind": "sermon",
+    "published": "2024-08-15",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 28,
+    "sources": {
+      "rutube": "5b0fefe4a30c11e8028a36b840cacadf"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-49817992836323950438945642489915075605",
+    "title": "ВСЕ НАЧИНАЕТСЯ С МЫСЛИ",
+    "kind": "sermon",
+    "published": "2024-08-17",
+    "speaker": "Елена Зуева",
+    "summary": "",
+    "duration": 60,
+    "sources": {
+      "rutube": "257a98aecd70ca36d8794be7e5bf6c15"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-233811228875280448907736432629826819825",
+    "title": "На месте руин, на месте развалин, я вижу новые стены, Ты строишь из основания! #дарьягрошева",
+    "kind": "worship",
+    "published": "2024-08-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 56,
+    "sources": {
+      "rutube": "afe6679a950ea237baa9454eed2196f1"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-270312466836190494792057504935612005107",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 25 августа 2024",
+    "kind": "service",
+    "published": "2024-08-25",
+    "speaker": "",
+    "summary": "",
+    "duration": 7696,
+    "sources": {
+      "rutube": "cb5c49947ea80841c9cf86cc401c3af3"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-289856650365300634585232299391067148438",
+    "title": "Молодежное служение 25.08.2024",
+    "kind": "sermon",
+    "published": "2024-08-25",
+    "speaker": "Артём Нечаев",
+    "summary": "",
+    "duration": 4888,
+    "sources": {
+      "rutube": "da105c3976ca26e1759d34398ddcd096"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-255728019185440823380890922007804694352",
+    "title": "Завет и служение",
+    "kind": "sermon",
+    "published": "2024-08-27",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3940,
+    "sources": {
+      "rutube": "c0636ccb47b15a871342ecd6d296cf50"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-195340599292461976506736743020886906719",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 1 сентября 2024",
+    "kind": "service",
+    "published": "2024-09-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 8008,
+    "sources": {
+      "rutube": "92f53b1fbf8e38deb5822050ad5e575f"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-222298144304057142501002679082253390158",
+    "title": "Победа над собой в тяжкие времена",
+    "kind": "sermon",
+    "published": "2024-09-04",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2337,
+    "sources": {
+      "rutube": "a73d10b583af53bc25bf1c78de7d914e"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-66703414471909490391432395239232785473",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 08 сентября 2024",
+    "kind": "service",
+    "published": "2024-09-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 7772,
+    "sources": {
+      "rutube": "322e9c3ebf0c9551f7b8318baa064c41"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-70268465558098020950346446148065256131",
+    "title": "Спасибо, Элиза, за прекрасную песню  #цхжсемья #kclcfamily #kclcworship #ЭлизаДириенко #Дириенко",
+    "kind": "worship",
+    "published": "2024-09-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 41,
+    "sources": {
+      "rutube": "34dd36d59414d94121955023c8d362c3"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-262977470180924507568115526297055209531",
+    "title": "НЕОПИСУЕМЫЙ  #дмитрийтихонов #цхжсемья #kclcfamily #kclcworship",
+    "kind": "worship",
+    "published": "2024-09-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 55,
+    "sources": {
+      "rutube": "c5d79e52dfdeb42a839ed02922f1283b"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-144841321535909601356900417623067684519",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 15 сентября 2024",
+    "kind": "service",
+    "published": "2024-09-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 7256,
+    "sources": {
+      "rutube": "6cf76c8052d7be48ffdb7b0cee236ea7"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-271063583295286818268078371591548404749",
+    "title": "©️ епископ Владимир Ашаев",
+    "kind": "sermon",
+    "published": "2024-09-17",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 60,
+    "sources": {
+      "rutube": "cbecf27b0d65fd81d9fc4667a8a9840d"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-9094371672253841576294086860229091113",
+    "title": "Святой + Дух твой на мне | Максим Притчин | kclcworship",
+    "kind": "worship",
+    "published": "2024-09-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 756,
+    "sources": {
+      "rutube": "06d78324510fd5d73009b821ceb09f29"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-148392186939160998593380135473925259888",
+    "title": "Что делает церковь сильной?",
+    "kind": "sermon",
+    "published": "2024-09-17",
+    "speaker": "Андрей Горновский",
+    "summary": "",
+    "duration": 2409,
+    "sources": {
+      "rutube": "6fa34baeaa3296732ecfd769cc3b0270"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-76343438995967376481743636565522040087",
+    "title": "СМИРЕНИЕ ДАЕТ БЛАГОДАТЬ",
+    "kind": "sermon",
+    "published": "2024-09-17",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 60,
+    "sources": {
+      "rutube": "396f36264e00fe9c20de33f50ed2c517"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-13305984647125783537584721600941260713",
+    "title": "СДЕЛАЙ БИБЛИЮ ЧАСТЬЮ СВОЕЙ ЖИЗНИ",
+    "kind": "sermon",
+    "published": "2024-09-17",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 46,
+    "sources": {
+      "rutube": "0a02a3b17f56affaaeec4956b5bdffa9"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-268810974808729324234951234174322085206",
+    "title": "Именно через хвалу мы входим в свою победу ☝ #цхжсемья #kclcfamily #Грошева #ДарьяГрошева",
+    "kind": "worship",
+    "published": "2024-09-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 44,
+    "sources": {
+      "rutube": "ca3b1c4ebc3d36b7c1aa79a50f960d56"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-129258250106204335871440963947737687363",
+    "title": "ДВИГАЙСЯ ВЕРОЙ, А НЕ ФАКТАМИ!",
+    "kind": "sermon",
+    "published": "2024-09-17",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 59,
+    "sources": {
+      "rutube": "613e3bc2fa1e8e9b4fe046077c44a543"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-260323931282908635491093001856404142306",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 22 сентября 2024",
+    "kind": "service",
+    "published": "2024-09-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 7588,
+    "sources": {
+      "rutube": "c3d890c15208a60fa7b79fc6b617b8e2"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-323903440372672938166068095701454774784",
+    "title": "Домашняя церковь",
+    "kind": "sermon",
+    "published": "2024-09-24",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2983,
+    "sources": {
+      "rutube": "f3ad8892d34cacf2d2de208a01096200"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-187739048982212193939085071878204504110",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 29 сентября 2024",
+    "kind": "service",
+    "published": "2024-09-29",
+    "speaker": "",
+    "summary": "",
+    "duration": 7336,
+    "sources": {
+      "rutube": "8d3d39c201cd26418ad99c753f2d382e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-174619031634134543605562842729179810313",
+    "title": "Иисус и Давид",
+    "kind": "sermon",
+    "published": "2024-10-02",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3800,
+    "sources": {
+      "rutube": "835e66f5d1cbedcde459e4654be08a09"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-169918457552875959771813346847668813092",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 6 октября 2024",
+    "kind": "service",
+    "published": "2024-10-06",
+    "speaker": "",
+    "summary": "",
+    "duration": 8188,
+    "sources": {
+      "rutube": "7fd51ac3d29d9179a401f015f507bd24"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-307025895114721685905851227256428457003",
+    "title": "Владимир Ашаев",
+    "kind": "sermon",
+    "published": "2024-10-08",
+    "speaker": "Евангелие Царства",
+    "summary": "",
+    "duration": 2448,
+    "sources": {
+      "rutube": "e6fb0958be6d1c7b6581b4bef6306c2b"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-239390758005378072409982223949090603619",
+    "title": "Один день во дворах твоих | Дарья Грошева | kclcworship",
+    "kind": "worship",
+    "published": "2024-10-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 338,
+    "sources": {
+      "rutube": "b418fba0fc963f5d012e10fd15314263"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-30812370780236731322379597915538675355",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 13 октября 2024",
+    "kind": "service",
+    "published": "2024-10-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 8036,
+    "sources": {
+      "rutube": "172e3f2b4a8f3b0e7fe285120bd1569b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-290611742149876226609214635170877865466",
+    "title": "Пребывать в атмосфере царства",
+    "kind": "sermon",
+    "published": "2024-10-16",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2121,
+    "sources": {
+      "rutube": "daa1c91faeed261e76a882262e9efdfa"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-39881278626117974380519786008923316846",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 20 октября 2024",
+    "kind": "service",
+    "published": "2024-10-20",
+    "speaker": "",
+    "summary": "",
+    "duration": 8192,
+    "sources": {
+      "rutube": "1e00dad8ef163c6bec6022e5e747a26e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-81287571434842956616918638782224608610",
+    "title": "Несущий",
+    "kind": "sermon",
+    "published": "2024-10-24",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1973,
+    "sources": {
+      "rutube": "3d276ab2f705644036c4b2e8b3852d62"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-101412230121463834068921464105514951186",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 27 октября 2024",
+    "kind": "service",
+    "published": "2024-10-27",
+    "speaker": "",
+    "summary": "",
+    "duration": 9304,
+    "sources": {
+      "rutube": "4c4b48fa77310ef52d259d7ddd4de212"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-99165048103502251535553242943336130602",
+    "title": "Домашние группы / Обучающие семинары / Урок 1 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1284,
+    "sources": {
+      "rutube": "4a9a7e59cfb9729fba3cf503bee6a82a"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-99509399115736993211363020598340235174",
+    "title": "Домашние группы / Обучающие семинары / Урок 2 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1208,
+    "sources": {
+      "rutube": "4adcd02aa18b0957d4b1749dec442fa6"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-246398194872862624490219982520288667832",
+    "title": "Домашние группы / Обучающие семинары / Урок 3 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1228,
+    "sources": {
+      "rutube": "b95e90f0d5eec9e99b305527b401e8b8"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-89927665473153291719974932340812425404",
+    "title": "Домашние группы / Обучающие семинары / Урок 4 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1060,
+    "sources": {
+      "rutube": "43a770396edab278f1efb81fc0e628bc"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-308743466061886529478527296671263717052",
+    "title": "Домашние группы / Обучающие семинары / Урок 5 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1247,
+    "sources": {
+      "rutube": "e845d421e60035e31a120977f14376bc"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-225930775983108881566061673221652591008",
+    "title": "Домашние группы / Обучающие семинары / Урок 6 / Данил Кононов",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 1478,
+    "sources": {
+      "rutube": "a9f8af475960e0c73f78b849a479b1a0"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-106038570733847263420459963871766917148",
+    "title": "Запасись противоядием",
+    "kind": "sermon",
+    "published": "2024-10-29",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1845,
+    "sources": {
+      "rutube": "4fc6492e5bef552b30d3b4051f9e301c"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-187813812158015805518055841994664830913",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 3 ноября 2024",
+    "kind": "service",
+    "published": "2024-11-03",
+    "speaker": "",
+    "summary": "",
+    "duration": 6922,
+    "sources": {
+      "rutube": "8d4b9fddf3a2ca622da29cb1f003e7c1"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-197693268303667225224220269754558504513",
+    "title": "Сверхъестественная праведность Божья",
+    "kind": "sermon",
+    "published": "2024-11-06",
+    "speaker": "Юрий Юнюшкин",
+    "summary": "",
+    "duration": 1762,
+    "sources": {
+      "rutube": "94ba56a9712d8176688dc81df058de41"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-55737206043140130339267285170289733161",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 10 ноября 2024",
+    "kind": "service",
+    "published": "2024-11-10",
+    "speaker": "",
+    "summary": "",
+    "duration": 6816,
+    "sources": {
+      "rutube": "29ee986d04d6f8085dcd17bc77856e29"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-74869992573917890706429315067132287967",
+    "title": "Помазание",
+    "kind": "sermon",
+    "published": "2024-11-12",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3167,
+    "sources": {
+      "rutube": "38536fa1da1e08b31d963ff2002c9bdf"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-50948378701964539691582381754558810154",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 17 ноября 2024",
+    "kind": "service",
+    "published": "2024-11-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 7688,
+    "sources": {
+      "rutube": "26544d02472aa82e4b5f634b5df1882a"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-295704269380826380139150037584875078316",
+    "title": "Владимир Ашаев",
+    "kind": "sermon",
+    "published": "2024-11-20",
+    "speaker": "Служение Славы",
+    "summary": "",
+    "duration": 1655,
+    "sources": {
+      "rutube": "de769219f19178820df266dce83bc2ac"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-53787339516326048194854173942669727472",
+    "title": "Воскресное служение / ЦХЖ Красноярск/ 24 ноября 2024",
+    "kind": "service",
+    "published": "2024-11-24",
+    "speaker": "",
+    "summary": "",
+    "duration": 6680,
+    "sources": {
+      "rutube": "2877109571c84079157af88adb0156f0"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-180831669044744821207697516282567874002",
+    "title": "Слышать и узнавать голос Божий",
+    "kind": "sermon",
+    "published": "2024-11-26",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1666,
+    "sources": {
+      "rutube": "880ae9a22a0a64e17769d127607e55d2"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-170504674542477912646111946703414194223",
+    "title": "Воскресное служение / ЦХЖ Красноярск/1 декабря 2024",
+    "kind": "service",
+    "published": "2024-12-01",
+    "speaker": "",
+    "summary": "",
+    "duration": 7756,
+    "sources": {
+      "rutube": "8046017e76c180e51d9667f5301f702f"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-323071630043420853190882388024596163765",
+    "title": "Алексей Моисеев",
+    "kind": "sermon",
+    "published": "2024-12-04",
+    "speaker": "Царство Божье",
+    "summary": "",
+    "duration": 1073,
+    "sources": {
+      "rutube": "f30d55286fbe0013631fac675b74ecb5"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-230321821567757343105135233576844976373",
+    "title": "Соль - добрая вещь - Денис Путилин // 01.12.2024 // ЦХЖ Красноярск",
+    "kind": "sermon",
+    "published": "2024-12-04",
+    "speaker": "Денис Путилин",
+    "summary": "",
+    "duration": 1149,
+    "sources": {
+      "rutube": "ad465e8a772aa8f52af647c1daf0e0f5"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-80337028917588682550773247796412617581",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 8 декабря  2024",
+    "kind": "service",
+    "published": "2024-12-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 7104,
+    "sources": {
+      "rutube": "3c705955acd54de6ee9b36a4af9f136d"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-192431163484973795461199137880644178466",
+    "title": "Бремя Его легко",
+    "kind": "sermon",
+    "published": "2024-12-09",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2275,
+    "sources": {
+      "rutube": "90c4e4dd1ca06f93c3a186280412d222"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-139028525760093905046357569441016621775",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 15 декабря 2024",
+    "kind": "service",
+    "published": "2024-12-15",
+    "speaker": "",
+    "summary": "",
+    "duration": 7138,
+    "sources": {
+      "rutube": "6897eb8aec22dd28436cdf9caeecaacf"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-51119496126157402272827410693382940139",
+    "title": "Команда",
+    "kind": "sermon",
+    "published": "2024-12-17",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2310,
+    "sources": {
+      "rutube": "267541bfd0fd015b93e250a5acf325eb"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-134294354201424423489213600735697378014",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 22 декабря 2024",
+    "kind": "service",
+    "published": "2024-12-22",
+    "speaker": "",
+    "summary": "",
+    "duration": 7680,
+    "sources": {
+      "rutube": "650826dd247b853563fee307af651ade"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-301307532446452032813795821710869882114",
+    "title": "Горькие корни лишают благодати",
+    "kind": "sermon",
+    "published": "2024-12-24",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2768,
+    "sources": {
+      "rutube": "e2adb84cbad9742da80f202f0d856502"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-92040492924186005229095199141604523369",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 29 декабря 2024",
+    "kind": "service",
+    "published": "2024-12-29",
+    "speaker": "",
+    "summary": "",
+    "duration": 6532,
+    "sources": {
+      "rutube": "453e5aa90ae6ca0937326caed9d67d69"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-35829505122273267986675924657812646867",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 5 января 2025",
+    "kind": "service",
+    "published": "2025-01-05",
+    "speaker": "",
+    "summary": "",
+    "duration": 6600,
+    "sources": {
+      "rutube": "1af482fd8291d834b142d3508ce1abd3"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-242972681826936085231847546738266413597",
+    "title": "Рождество",
+    "kind": "sermon",
+    "published": "2025-01-09",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 777,
+    "sources": {
+      "rutube": "b6cad61badf8e2e829089aa907451a1d"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-131221945368831265451699184137176740969",
+    "title": "Владимир Плотников",
+    "kind": "sermon",
+    "published": "2025-01-09",
+    "speaker": "Мир Божий",
+    "summary": "",
+    "duration": 1709,
+    "sources": {
+      "rutube": "62b86d69bc7dc77afe9e8a0b68cdf469"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-173731191778877215985951568610159576733",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 12 января 2025",
+    "kind": "service",
+    "published": "2025-01-12",
+    "speaker": "",
+    "summary": "",
+    "duration": 7776,
+    "sources": {
+      "rutube": "82b3691363932e655dc54956611d469d"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-273283570611536292599512045171517156911",
+    "title": "Перейди в большую славу",
+    "kind": "sermon",
+    "published": "2025-01-14",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2905,
+    "sources": {
+      "rutube": "cd98804e50792eb2534dfd04c6b7ee2f"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-285671709439358605648436120128484487915",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 19 января 2025",
+    "kind": "service",
+    "published": "2025-01-19",
+    "speaker": "",
+    "summary": "",
+    "duration": 7896,
+    "sources": {
+      "rutube": "d6ea5eb4deaf3086b60ea6db4cf732eb"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-112998435538723480136047756872963112963",
+    "title": "Обеспечение в Славе Божьей",
+    "kind": "sermon",
+    "published": "2025-01-21",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1335,
+    "sources": {
+      "rutube": "5502b5025cb7199e0af99535d4acc003"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-291742524757156831308911148611503076263",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 26 января 2025",
+    "kind": "service",
+    "published": "2025-01-26",
+    "speaker": "",
+    "summary": "",
+    "duration": 7928,
+    "sources": {
+      "rutube": "db7b9102be07d44864f6b0d7dfeb33a7"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-211929652299914259922688444891128504387",
+    "title": "Иисус наш первосвященник",
+    "kind": "sermon",
+    "published": "2025-01-28",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2707,
+    "sources": {
+      "rutube": "9f702a95b4293f778f9584d5032da043"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-330705592071837253715342003180528357825",
+    "title": "Хочу я быть с Тобой | Максим Притчин | kclcworship",
+    "kind": "worship",
+    "published": "2025-01-28",
+    "speaker": "",
+    "summary": "",
+    "duration": 335,
+    "sources": {
+      "rutube": "f8cb948b9336083a88029317ecde51c1"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-97888427464597876310333477845461156497",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 02 февраля 2025",
+    "kind": "service",
+    "published": "2025-02-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 7488,
+    "sources": {
+      "rutube": "49a4a0180192b068b76cd8fd9ac4c291"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-311015846696180127369163372227162857304",
+    "title": "Духовный измеритель",
+    "kind": "sermon",
+    "published": "2025-02-04",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1573,
+    "sources": {
+      "rutube": "e9fb7925ce24d38cb91a831bfab8df58"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-234453261664819369930952406927188837281",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 09 февраля 2025",
+    "kind": "service",
+    "published": "2025-02-09",
+    "speaker": "",
+    "summary": "",
+    "duration": 6309,
+    "sources": {
+      "rutube": "b0620e43a9b09144a1251b42f19e43a1"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-224385525291343938301029195108472804125",
+    "title": "Иисус разрушитель всяких коробок ограничений",
+    "kind": "sermon",
+    "published": "2025-02-12",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2057,
+    "sources": {
+      "rutube": "a8cf148998dec3340d6c9a171b87531d"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-267581977402193961758558677940567248027",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 16 февраля 2025",
+    "kind": "service",
+    "published": "2025-02-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 7536,
+    "sources": {
+      "rutube": "c94e6a0ea11135d1a8777b85c9138c9b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-337082241049857575748029251373011052570",
+    "title": "Исцеление",
+    "kind": "sermon",
+    "published": "2025-02-18",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2715,
+    "sources": {
+      "rutube": "fd97ad9cefb0852093bf2a46c414281a"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-93772617685217837554769707470263554231",
+    "title": "Ты целитель | Максим Притчин | kclcworship",
+    "kind": "worship",
+    "published": "2025-02-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 307,
+    "sources": {
+      "rutube": "468bf30127575df03bf2aa895a8e10b7"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-108360851511623345278667366056233059823",
+    "title": "Агнец и Лев | Дмитрий Тихонов | kclcworship | Lion and the Lamb - Bethel Music",
+    "kind": "worship",
+    "published": "2025-02-21",
+    "speaker": "",
+    "summary": "",
+    "duration": 324,
+    "sources": {
+      "rutube": "51858a769fa8460bf00b3f05e024c5ef"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-56799142831844532329967631479958335096",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 23 февраля 2025",
+    "kind": "service",
+    "published": "2025-02-23",
+    "speaker": "",
+    "summary": "",
+    "duration": 7420,
+    "sources": {
+      "rutube": "2abb1df3ae84123c8ed37092746aee78"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-176336755797212089578575857431861953469",
+    "title": "Благодать восстановления",
+    "kind": "sermon",
+    "published": "2025-02-25",
+    "speaker": "Дмитрий Тычинский",
+    "summary": "",
+    "duration": 2002,
+    "sources": {
+      "rutube": "84a9394cd4af8cda30773b1534ce83bd"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-312185387464868382997235550058808044798",
+    "title": "Воскресное служение / ЦХЖ Красноярск / 2 марта 2025",
+    "kind": "service",
+    "published": "2025-03-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 7852,
+    "sources": {
+      "rutube": "eadcb7f5a30e1dd3501d41680d476cfe"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-80386438231416047957888252794845467154",
+    "title": "Новые мысли - новая жизнь - Владимир Ашаев // 02.03.2025 // ЦХЖ Красноярск",
+    "kind": "sermon",
+    "published": "2025-03-05",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1187,
+    "sources": {
+      "rutube": "3c79dd66e442d96559d25c1b0bb71212"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-3190527638086940025576277400791701787",
+    "title": "Счастливая семья-это выбор",
+    "kind": "sermon",
+    "published": "2025-03-11",
+    "speaker": "Виктория Кононова",
+    "summary": "",
+    "duration": 2789,
+    "sources": {
+      "rutube": "0266792854d81ea0c8ade6caf88a591b"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-121327032943107866050341023375130383629",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 16 марта 2025",
+    "kind": "service",
+    "published": "2025-03-16",
+    "speaker": "",
+    "summary": "",
+    "duration": 7396,
+    "sources": {
+      "rutube": "5b46bc909081552f0bac52b09c88550d"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-16793000544363947236048939306959402992",
+    "title": "Испытанная вера",
+    "kind": "sermon",
+    "published": "2025-03-18",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 3315,
+    "sources": {
+      "rutube": "0ca236d9c5da4c0cd1de27f97bee77f0"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-62883645271180490629520316256416240333",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 23 марта 2025",
+    "kind": "service",
+    "published": "2025-03-23",
+    "speaker": "",
+    "summary": "",
+    "duration": 7696,
+    "sources": {
+      "rutube": "2f4ef31550c6615d8358dd27558112cd"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-233412838448276962572083223078879816734",
+    "title": "Элохим | Элеонора Притчина | kclcworship | Elohim - Bethel Music, Noah Paul Harrison",
+    "kind": "worship",
+    "published": "2025-04-02",
+    "speaker": "",
+    "summary": "",
+    "duration": 423,
+    "sources": {
+      "rutube": "af99ad7074caa0a8f4b95728b26eec1e"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-137349289560501722946357406957171680498",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 6 апреля 11:00",
+    "kind": "service",
+    "published": "2025-04-06",
+    "speaker": "",
+    "summary": "",
+    "duration": 7240,
+    "sources": {
+      "rutube": "675482ce4e7afc05e10663962640a4f2"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-263926621415644046601735845788481626753",
+    "title": "Конференция «Время Божьей славы» / Владимир Ашаев / ЦХЖ Красноярск / 28 марта",
+    "kind": "service",
+    "published": "2025-04-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 1660,
+    "sources": {
+      "rutube": "c68e6b17b5bb7980b7f8a688e66e2281"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-13729205756641327433498924308580174684",
+    "title": "Конференция «Время Божьей славы» / Денис Орловский / ЦХЖ Красноярск / 29 марта",
+    "kind": "service",
+    "published": "2025-04-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 3560,
+    "sources": {
+      "rutube": "0a54261ae5fd2084ee3e315de63e8b5c"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-29261837324821871583340747277604195159",
+    "title": "Конференция «Время Божьей славы» / Данил Кононов / ЦХЖ Красноярск / 29 марта",
+    "kind": "service",
+    "published": "2025-04-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 3661,
+    "sources": {
+      "rutube": "16039ff7b01534529bc31b42d3e38b57"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-123104924952676554327547770404067988601",
+    "title": "Конференция «Время Божьей славы» / Илья Федоров / ЦХЖ Красноярск / 29 марта",
+    "kind": "service",
+    "published": "2025-04-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 5218,
+    "sources": {
+      "rutube": "5c9d256890b97e606774a8313bedd479"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-31966685460949824626773658486993824559",
+    "title": "Конференция «Время Божьей славы» / Денис Орловский / ЦХЖ Красноярск / 30 марта",
+    "kind": "service",
+    "published": "2025-04-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 3609,
+    "sources": {
+      "rutube": "180c8f46dfce7094c24d2f4f5943ab2f"
+    },
+    "section": "conference",
+    "external_only": true
+  },
+  {
+    "key": "video-6472694095678020046427831024816352992",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 13 апреля 2025",
+    "kind": "service",
+    "published": "2025-04-13",
+    "speaker": "",
+    "summary": "",
+    "duration": 7540,
+    "sources": {
+      "rutube": "04de98752d334f6585673f965889eee0"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-158425110294797433669458315450534784846",
+    "title": "Как по спирали",
+    "kind": "sermon",
+    "published": "2025-04-15",
+    "speaker": "Максим Притчин",
+    "summary": "",
+    "duration": 1050,
+    "sources": {
+      "rutube": "772f90feab97831188ea72858226ef4e"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-134256780796278874310186783806518487705",
+    "title": "ПАСХАЛЬНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 20 апреля 2025",
+    "kind": "service",
+    "published": "2025-04-20",
+    "speaker": "",
+    "summary": "",
+    "duration": 7108,
+    "sources": {
+      "rutube": "6500ea5a189f859ad9569381dcac6a99"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-185229598748225705150382266083388097816",
+    "title": "Пасха",
+    "kind": "sermon",
+    "published": "2025-04-22",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 1528,
+    "sources": {
+      "rutube": "8b59ec4f1374ddf49919a2ac4a3f0518"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-218496986622633432217997056134102689422",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 27 апреля 2025",
+    "kind": "service",
+    "published": "2025-04-27",
+    "speaker": "",
+    "summary": "",
+    "duration": 7060,
+    "sources": {
+      "rutube": "a460fd2a7bac9db1a7f8d83f5114a68e"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-53073790242432406652228221554806205994",
+    "title": "Данил Кононов // 27.04.2025 // ЦХЖ Красноярск",
+    "kind": "sermon",
+    "published": "2025-04-29",
+    "speaker": "Данил Кононов",
+    "summary": "",
+    "duration": 2836,
+    "sources": {
+      "rutube": "27eda3e36d2e242d6409d74764bfae2a"
+    },
+    "section": "sermon",
+    "external_only": true
+  },
+  {
+    "key": "video-167593101062197698535351717277427756298",
+    "title": "Узкий путь",
+    "kind": "sermon",
+    "published": "2025-05-06",
+    "speaker": "Алексей Романов",
+    "summary": "",
+    "duration": 1815,
+    "sources": {
+      "rutube": "7e1541d69a822a54026070963daeed0a"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-63591284043908194002250316362285821472",
+    "title": "Сделай подвиг для Иисуса",
+    "kind": "sermon",
+    "published": "2025-05-07",
+    "speaker": "Даниил Коробцов",
+    "summary": "",
+    "duration": 2727,
+    "sources": {
+      "rutube": "2fd73c5e52198e03ab4a10b8c78bae20"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-235407195368121844228352824433168935392",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 11 мая 2025",
+    "kind": "service",
+    "published": "2025-05-11",
+    "speaker": "",
+    "summary": "",
+    "duration": 4456,
+    "sources": {
+      "rutube": "b119c6d3bcf9494b134c4a3244ace9e0"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-188517690978689008035292397351439561110",
+    "title": "Ты господин или слуга?",
+    "kind": "sermon",
+    "published": "2025-05-14",
+    "speaker": "Владимир Ашаев",
+    "summary": "",
+    "duration": 2297,
+    "sources": {
+      "rutube": "8dd32fc5b0a25a5a2b639725827df196"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-258408927784135571736306171300785747275",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 18 мая 2025",
+    "kind": "service",
+    "published": "2025-05-18",
+    "speaker": "",
+    "summary": "",
+    "duration": 7128,
+    "sources": {
+      "rutube": "c267bfcb06145ac843834f29fd20f54b"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-216421263777203687573297992480814896441",
+    "title": "Любишь ли ты меня?",
+    "kind": "sermon",
+    "published": "2025-05-20",
+    "speaker": "Виктория Кононова",
+    "summary": "",
+    "duration": 2708,
+    "sources": {
+      "rutube": "a2d13820d677b9ea89100697c9e99539"
+    },
+    "section": "sermon"
+  },
+  {
+    "key": "video-249969558893239753912221916025892638645",
+    "title": "ВОСКРЕСНОЕ СЛУЖЕНИЕ / ЦХЖ Красноярск / 25 мая 2025",
+    "kind": "service",
+    "published": "2025-05-25",
+    "speaker": "",
+    "summary": "",
+    "duration": 4544,
+    "sources": {
+      "rutube": "bc0e62c819782fade585f4cb652c0fb5"
+    },
+    "section": "service",
+    "external_only": true
+  },
+  {
+    "key": "video-70942209781849028299422633239976989733",
+    "title": "Ты один достоин",
+    "kind": "worship",
+    "published": "2024-09-17",
+    "speaker": "",
+    "summary": "",
+    "duration": 56,
+    "sources": {
+      "rutube": "355ef8fd3aef456348ef77771f65d425"
+    },
+    "section": "worship",
+    "external_only": true
+  },
+  {
+    "key": "video-144985470447502452871312667116007877110",
+    "title": "Хвала не принадлежит нам!",
+    "kind": "worship",
+    "published": "2024-09-08",
+    "speaker": "",
+    "summary": "",
+    "duration": 33,
+    "sources": {
+      "rutube": "6d132f9760b5f86f5dbe928fc45469f6"
+    },
+    "section": "worship",
+    "external_only": true
+  }
+]

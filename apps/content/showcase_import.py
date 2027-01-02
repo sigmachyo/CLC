@@ -70,11 +70,13 @@ def import_catalog():
     materials, sources, audits, references = [], [], [], []
     existing = set(CatalogReference.objects.values_list("material_id", flat=True))
     originals = set(LibraryAudit.objects.filter(actor=ACTOR, generation=1).values_list("material_id", flat=True))
+    claimed_sources = set(Source.objects.exclude(material_id__in=originals).values_list("provider", "external_id"))
     catalog = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
     catalog += json.loads((DATA / "official_media.json").read_text(encoding="utf-8"))
+    catalog += json.loads((DATA / "official_archive.json").read_text(encoding="utf-8"))
     for row in catalog:
         pk = uuid5(ACTOR, row["key"])
-        if pk in existing:
+        if pk in existing or claimed_sources.intersection(row["sources"].items()):
             continue
         references.append(CatalogReference(material_id=pk, origin_key=row["key"], section=row["section"],
                                            original_publication=row["published"]))
@@ -97,10 +99,11 @@ def import_catalog():
         for provider, external_id in row["sources"].items():
             source = Source(material=material, provider=provider, external_id=external_id,
                             priority=1 if provider=="rutube" else 2, checked_at=CHECKED,
-                            expires_at=REVIEW, state="approved")
+                            expires_at=REVIEW, state="approved", external_only=row.get("external_only", False))
             if not link(source) or identity(link(source)) != (provider, external_id):
                 raise ValidationError("Проверьте источник медиатеки.")
             sources.append(source)
+            claimed_sources.add((provider, external_id))
         audits.append(LibraryAudit(material=material, generation=1, actor=ACTOR, action="publish" if ready else "save"))
     Material.objects.bulk_create(materials)
     CatalogReference.objects.bulk_create(references)

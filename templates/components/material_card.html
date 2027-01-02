@@ -3,12 +3,13 @@
 <a class="record {{ item.kind }}" href="{% url 'material' item.pk %}">
         <span class="record-art" aria-hidden="true">
           {% if item.preview_image %}<img src="{% static item.preview_image %}" alt="" width="320" height="180" loading="lazy" decoding="async">{% endif %}
-          <span>{% if item.kind == "podcast" %}♫{% else %}▶{% endif %}</span>
+          <span>{% if item.platform_link %}↗{% elif item.kind == "podcast" %}♫{% else %}▶{% endif %}</span>
         </span>
         <div><small>{% if item.catalog.section == "conference" %}Конференция{% else %}{{ item.get_kind_display }}{% endif %}</small>
         {% if item.duration %}<span>{{ item.runtime }}</span>{% endif %}</div>
         <h3>{{ item.title }}</h3>
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
+        {% if item.platform_link %}<p>Смотреть на площадке</p>{% endif %}
         {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
       </a>
 {% if item.quick_embed %}

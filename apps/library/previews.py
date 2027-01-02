@@ -11,7 +11,7 @@ AVAILABLE = frozenset(json.loads(Path(__file__).with_name("preview_index.json").
 
 
 def sources_with_previews():
-    return Prefetch("sources", queryset=current().only("id", "material_id", "provider", "external_id", "priority"),
+    return Prefetch("sources", queryset=current().only("id", "material_id", "provider", "external_id", "priority", "external_only"),
                     to_attr="preview_sources")
 
 

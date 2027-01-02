@@ -3,7 +3,8 @@ for (const player of document.querySelectorAll("[data-player]")) {
   const screen = player.querySelector(".player-screen");
   const prompt = [...screen.children];
   const buttons = [...player.querySelectorAll("[data-embed]")];
-  if (!buttons.length) screen.hidden = true;
+  screen.hidden = !buttons.length;
+  player.querySelector(".player-sources").hidden = !buttons.length;
   player.querySelector("[data-play]").addEventListener("click", () => buttons[0]?.click());
   for (const button of buttons) {
     button.addEventListener("click", () => {
@@ -21,17 +22,29 @@ for (const player of document.querySelectorAll("[data-player]")) {
   }
 }
 function playSource(screen, url, title) {
-  if (url.startsWith("https://podster.fm/episodes/")) {
+  if (url.startsWith("https://podster.fm/episodes/") || url.startsWith("https://kclcfamily.podster.fm/")) {
     const audio = document.createElement("audio");
     audio.controls = true;
     audio.setAttribute("aria-label", title);
     audio.src = url;
     const message = document.createElement("span");
     message.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "button";
+    retry.textContent = "Повторить загрузку";
+    retry.hidden = true;
     audio.addEventListener("error", () => {
-      message.textContent = "Не удалось загрузить звук. Проверьте подключение и откройте выпуск ещё раз.";
+      message.textContent = "Не удалось загрузить звук.";
+      retry.hidden = false;
     });
-    screen.replaceChildren(audio, message);
+    retry.addEventListener("click", () => {
+      message.textContent = "";
+      retry.hidden = true;
+      audio.load();
+      audio.play().catch(() => {});
+    });
+    screen.replaceChildren(audio, message, retry);
     audio.play().catch(() => {});
     return;
   }

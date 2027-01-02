@@ -58,7 +58,7 @@ def link(source):
 
 
 def embed(source):
-    if not link(source):
+    if getattr(source, "external_only", False) or not link(source):
         return None
     code = source.external_id
     if source.provider == "rutube":
@@ -106,6 +106,7 @@ class Metadata(forms.ModelForm):
 
 class Attachment(forms.Form):
     url = forms.CharField(label="Официальная ссылка",max_length=400)
+    external_only = forms.BooleanField(label="Открывать только на площадке", required=False)
     priority = forms.IntegerField(label="Приоритет (меньше — раньше)",min_value=1,max_value=100,initial=10)
     expires_at = forms.DateTimeField(label="Повторно проверить права до (Красноярск)",
                                     widget=forms.DateTimeInput(attrs={"type":"datetime-local"}))

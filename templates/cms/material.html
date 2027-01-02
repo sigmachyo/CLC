@@ -19,6 +19,7 @@
       <article class="notice-card">
         <h3>{{ s.get_provider_display }} · Приоритет {{ s.priority }}</h3>
         <p>{{ url }}</p>
+        {% if s.external_only %}<p>Открывается на площадке</p>{% endif %}
         <p>{% if s.state == "revoked" %}Отозван{% elif s.state == "approved" %}Подтверждён до {{ s.expires_at }}{% else %}Нужна проверка до {{ s.expires_at }}{% endif %}</p>
         {% if publish and s.state != "revoked" %}
           <form method="post" class="account-form">{% csrf_token %}

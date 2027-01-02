@@ -29,16 +29,16 @@ class PresentationTests(TestCase):
 
     def test_repeat_and_withdraw(self):
         import_showcase()
-        self.assertEqual(visible().count(), 262)
-        self.assertEqual(Source.objects.count(), 281)
-        self.assertEqual(CatalogReference.objects.count(), 265)
+        self.assertEqual(visible().count(), 617)
+        self.assertEqual(Source.objects.count(), 636)
+        self.assertEqual(CatalogReference.objects.count(), 620)
         self.assertEqual(Material.objects.filter(status="draft").count(), 3)
         page = self.client.get("/library/")
         self.assertEqual({row.kind for row in page.context["page"]}, set(Material.Kind.values))
         for draft in Material.objects.filter(status="draft"):
             self.assertEqual(self.client.get(reverse("material", args=[draft.pk])).status_code, 404)
         self.assertEqual(Announcement.objects.count(), 1)
-        for kind, count in (("service",7),("sermon",42),("worship",28),("podcast",185)):
+        for kind, count in (("service",154),("sermon",147),("worship",46),("podcast",270)):
             page = self.client.get("/library/", {"kind":kind})
             self.assertEqual(page.context["page"].paginator.count, count)
         episode = Material.objects.get(sources__external_id="kclcfamily/478537")
@@ -47,10 +47,21 @@ class PresentationTests(TestCase):
         self.assertContains(self.client.post("/search/", {"q":"что скрывают"}), url)
         episode.sources.update(state="revoked")
         import_showcase()
-        self.assertEqual(visible().count(), 261)
+        self.assertEqual(visible().count(), 616)
         self.assertEqual(self.client.get(url).status_code, 404)
         with patch("django.utils.timezone.now", return_value=REVIEW):
             self.assertFalse(visible().exists())
+
+    def test_archive_audio_and_external_video_have_distinct_playback(self):
+        import_showcase()
+        response = self.client.get("/library/", {"q": "почтении Ашаев", "kind": "podcast", "sort": "oldest"})
+        self.assertContains(response, "https://kclcfamily.podster.fm/1/download/audio.mp3")
+        self.assertContains(response, "sort=oldest")
+        worship = Material.objects.get(sources__external_id="355ef8fd3aef456348ef77771f65d425")
+        response = self.client.get(reverse("material", args=[worship.pk]))
+        self.assertContains(response, "https://rutube.ru/video/355ef8fd3aef456348ef77771f65d425/")
+        self.assertNotContains(response, "data-embed")
+        self.assertNotContains(response, "data-play")
 
     def test_notice_expires(self):
         import_showcase()
