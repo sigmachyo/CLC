@@ -3,6 +3,21 @@
   const trigger = document.getElementById("menu-trigger");
   const close = panel.querySelector(".menu-close");
   const header = trigger.closest(".site-header");
+  const groups = header.querySelectorAll(".desktop-sections details");
+  function closeGroups(event) {
+    for (const group of groups) {
+      if (group.open && !group.contains(event.target)) group.open = false;
+    }
+  }
+  document.addEventListener("click", closeGroups);
+  document.addEventListener("focusin", closeGroups);
+  header.addEventListener("keydown", event => {
+    const group = event.target.closest(".desktop-sections details[open]");
+    if (group && event.key === "Escape") {
+      group.open = false;
+      group.querySelector("summary").focus();
+    }
+  });
   let openedHere = false;
   function sync() {
     const active = location.hash === "#site-menu";

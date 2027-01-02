@@ -13,10 +13,35 @@
     </div>
     {% if public_nav %}
       <nav aria-label="Основная навигация" class="site-nav">
+        <div class="desktop-sections">
+          <details name="desktop-nav"><summary{% if nav_item == 'home' or nav_item == 'events' or nav_item == 'live' %} class="active"{% endif %}>Главная</summary><div>
+            <a href="{% url 'home' %}">Главная страница</a><a href="{% url 'events' %}"{% if nav_item == 'events' %} aria-current="page"{% endif %}>Мероприятия и афиша</a>
+            <a href="{% url 'events' %}#calendar">Календарь</a><a href="{% url 'live' %}"{% if nav_item == 'live' %} aria-current="page"{% endif %}>Прямой эфир</a>
+          </div></details>
+          <details name="desktop-nav"><summary{% if nav_item == 'church' %} class="active"{% endif %}>О церкви</summary><div>
+            <a href="{% url 'about' %}">О церкви</a><a href="{% url 'visit' %}">Впервые у нас?</a>
+            <a href="{% url 'ministries' %}">Служения</a><a href="{% url 'groups' %}">Домашние группы</a>
+            <a href="{% url 'places' %}">Места и церкви</a><a href="{% url 'alpha' %}">Альфа-курс</a>
+          </div></details>
+          <details name="desktop-nav"><summary{% if nav_item == 'library' %} class="active"{% endif %}>Медиатека</summary><div>
+            <a href="{% url 'library' %}">Вся медиатека</a><a href="{% url 'library' %}?kind=service">Богослужения</a>
+            <a href="{% url 'library' %}?kind=sermon">Проповеди</a><a href="{% url 'library_worship' %}">Прославление</a>
+            <a href="{% url 'library' %}?kind=podcast">Подкасты</a>
+          </div></details>
+          {% if account_nav %}<details name="desktop-nav"><summary{% if nav_item == 'prayer' %} class="active"{% endif %}>Молитва</summary><div>
+            <a href="{% url 'prayer_wall' %}#community-prayers">Помолимся вместе</a>
+            <a href="{% url 'prayer_wall' %}#prayer-request">Попросить о молитве</a>
+          </div></details>{% endif %}
+        </div>
         <a href="{% url 'home' %}" class="mobile-home"{% if nav_item == 'home' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H15v-6H9v6H3Z"/></svg>Главная</a>
+        <a href="{% url 'library' %}"{% if nav_item == 'library' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM6 3h12M10 11l5 3-5 3z"/></svg><span class="short-label">Медиа</span><span class="long-label">Медиатека</span></a>
+        {% if account_nav %}
+        <a href="{% url 'prayer_wall' %}"{% if request.resolver_match.url_name == 'prayer_wall' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Молитва</a>
+        <a href="{% if request.user.is_authenticated %}{% url 'account_profile' %}{% else %}{% url 'account_login' %}{% endif %}"><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>Профиль</a>
+        {% else %}
         <a href="{% url 'events' %}"{% if nav_item == 'events' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v5m8-5v5M4 11h16"/></svg><span class="short-label">События</span><span class="long-label">Мероприятия</span></a>
         <a href="{% url 'live' %}"{% if nav_item == 'live' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9l5 3-5 3zM6 6a9 9 0 0 0 0 12M18 6a9 9 0 0 1 0 12"/></svg>Эфир</a>
-        <a href="{% url 'library' %}"{% if nav_item == 'library' %} aria-current="page"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM6 3h12M10 11l5 3-5 3z"/></svg><span class="short-label">Медиа</span><span class="long-label">Медиатека</span></a>
+        {% endif %}
         <a href="#site-menu" id="menu-trigger" aria-controls="site-menu"{% if nav_item == 'more' %} aria-current="location"{% endif %}><svg class="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню</a>
       </nav>
       <div class="quick-nav">
@@ -62,6 +87,8 @@
           <a href="{% url 'live' %}">Прямой эфир</a>
           <a href="{% url 'library' %}">Медиатека церкви</a>
           <a href="{% url 'library' %}?kind=podcast">Аудиоподкасты</a>
+          <a href="{% url 'library_worship' %}">Прославление</a>
+          <a href="{% url 'library' %}?kind=sermon">Проповеди</a>
           <a href="{% url 'verse' %}">Стих дня</a>
         </div>
       </div>

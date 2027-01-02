@@ -16,21 +16,33 @@ def home(request):
     layout=None
     if rows:
         layout=dict(title=rows[0]["revision__title"],body=rows[0]["revision__body"],blocks=rows)
-    return render(request,"home.html",home_context(offset=offset,layout=layout))
+    return render(request,"home.html",home_context(offset=offset,layout=layout,
+        calendar_month=request.GET.get("calendar_month", "")))
 
 
-def home_context(revision=None,offset=0,layout=None):
+def home_context(revision=None,offset=0,layout=None,calendar_month=""):
     from .editorial import home_defaults, ordered_home_blocks, snapshot
     layout=layout or (snapshot(revision) if revision else home_defaults())
     data = homepage_data(offset=offset)
     shown = {
         "notices": bool(data["announcements"]) or data["previous_offset"] is not None,
-        "events": bool(data["events"]) or not data["announcements"],
     }
-    return dict(data, intro=layout, landing=True, sections=[
+    sections = [
         block for block in ordered_home_blocks(layout["blocks"])
         if not block["hidden"] and shown.get(block["kind"], True)
-    ])
+    ]
+    if any(block["kind"] == "events" for block in sections):
+        from django.utils import timezone
+        from datetime import date
+        from apps.events.calendar import month_grid, CHURCH_TZ
+        now = timezone.now()
+        today = now.astimezone(CHURCH_TZ).date()
+        try:
+            day = date.fromisoformat(calendar_month)
+        except ValueError:
+            day = today
+        data["month"] = month_grid(day if today <= day and day.year <= 9998 else today, now)
+    return dict(data, intro=layout, landing=True, sections=sections)
 
 @require_safe
 def simple_page(request,code):

@@ -1,0 +1,23 @@
+{% url 'events' as events_url %}
+<div class="month-panel">
+  <div class="month-toolbar">
+    {% if month.previous %}<a aria-label="Предыдущий месяц" href="{% if landing and not preview %}?calendar_month={{ month.previous|date:'Y-m-d' }}#home-events{% else %}{{ events_url }}?day={{ month.previous|date:'Y-m-d' }}&amp;span=1&amp;category={{ month.category|urlencode }}#calendar{% endif %}">‹</a>{% endif %}
+    <strong>{{ month.first|date:"F Y"|capfirst }}</strong>
+    {% if month.following %}<a aria-label="Следующий месяц" href="{% if landing and not preview %}?calendar_month={{ month.following|date:'Y-m-d' }}#home-events{% else %}{{ events_url }}?day={{ month.following|date:'Y-m-d' }}&amp;span=1&amp;category={{ month.category|urlencode }}#calendar{% endif %}">›</a>{% endif %}
+    <a class="month-today" href="{{ events_url }}?day={{ month.today|date:'Y-m-d' }}&amp;span=1&amp;category={{ month.category|urlencode }}#schedule">Сегодня</a>
+  </div>
+  <div class="month-grid">
+    <b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>
+    {% for day,meeting in month.cells %}
+      {% if day.month != month.first.month or day < month.today %}<span class="month-muted">{{ day.day }}</span>
+      {% else %}
+      <a href="{{ events_url }}?day={{ day|date:'Y-m-d' }}&amp;span=1&amp;category={{ month.category|urlencode }}#schedule"
+         aria-label="{{ day|date:'j E Y' }}{% if meeting %}, встреч — {{ meeting.count }}{% endif %}"
+         {% if day == month.today %}aria-current="date"{% endif %}
+         {% if day == month.selected %}class="month-selected"{% endif %}>
+        <strong>{{ day.day }}</strong>{% if meeting %}<small>{{ meeting.title }}</small><i aria-hidden="true">{{ meeting.count }}</i>{% endif %}
+      </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

@@ -27,7 +27,7 @@ class CalendarTests(TestCase):
         stop = self.midnight + timedelta(days=30)
         self.meeting("just-inside", stop - timedelta(minutes=1))
         self.meeting("outside", stop)
-        with self.assertNumQueries(6):  # Includes the public banner strip.
+        with self.assertNumQueries(8):  # Includes the banner strip and stored/recurring month markers.
             result = self.client.get("/events/")
         self.assertEqual([x.event.slug for x in result.context["page_obj"]], ["continues", "just-inside"])
         self.assertContains(result, "5 октября 2030, 01:30")
@@ -50,6 +50,16 @@ class CalendarTests(TestCase):
         self.assertEqual(self.client.get("/events/", {"category": "private"}).status_code, 400)
         for params in ({"day": "9999-12-31"}, {"day": "2020-01-01"}, {"span": "120"}):
             self.assertEqual(self.client.get("/events/", params).status_code, 400)
+
+    def test_month_marks_only_public_overlapping_days(self):
+        self.meeting("overnight", self.now, self.midnight + timedelta(days=2))
+        self.meeting("hidden", self.now, show_in_calendar=False)
+        grid = calendar_context({})["month"]
+        cells = dict(grid["cells"])
+        self.assertEqual(cells[self.now.date()], {"title": "overnight", "count": 1})
+        self.assertEqual(cells[(self.now + timedelta(days=1)).date()]["count"], 1)
+        self.assertIsNone(cells[(self.now + timedelta(days=2)).date()])
+        self.assertNotIn("month", calendar_context({"view": "list"}))
 
     def test_service_and_reschedule(self):
         self.meeting("ongoing", self.now - timedelta(minutes=10), is_main_service=True)

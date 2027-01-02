@@ -1139,7 +1139,7 @@
   align-content: center;
   min-height: clamp(29rem, 76svh, 48rem);
 }
-.home-hero-intro::after {
+.home-hero-intro:has(> .home-hero-photo)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1161,6 +1161,8 @@
   text-wrap: balance;
 }
 .home-hero-intro .invitation { justify-content: center; }
+.hero-wordmark { width: clamp(8rem, 14vw, 12rem); height: auto; margin-bottom: clamp(1rem, 3vw, 2rem); }
+.home-hero-intro:has(> .home-hero-photo) .hero-copy > .button { align-self: center; }
 .home-hero-intro .eyebrow::before { content: none; }
 
 .home-service-grid {
@@ -1175,6 +1177,44 @@
 }
 
 .home-rail { display: none; }
+.month-panel {
+  margin-block: 1rem; padding: clamp(.55rem, 2vw, 1.65rem);
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.month-toolbar, .category-pills, .cal-switch {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .35rem;
+}
+.month-toolbar { margin-bottom: .8rem; }
+.month-toolbar > strong { font-size: clamp(1.05rem, 3vw, 1.55rem); padding-inline: .25rem; }
+.month-toolbar a, .cal-switch a, .category-pills a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding-inline: .8rem; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--navy); text-decoration: none;
+}
+.month-toolbar .month-today { margin-left: auto; }
+.month-toolbar a:not(.month-today) { font-size: 1.5rem; line-height: 1; }
+.cal-switch { margin-block: .8rem; }
+.cal-switch a[aria-current], .category-pills a[aria-current] { background: var(--navy); color: white; }
+.month-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: clamp(2px, .6vw, 8px); }
+.month-grid > b { text-align: center; color: var(--muted); font-size: .82rem; padding-block: .3rem; }
+.month-grid > a, .month-muted {
+  display: flex; flex-direction: column; align-items: start; gap: .25rem;
+  min-height: clamp(50px, 6vw, 88px); min-width: 0;
+  padding: clamp(.2rem, .7vw, .65rem); background: var(--surface-tint);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); text-decoration: none;
+  color: var(--navy); line-height: 1.25;
+}
+.month-grid > .month-muted { background: transparent; color: var(--muted); border-color: transparent; }
+.month-grid a:hover, .month-grid a:focus-visible, .month-grid .month-selected { border-color: var(--gold-ink); background: var(--gold-soft); }
+.month-grid a[aria-current="date"] strong { color: white; background: var(--navy); border-radius: 1rem; padding-inline: .35rem; }
+.month-grid small { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.month-grid i { font: 600 .72rem/1.2 var(--font-sans); color: var(--gold-ink); }
+.month-grid i::before { content: "● "; }
+@media (max-width: 640px) {
+  .month-grid small { display: none; }
+  .month-grid a, .month-muted { align-items: center; }
+}
 .landing :is(#home-top, #home-service, #home-events, #home-welcome, #home-life, #announcements, #site-footer) {
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }

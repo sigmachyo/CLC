@@ -139,7 +139,7 @@ class ConferenceDemo(TransactionTestCase):
             page.get_by_text("Льготный",exact=True).wait_for()
             show(page,"02-pricing")
             page.goto(origin+"/events/")
-            page.get_by_text("Конференция «Вместе»",exact=True).first.click()
+            page.locator(".meeting").get_by_role("link", name="Конференция «Вместе»", exact=True).first.click()
             show(page,"02-public")
             public_url=page.url
             page.get_by_text("Оформить тестовый заказ").click()

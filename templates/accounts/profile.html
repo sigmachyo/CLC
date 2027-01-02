@@ -6,6 +6,8 @@
 {% if email %}<p>{{ email }}</p>{% endif %}</div>
 <nav class="glass-actions" aria-label="Разделы кабинета">
   {% if guest_navigation %}<a class="button gold" href="{% url 'my_bookings' %}">Мои билеты и заказы</a>{% endif %}
+  <a href="{% url 'prayer_wall' %}#prayer-request">Молитва</a>
+  <a href="{% url 'verse' %}">Стих дня</a>
   <a href="#profile-data">Мои данные</a>
 </nav></header>
 <div class="account-overview">

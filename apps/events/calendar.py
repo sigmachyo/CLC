@@ -1,5 +1,7 @@
 """Calendar windows are local dates and half-open, even across a UTC day boundary."""
+from calendar import Calendar
 from datetime import datetime, time, timedelta
+from itertools import chain
 from urllib.parse import urlencode
 
 from django import forms
@@ -16,6 +18,39 @@ from django.db.models import Q
 def calendar_rows(now):
     return public_occurrences().filter(event__show_in_calendar=True, effective_end_at__gt=now,
         schedule_state__in=["scheduled", "cancelled"]).order_by("effective_start_at", "pk")
+
+
+def month_grid(day, now, category=""):
+    today = now.astimezone(CHURCH_TZ).date()
+    first = day.replace(day=1)
+    following = (first + timedelta(days=32)).replace(day=1)
+    start = max(today, first)
+    stop = datetime.combine(following, time.min, tzinfo=CHURCH_TZ)
+    filters = {"event__show_in_calendar": True}
+    if category:
+        filters.update(event__category__enabled=True, event__category__code=category)
+    rows = calendar_rows(now).filter(**filters, schedule_state="scheduled", effective_start_at__lt=stop,
+        effective_end_at__gt=datetime.combine(start, time.min, tzinfo=CHURCH_TZ))
+    intervals = rows.values_list("effective_start_at", "effective_end_at", "event__title").iterator()
+    computed = virtual(start - timedelta(days=7), following, filters=filters)
+    by_day = {}
+    for begin, end, title in chain(intervals, (
+        (row.effective_start_at, row.effective_end_at, row.event.title) for row in computed
+    )):
+        if end <= now:
+            continue
+        cursor = max(start, begin.astimezone(CHURCH_TZ).date())
+        last = min(following - timedelta(days=1), (end - timedelta(microseconds=1)).astimezone(CHURCH_TZ).date())
+        while cursor <= last:
+            entry = by_day.setdefault(cursor, {"title": title, "count": 0})
+            entry["count"] += 1
+            cursor += timedelta(days=1)
+    return {
+        "first": first, "today": today, "selected": day, "category": category,
+        "previous": max(today, (first - timedelta(days=1)).replace(day=1)) if first > today else None,
+        "following": following if following.year <= 9998 else None,
+        "cells": [(d, by_day.get(d)) for d in Calendar().itermonthdates(day.year, day.month)],
+    }
 
 
 class CalendarForm(forms.Form):
@@ -68,6 +103,12 @@ def calendar_context(params, now=None):
         window = sorted([*window, *computed], key=order)
     page = Paginator(window, 20).get_page(params.get("page"))
     query = {"span": span, "category": category}
+    context["mode_query"] = urlencode(dict(query, day=day, page=page.number))
+    list_view = params.get("view") == "list"
+    if list_view:
+        query["view"] = "list"
+    else:
+        context["month"] = month_grid(day, now, category)
     context.update(page_obj=page, start=day, end=stop.date() - timedelta(days=1),
                    current=urlencode(dict(query, day=day)),
                    following=urlencode(dict(query, day=stop.date())) if stop.year < 9999 else None,
@@ -80,10 +121,11 @@ def calendar_context(params, now=None):
             ("Сегодня", 0, 1), ("Завтра", 1, 1), ("7 дней", 0, 7), ("30 дней", 0, 30)
         ]
     ]
-    if day != today or span != 30 or category or page.number != 1:
-        context["calendar_origin"] = urlencode({
-            "cal_day": day, "cal_span": span, "cal_category": category, "cal_page": page.number,
-        })
+    if list_view or day != today or span != 30 or category or page.number != 1:
+        origin = dict(cal_day=day, cal_span=span, cal_category=category, cal_page=page.number)
+        if list_view:
+            origin["cal_view"] = "list"
+        context["calendar_origin"] = urlencode(origin)
     if not page.paginator.count:
         first = rows.filter(effective_start_at__gte=stop, schedule_state="scheduled").first()
         if stop.year < 9998:
@@ -114,4 +156,7 @@ def calendar_return(params):
             or span not in ("1", "7", "30") or len(category) > 60
             or not page.isascii() or not page.isdigit() or len(page) > 9 or int(page) < 1):
         return ""
-    return urlencode(dict(day=day, span=span, category=category, page=page))
+    query = dict(day=day, span=span, category=category, page=page)
+    if params.get("cal_view") == "list":
+        query["view"] = "list"
+    return urlencode(query)

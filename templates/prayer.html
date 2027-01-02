@@ -5,7 +5,7 @@
 <section class="prayer-intro"><div><h1>Попросить о молитве</h1>
 <p>Если вам нужна поддержка, напишите, о чём вы хотите попросить. Вашу просьбу прочитает молитвенная команда церкви.</p></div>
 <img src="{% static 'kclc/brand/community.jpg' %}" alt=""></section>
-<div class="prayer-columns"><section class="notice-card">
+<div class="prayer-columns"><section class="notice-card" id="prayer-request">
 <h2>Ваша просьба</h2>
 {% if request.user.is_authenticated %}
 <form method="post" class="account-form">{% csrf_token %}
@@ -14,7 +14,7 @@
 <label>{{ form.public_consent }} {{ form.public_consent.label }}</label>
 <button class="button">Передать молитвенной команде</button></form>
 {% else %}<p>Войдите в кабинет, чтобы передать просьбу команде и управлять её видимостью.</p><a class="button" href="{% url 'account_login' %}?from=prayer">Войти в кабинет</a>{% endif %}
-</section><section class="notice-card"><h2>Помолимся вместе</h2>
+</section><section class="notice-card" id="community-prayers"><h2>Помолимся вместе</h2>
 {% for item in wall %}<article><p class="prayer-text">{{ item.body }}</p><small>{{ item.approved_at|date:"j E" }}</small></article>
 {% empty %}<p>Пока здесь нет опубликованных просьб. На стене появляются только те, которыми автор разрешил поделиться и которые проверила команда.</p>{% endfor %}
 {% if wall.has_previous %}<a href="?page={{ wall.previous_page_number }}">Назад</a>{% endif %}

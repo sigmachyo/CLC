@@ -19,16 +19,16 @@
   <a href="#site-footer"><span>Контакты</span></a>
 </nav>
 {% endif %}
-<section id="home-top" tabindex="-1" class="hero home-hero{% if hero_announcement %} home-hero-announcement{% elif not live and not hero_event %} home-hero-intro{% endif %}">
+<section id="home-top" tabindex="-1" class="hero home-hero{% if hero_announcement %} home-hero-announcement{% elif not live %} home-hero-intro{% endif %}">
   {% if live %}{% include "components/live.html" %}
   {% elif hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
   {% elif hero_event %}
-  <div class="hero-copy"><p class="eyebrow">Церковь Христианской Жизни · Красноярск</p><h1>{{ hero_event.event.title }}</h1>
+  <div class="hero-copy"><img class="hero-wordmark" src="{% static 'kclc/brand/logo.webp' %}" width="164" height="49" alt="Церковь Христианской Жизни"><h1>{{ hero_event.event.title }}</h1>
     <p>{{ hero_event.effective_start_at|date:"j E, H:i" }}{% if hero_event.public_location %} · {{ hero_event.public_location.name }}{% endif %}</p>
     <a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% else %}
-    <div class="hero-copy"><p class="eyebrow">Красноярск</p><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p>
+    <div class="hero-copy"><img class="hero-wordmark" src="{% static 'kclc/brand/logo.webp' %}" width="164" height="49" alt=""><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p>
       <div class="invitation glass-actions">
         <a class="button gold" href="{% url 'live' %}">Смотреть онлайн</a>
         <a class="button watch" href="{% url 'visit' %}">Впервые у нас?</a>
@@ -64,6 +64,7 @@
 {% elif block.kind == "events" %}
 <section class="section" id="home-events" tabindex="-1" aria-labelledby="events-title">
   <div class="section-heading"><h2 id="events-title">{{ block.heading }}</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
+  {% include 'components/month_grid.html' %}
   {% for meeting in events %}{% include 'components/meeting.html' %}{% endfor %}
   {% if not events and not announcements %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endif %}
 </section>

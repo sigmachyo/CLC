@@ -12,6 +12,19 @@
 </header>
 {% if posters %}<section class="ahead" id="posters"><h2>Афиша</h2>{% include "components/posters.html" %}</section>{% endif %}
 <section id="calendar"><h2>Расписание встреч</h2>
+{% if not form.errors %}
+<nav class="cal-switch" aria-label="Вид календаря">
+  <a href="?{{ mode_query }}&amp;view=month#calendar"{% if month %} aria-current="true"{% endif %}>Календарь</a>
+  <a href="?{{ mode_query }}&amp;view=list#calendar"{% if not month %} aria-current="true"{% endif %}>Список</a>
+</nav>
+{% if month %}
+{% if categories %}<nav class="category-pills" aria-label="Категории мероприятий">
+<a href="?day={{ start|date:'Y-m-d' }}&amp;span={{ form.span.value }}#calendar"{% if not selected_category %} aria-current="true"{% endif %}>Все</a>
+{% for code,label in categories %}<a href="?day={{ start|date:'Y-m-d' }}&amp;span={{ form.span.value }}&amp;category={{ code|urlencode }}#calendar"{% if selected_category == label %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>{% endif %}
+{% include 'components/month_grid.html' %}
+{% endif %}
+{% endif %}
 {% if periods %}
 <nav class="periods" aria-label="Быстрый выбор периода">
 {% for label,query,active in periods %}
@@ -22,6 +35,7 @@
 <details class="calendar-options"{% if form.errors %} open{% endif %}>
   <summary>Выбрать дату{% if categories %} и категорию{% endif %}{% if selected_category %}<span>{{ selected_category }}</span>{% endif %}</summary>
   <form class="calendar-filter account-form" method="get" action="#calendar">
+    {% if request.GET.view == 'list' %}<input type="hidden" name="view" value="list">{% endif %}
     <div>{{ form.day.label_tag }}{{ form.day }}{{ form.day.errors }}</div>
     <div>{{ form.span.label_tag }}{{ form.span }}{{ form.span.errors }}</div>
     {% if categories or form.category.errors %}<div>{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>{% endif %}
