@@ -35,8 +35,7 @@ def listing(request,kind=""):
     page = Paginator(rows.prefetch_related(sources_with_previews()), 12).get_page(request.GET.get("page"))
     for item in page:
         item.preview_image = cover_path(item.preview_sources)
-        if item.kind != Material.Kind.PODCAST:
-            item.quick_video = next(filter(None, map(embed, item.preview_sources)), "")
+        item.quick_embed = next(filter(None, map(embed, item.preview_sources)), "")
     shelves = []
     for code, label in Material.Kind.choices:
         items = [item for item in page if item.kind == code]

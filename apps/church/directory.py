@@ -135,4 +135,4 @@ def public_directory(request):
     if request.path.startswith(("/staff/", "/manage/", "/accounts/")) and not request.path.startswith("/staff/pages/visit/"):
         return {}
     return {"contacts": ContactPoint.objects.filter(approved=True, withdrawn_at=None,
-        verified_at__isnull=False).order_by("position", "pk")[:12]}
+        verified_at__isnull=False, direct_groups__isnull=True).order_by("position", "pk")[:12]}

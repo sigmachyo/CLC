@@ -30,7 +30,7 @@
 <a class="skip" href="#main">К содержанию</a>
 {% include "components/navigation.html" %}
 {% if conference_demo %}<aside class="sandbox-ribbon"><div class="shell"><p>Тестовый стенд · Оплата и почта работают в симуляторе</p></div></aside>{% endif %}
-<main id="main" class="shell">{% block content %}{% endblock %}</main>
+<main id="main" class="shell" tabindex="-1">{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div class="shell">
     <div class="footer-inner">
@@ -61,7 +61,10 @@
           <a href="{% url 'about' %}">О церкви</a>
           <a href="{% url 'visit' %}">Контакты</a>
           {% if guest_navigation %}<a href="{% url 'guest_tickets' %}">Найти билеты</a>{% endif %}
-          {% if public_nav %}<a href="{% url 'policies' %}">Правовая информация</a>{% endif %}
+          {% if public_nav %}<a href="{% url 'groups' %}">Домашние группы</a>
+          <a href="{% url 'ministries' %}">Служения</a>
+          <a href="{% url 'library' %}?kind=podcast">Подкасты</a>
+          <a href="{% url 'verse' %}">Стих дня</a>{% endif %}
         </nav>
       </div>
     </div>

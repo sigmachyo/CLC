@@ -358,3 +358,15 @@
   margin-top: 0;
 }
 
+
+.workspace-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(1.25rem,4vw,3rem); color: white; background: #203348; border-radius: var(--radius); margin-bottom: 1.25rem; }
+.workspace-heading h1 { color: inherit; font-size: clamp(2rem,4vw,3.8rem); margin: 0; }
+.workspace-heading p { color: #e0e6ec; overflow-wrap: anywhere; margin: .5rem 0 0; }
+.workspace-heading > div { min-width: 0; }
+.account-settings { margin: 1.5rem 0; border-block: 1px solid var(--line); padding: 1rem 0; }
+.account-settings summary { cursor: pointer; font-weight: 650; }
+.account-settings[open] summary { margin-bottom: 1rem; }
+.payment-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: .75rem; }
+.payment-totals div { padding: 1rem; border-radius: .85rem; background: #edf2f5; }
+.payment-totals dt { font-size: .9rem; }
+.payment-totals dd { margin: .4rem 0 0; font-size: 1.4rem; font-weight: 700; }

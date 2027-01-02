@@ -11,7 +11,7 @@
     <h1>Встреча недоступна</h1><p>Выберите действующую встречу перед публикацией.</p>
   {% else %}
     {% if revision.featured %}
-      <section class="hero">{% include "components/notice_hero.html" with a=item preview=True %}</section>
+      <section class="hero notice-preview-hero">{% include "components/notice_hero.html" with a=item preview=True %}</section>
     {% else %}<h1>Карточка объявления</h1>{% endif %}
     {% include "components/announcement.html" with a=item preview=True %}
     {% if not item.event_id %}

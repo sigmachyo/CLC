@@ -6,7 +6,7 @@ from django.views.decorators.http import require_http_methods, require_GET
 
 from apps.accounts.editorial import editor
 from apps.accounts.staff import protected, session_id
-from .editorial import change, CAPS, snapshot, HOME_SECTIONS, home_defaults
+from .editorial import change, CAPS, snapshot, HOME_SECTIONS, home_defaults, ordered_home_blocks
 from .models import Page, PageBlock, PageSchedule, PageAudit
 from .views import info_context
 
@@ -83,12 +83,14 @@ def page(request, code):
     if code=="home":
         form.fields["title"].label="Заголовок приглашения (до 100 знаков)"
         form.fields["body"].label="Приглашение без эфира и баннера (до 350 знаков)"
-        blocks=HomeBlocks(posted,initial=data["blocks"],prefix="blocks")
+        blocks=HomeBlocks(posted,initial=ordered_home_blocks(data["blocks"]),prefix="blocks")
     else:
         blocks=Blocks(posted, initial=data["blocks"], prefix="blocks")
     for block in blocks:
         block.fields["ORDER"].label = "Порядок"
         if code=="home":
+            block.fields["ORDER"].disabled = True
+            block.fields["ORDER"].widget = forms.HiddenInput()
             block.section=HOME_SECTIONS.get(block.initial.get("kind"))
             if block.initial.get("kind")!="welcome":
                 block.fields["text"].widget=forms.HiddenInput()

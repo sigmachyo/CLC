@@ -11,8 +11,8 @@
         {% if item.speaker %}<p>{{ item.speaker }}</p>{% endif %}
         {% if item.recorded %}<p>{{ item.recorded }}</p>{% elif item.catalog.original_publication %}<p>Опубликовано {{ item.catalog.original_publication|date:"j E Y" }}</p>{% endif %}
       </a>
-{% if item.quick_video %}
-  <button class="record-play" type="button" data-quick-video="{{ item.quick_video }}"
-    aria-label="Смотреть видео «{{ item.title }}»" aria-haspopup="dialog" hidden>▶</button>
+{% if item.quick_embed %}
+  <button class="record-play" type="button" data-quick-embed="{{ item.quick_embed }}" data-kind="{{ item.kind }}"
+    aria-label="{% if item.kind == 'podcast' %}Слушать выпуск{% else %}Смотреть видео{% endif %} «{{ item.title }}»" aria-haspopup="dialog" hidden>▶</button>
 {% endif %}
 </div>

@@ -29,7 +29,7 @@
     {% else %}<img class="home-hero-photo" src="{% static 'kclc/brand/hero.webp' %}" alt="" fetchpriority="high">{% endif %}
   {% endif %}
 </section>
-{% if live %}{% include "components/player.html" with sources=live.sources title=live.title %}{% endif %}
+{% if live %}<div id="broadcast-player">{% include "components/player.html" with sources=live.sources title=live.title %}</div>{% endif %}
 {% for block in sections %}
 {% if block.kind == "service" %}
 <section class="section" aria-labelledby="worship-title">

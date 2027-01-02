@@ -5,6 +5,7 @@
   let openedHere = false;
   function sync() {
     const active = location.hash === "#site-menu";
+    trigger.setAttribute("aria-expanded", String(active));
     for (const element of document.querySelectorAll(".header-inner, main, footer, .skip")) {
       element.inert = active;
     }

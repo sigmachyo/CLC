@@ -24,6 +24,11 @@ HOME_SECTIONS = {
 }
 
 
+def ordered_home_blocks(blocks):
+    by_kind = {block["kind"]: block for block in blocks}
+    return [by_kind[kind] for kind in HOME_SECTIONS if kind in by_kind]
+
+
 def home_defaults():
     return dict(title="Церковь Христианской Жизни",
           body="Собираемся вместе, чтобы молиться, петь и читать Библию. Будем рады познакомиться.",

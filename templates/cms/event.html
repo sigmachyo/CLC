@@ -83,6 +83,7 @@
             {% endif %}
           {% endif %}
           {% if meeting.pk in desk_ids %}<a class="button" href="{% url 'desk' meeting.public_id %}">Открыть стойку</a>{% endif %}
+          {% if meeting.pk in assignable_ids %}<a href="{% url 'staff_manage' %}?desk={{ meeting.public_id }}">Назначить помощника на стойку</a>{% endif %}
           {% if admission_access and meeting.pk %}<a href="{% url "cms_admission" meeting.public_id %}">Настроить регистрацию</a>{% endif %}
           <p>{% include 'components/meeting_time.html' %} · {{ meeting.get_schedule_state_display }}</p>
           {% if can_change and event.status == "published" and meeting.schedule_state != "cancelled" %}<a href="{% url "cms_exception" event.slug meeting.cms_reference %}">Изменить эту встречу</a>{% endif %}

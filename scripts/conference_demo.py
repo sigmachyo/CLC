@@ -4,12 +4,10 @@ import os
 import select
 import sys
 import secrets
+import pyotp
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 from pathlib import Path
 
-import zxingcpp
-from PIL import Image
 from django.core import mail
 from django.db import connections
 from django.test import TransactionTestCase, override_settings
@@ -75,7 +73,7 @@ class ConferenceDemo(TransactionTestCase):
         EmailIdentity.objects.create(account=owner, email=email, verified_at=timezone.now())
         staff = StaffAccess.objects.create(account=owner, factor_type="webauthn")
         for cap in ("content.view","registration.view","finance.view","finance.reconcile","pricing.manage","registration.manage",
-                    "event.manage","event.publish"):
+                    "event.manage","event.publish","access.manage"):
             PermissionGrant.objects.create(staff=staff, scope_type="global", capability=cap,
                                             valid_from=timezone.now(), delegable=False)
         from apps.events.models import EventCategory
@@ -84,8 +82,7 @@ class ConferenceDemo(TransactionTestCase):
             browser = p.chromium.launch(headless=not interactive, executable_path=os.getenv("CHROMIUM_PATH", "/usr/bin/chromium"))
             page = browser.new_page(ignore_https_errors=True, viewport={"width": 1366, "height": 844})
             page.set_default_timeout(5000)
-            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/")
-                       else route.abort())
+            page.route(lambda url: not url.startswith(origin + "/"), lambda route: route.abort())
             cdp = page.context.new_cdp_session(page)
             cdp.send("WebAuthn.enable")
             spec = {"options": {
@@ -106,7 +103,7 @@ class ConferenceDemo(TransactionTestCase):
             show(page,"01-tablet")
             page.set_viewport_size({"width":1366,"height":844})
             first = timezone.localtime() + datetime.timedelta(hours=2)
-            page.goto(origin+"/staff/events/new/")
+            page.get_by_role("link", name="Создать мероприятие", exact=True).click()
             page.fill("[name=title]","Конференция «Вместе»")
             page.fill("[name=description]","Только локальная проверка")
             page.fill("[name=online_description]","Тест")
@@ -151,21 +148,21 @@ class ConferenceDemo(TransactionTestCase):
             def guest_order(email, walkthrough=False):
                 payer=browser.new_page(ignore_https_errors=True, viewport={"width":390,"height":844})
                 payer.set_default_timeout(5000)
-                payer.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+                payer.route(lambda url: not url.startswith(origin + "/"), lambda route: route.abort())
                 payer.goto(paid_start)
                 self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Контакты")
-                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                show(payer, "02-contact")
                 payer.fill("[name=email]",email)
                 payer.fill("[name=quantity]","2")
                 payer.get_by_text("Получить тестовый код").click()
                 payer.locator("[name=code]").wait_for()
                 self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Код")
-                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                show(payer, "02-email-code")
                 payer.fill("[name=code]",mail.outbox[-1].body.split()[-1])
                 payer.get_by_text("Подтвердить почту").click()
                 payer.fill("[name=person-0-first_name]","Пример")
                 self.assertEqual(payer.locator(".booking-steps [aria-current]").inner_text(), "Тарифы")
-                self.assertTrue(payer.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                show(payer, "02-terms")
                 payer.fill("[name=person-0-last_name]","Проверка")
                 payer.fill("[name=person-1-first_name]","Второй")
                 payer.fill("[name=person-1-last_name]","Участник")
@@ -202,7 +199,7 @@ class ConferenceDemo(TransactionTestCase):
             payer.get_by_text("Билет участника 2",exact=True).click()
             qr=payer.locator("img.ticket-qr")
             qr.evaluate("img => img.decode()")
-            token=zxingcpp.read_barcode(Image.open(BytesIO(qr.screenshot()))).text
+            ticket_image = qr.screenshot()
             show(payer,"05-ticket")
             guest = browser.new_page(ignore_https_errors=True, viewport={"width":320,"height":640})
             guest.set_default_timeout(5000)
@@ -213,6 +210,10 @@ class ConferenceDemo(TransactionTestCase):
             guest.locator("main button[type=submit]").first.click()
             guest.get_by_text("Мои билеты и заказы",exact=True).click()
             guest.get_by_text("Пока нет сохранённых записей.",exact=True).wait_for()
+            guest.goto(origin+"/account/")
+            show(guest, "account-profile")
+            guest.get_by_role("link", name="Мои билеты и заказы", exact=True).click()
+            guest.wait_for_url(origin+"/profile/bookings/")
             guest.goto(paid_start)
             guest.get_by_text("Продолжить с аккаунтом",exact=True).click()
             guest.fill("[name=person-0-first_name]","Тест")
@@ -273,21 +274,43 @@ class ConferenceDemo(TransactionTestCase):
             payer.reload()
             payer.locator("main .time").filter(has_text=(first+datetime.timedelta(minutes=30)).strftime("%H:%M")).wait_for()
             show(payer,"11-updated")
-            def grant_desk():
-                row=Ticket.objects.first().participant.booking.admission.occurrence
-                for cap in ("checkin.scan","checkin.lookup"):
-                    PermissionGrant.objects.create(staff=staff,capability=cap,scope_type="occurrence",
-                        occurrence=row,valid_from=timezone.now(),valid_until=timezone.now()+datetime.timedelta(hours=1))
-            database(grant_desk)
             page.set_viewport_size({"width":390,"height":844})
             page.goto(event_url)
-            page.get_by_text("Открыть стойку", exact=True).click()
-            page.wait_for_url(origin+"/manage/events/*/desk/")
+            page.get_by_text("Назначить помощника на стойку", exact=True).click()
+            assignment_url = page.url
+            self.assertEqual(page.locator("[name=source_id] option").count(), 1)
+            page.fill("[name=email]", "guest@example.invalid")
+            page.locator("[name=confirmed]").check()
+            page.get_by_text("Проверить изменение", exact=True).click()
+            page.get_by_text("Подтвердить изменение", exact=True).click()
+            page.get_by_text("Изменение сохранено", exact=True).wait_for()
+            scanner = browser.new_page(ignore_https_errors=True, viewport={"width":390,"height":844})
+            scanner.goto(origin+"/staff/login/")
+            scanner.fill("[name=email]", "guest@example.invalid")
+            scanner.fill("[name=password]", member_password)
+            scanner.locator("main button").click()
+            secret = scanner.locator("main code").inner_text().strip()
+            scanner.fill("[name=code]", pyotp.TOTP(secret).now())
+            scanner.get_by_text("Подтвердить", exact=True).click()
+            scanner.get_by_role("link", name="Открыть стойку · Конференция «Вместе»").click()
+            scanner.wait_for_url(origin+"/manage/events/*/desk/")
             for name,label in (("12-entry","Вход отмечен"),("13-repeat","Вход уже отмечен")):
-                page.fill("[name=code]",token)
-                page.get_by_text("Проверить и отметить вход",exact=True).click()
-                page.get_by_text(label,exact=True).wait_for()
-                show(page,name)
+                scanner.locator("#camera").wait_for(state="visible")
+                scanner.locator("#camera-photo").set_input_files({
+                    "name": "ticket.png", "mimeType": "image/png", "buffer": ticket_image,
+                })
+                scanner.get_by_text(label,exact=True).wait_for()
+                show(scanner,name)
+            desk_url = scanner.url
+            page.goto(assignment_url)
+            page.fill("[name=email]", "guest@example.invalid")
+            page.select_option("[name=revoke]", "1")
+            page.select_option("[name=reason]", "ended")
+            page.locator("[name=confirmed]").check()
+            page.get_by_text("Проверить изменение", exact=True).click()
+            page.get_by_text("Подтвердить изменение", exact=True).click()
+            page.get_by_text("Изменение сохранено", exact=True).wait_for()
+            self.assertEqual(scanner.goto(desk_url).status, 403)
             page.goto(event_url)
             page.get_by_text("Настроить регистрацию").click()
             page.get_by_text("Список участников").click()

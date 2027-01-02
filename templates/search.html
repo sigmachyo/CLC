@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Поиск — kclc{% endblock %}
 {% block content %}
-<section class="reading account-panel">
+<section class="reading account-panel search-page">
   <h1>Поиск</h1>
   <form class="account-form" method="post" action="{% url 'search' %}" role="search">
     {% csrf_token %}
-    {{ form.q.as_field_group }}
-    {{ form.section.as_field_group }}
+    <div>{{ form.q.as_field_group }}</div>
+    <div>{{ form.section.as_field_group }}</div>
     {{ form.page.errors }}
     <button class="button">Найти</button>
     <a rel="noreferrer" href="{% url 'search' %}">Очистить</a>
@@ -24,9 +24,9 @@
         {% endif %}
         {% if hit.excerpt %}<p>{{ hit.excerpt }}</p>{% endif %}
       </article>
-    {% empty %}<p>Ничего не найдено. Попробуйте другое слово или раздел.</p>{% endfor %}
+    {% empty %}<p class="empty">Ничего не найдено. Попробуйте другое слово или раздел.</p>{% endfor %}
     {% if previous or following %}
-      <form class="account-form" method="post" action="{% url 'search' %}">
+      <form class="pagination" method="post" action="{% url 'search' %}">
         {% csrf_token %}{{ form.q.as_hidden }}{{ form.section.as_hidden }}
         {% if previous %}<button class="button" name="page" value="{{ previous }}">Назад</button>{% endif %}
         {% if following %}<button class="button" name="page" value="{{ following }}">Дальше</button>{% endif %}

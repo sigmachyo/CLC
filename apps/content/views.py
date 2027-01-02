@@ -20,10 +20,10 @@ def home(request):
 
 
 def home_context(revision=None,offset=0,layout=None):
-    from .editorial import home_defaults,snapshot
+    from .editorial import home_defaults, ordered_home_blocks, snapshot
     layout=layout or (snapshot(revision) if revision else home_defaults())
     return dict(homepage_data(offset=offset),intro=layout, landing=True,
-        sections=[block for block in layout["blocks"] if not block["hidden"]])
+        sections=[block for block in ordered_home_blocks(layout["blocks"]) if not block["hidden"]])
 
 @require_safe
 def simple_page(request,code):

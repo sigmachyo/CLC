@@ -2,6 +2,7 @@
 {% block title %}Запись — kclc{% endblock %}
 {% block content %}
 <section class="reading account-panel booking-panel">
+  <a class="back" href="{% url 'event_detail' policy.occurrence.event.slug %}?occurrence={{ policy.occurrence.public_id }}">← К мероприятию</a>
   {% include "registration/progress.html" with stage="contact" account=member %}
   <a href="{% url "guest_find" %}">Найти мои билеты</a>
   <p>{% if paid %}Тестовый заказ{% else %}Бесплатно{% endif %}</p>

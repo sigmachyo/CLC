@@ -11,7 +11,7 @@
   <a class="back calendar-back" href="{% url 'events' %}{% if calendar_return %}?{{ calendar_return }}#schedule{% endif %}">← Мероприятия</a><h1>{{ event.title }}</h1>
   <div class="event-columns">
   <div class="event-story">
-  {% include "components/event_cover.html" with a=event %}
+  <div class="poster-frame" data-poster>{% include "components/event_cover.html" with a=event %}</div>
   {% if event.summary %}<p class="lead">{{ event.summary }}</p>{% endif %}
   {{ event.description|linebreaks }}
   </div>
@@ -25,16 +25,15 @@
     {% if event.online_description %}<p>Онлайн · {{ event.online_description }}</p>{% endif %}
   {% else %}<p>Ближайшая дата уточняется.</p>{% endif %}
   {% if occurrence.schedule_state == "scheduled" and not ended %}
-  <p>{{ event.get_registration_mode_display }}</p>
+  <h2 class="participation-heading">Участие</h2><p>{{ event.get_registration_mode_display }}</p>
   {% if rates %}
-    <div class="rate-list">
-      {% for rate in rates %}<div class="rate-item"><p>{{ rate.title }} · {{ rate.label }} · {{ rate.terms }}</p></div>{% endfor %}
-    </div>
-    <a class="button gold" href="{% url 'guest_start' occurrence.public_id %}">Оформить тестовый заказ</a>
-  {% elif signup %}<p><a href="{% url "guest_find" %}">Найти мои билеты</a></p><a class="button gold" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
+    <ul class="event-rates">{% for rate in rates %}<li><strong>{{ rate.title }}</strong><span>{{ rate.label }}</span>{% if rate.terms %}<small>{{ rate.terms }}</small>{% endif %}</li>{% endfor %}</ul>
+    <a class="button" href="{% url 'guest_start' occurrence.public_id %}">Оформить тестовый заказ</a>
+  {% elif signup %}<p><a href="{% url "guest_find" %}">Найти мои билеты</a></p><a class="button" href="{% url "guest_start" occurrence.public_id %}">Записаться бесплатно</a>{% elif event.registration_mode != "none" %}<p class="notice">Онлайн-оформление пока недоступно.</p>{% endif %}
   {% endif %}
   </aside>
   </div>
 </article>
+{% if event.cover.available %}<script defer src="{% static 'kclc/js/poster.js' %}"></script>{% endif %}
 {% if occurrence.public_location.public_address %}<script defer src="{% static 'kclc/js/address.js' %}"></script>{% endif %}
 {% endblock %}

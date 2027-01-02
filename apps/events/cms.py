@@ -175,6 +175,7 @@ def edit(request, slug=None):
     from django.conf import settings
     admission_access = False
     desk_ids = set()
+    assignable_ids = set()
     rights = {}
     if settings.ENABLE_REGISTRATION_SANDBOX and event and event.registration_mode in ("free","paid"):
         session,rights = editor(key, [*CAPS,"registration.manage","registration.view","pricing.manage","finance.view"], event_id=event.pk)
@@ -185,6 +186,14 @@ def edit(request, slug=None):
             capability__in=desk_caps, scope_type="occurrence", occurrence__event=event,
             occurrence__admission__ticketed=True, occurrence__admission__checkin_end__gt=timezone.now()
         ).values_list("occurrence_id", flat=True))
+        if desk_ids:
+            from apps.accounts import grants as delegation
+            now = timezone.now()
+            manager = delegation.manager(key, now)
+            if manager:
+                assignable_ids = set(delegation.sources(manager, now).filter(
+                    capability="checkin.scan", occurrence_id__in=desk_ids, scope_type="occurrence"
+                ).values_list("occurrence_id", flat=True))
     if fixed and event.kind != "recurring":
         meetings = meetings.select_related("admission")
     from apps.content.covers import Upload
@@ -194,7 +203,7 @@ def edit(request, slug=None):
         "roster_access":"registration.view" in rights,
         "pricing_access":settings.ENABLE_FINANCE_SANDBOX and "pricing.manage" in rights,
         "payments_access":settings.ENABLE_FINANCE_SANDBOX and "finance.view" in rights,
-        "desk_ids":desk_ids, "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
+        "desk_ids":desk_ids, "assignable_ids": assignable_ids, "admission_access":admission_access, "meetings": Paginator(meetings, 20).get_page(request.GET.get("meetings")),
         "history": Paginator(history, 20).get_page(request.GET.get("page")),
         "can_change": bool(event and (
             (event.registration_mode == "none" and ("event.cancel" in grants or {"event.manage", "event.publish"} <= grants.keys()))

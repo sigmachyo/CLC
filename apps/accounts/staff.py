@@ -190,6 +190,14 @@ def manage(request):
     form = GrantForm(request.POST if request.method == "POST" else None)
     choices = []
     sources = grants.sources(session, now).select_related("event", "occurrence__event")
+    if "desk" in request.GET:
+        try:
+            meeting_id = UUID(request.GET["desk"])
+        except ValueError:
+            raise Http404
+        sources = sources.filter(capability="checkin.scan", scope_type="occurrence", occurrence__public_id=meeting_id)
+        if not sources.exists():
+            raise Http404
     for source in sources.order_by("capability", "pk")[:100]:
         choices.append((source.pk, grants.permission_label(source)))
     form.fields["source_id"].choices = choices

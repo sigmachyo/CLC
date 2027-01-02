@@ -1082,3 +1082,13 @@
     grid-column: 1 / -1;
   }
 }
+
+.participation-heading { font-size: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.event-rates { list-style: none; padding: 0; }
+.event-rates li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+.event-rates small { grid-column: 1/-1; }
+.broadcast-banner { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius); margin: 1.5rem 0; background: #192237; color: white; }
+.broadcast-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; z-index: -2; }
+.broadcast-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #121b2ded, #121b2d8a 70%, #121b2d50); }
+.broadcast-banner > div { padding: clamp(24px, 6vw, 78px); }
+.broadcast-banner h1 { color: inherit; }

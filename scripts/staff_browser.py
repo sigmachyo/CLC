@@ -6,8 +6,9 @@ import ssl
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+from socketserver import ThreadingMixIn
 from tempfile import TemporaryDirectory
-from wsgiref.simple_server import make_server, WSGIRequestHandler
+from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -25,6 +26,20 @@ from apps.accounts.tests import SANDBOX
 class Quiet(WSGIRequestHandler):
     def log_message(self, *args):
         pass
+
+
+class BrowserServer(ThreadingMixIn, WSGIServer):
+    daemon_threads = True
+    request_queue_size = 32
+
+    def process_request_thread(self, request, client_address):
+        try:
+            request.settimeout(10)
+            secured = self.tls.wrap_socket(request, server_side=True)
+        except OSError:
+            request.close()
+            return
+        super().process_request_thread(secured, client_address)
 
 
 @contextmanager
@@ -56,8 +71,8 @@ def local_https(*,with_ca=False):
         environ["HTTPS"] = "on"
         environ["wsgi.url_scheme"] = "https"
         return handler(environ, start)
-    with make_server("127.0.0.1", 0, app, handler_class=Quiet) as server:
-        server.socket = tls.wrap_socket(server.socket, server_side=True)
+    with make_server("127.0.0.1", 0, app, server_class=BrowserServer, handler_class=Quiet) as server:
+        server.tls = tls
         origin = f"https://localhost:{server.server_port}"
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

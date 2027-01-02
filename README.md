@@ -1,6 +1,18 @@
 # kclc · разработка 2.2
 
-Ветка development/kclc-2.2 продолжает 79c43ff. [Кликабельный стенд](docs/demo-72.md) · [ТЗ 2.2](docs/kclc_TZ_development_v2.2.md) · [Проверки](docs/implementation-status.md) · [Внешние условия](docs/gates-2.2.md). · [Готовность к пилоту](docs/readiness-2.2.md)
+Актуальная ветка интерфейса и приложения — `redesign/kclc-2.2-unified`. После крупных изменений сверяйте и обновляйте именно её. [ТЗ 2.2](docs/kclc_TZ_development_v2.2.md) · [Состояние](docs/implementation-status.md) · [Матрица приёмки](docs/page-acceptance-status.md)
+
+## Интерактивный стенд
+
+На Windows из корня ветки с Python 3.12:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe local_demo.py
+```
+
+Это наполненный HTTPS-стенд на [localhost:8443](https://localhost:8443/). Памятка с тестовыми аккаунтами создаётся в `private/local-interactive/accounts-local.html`. Браузер должен доверять сформированному локальному сертификату для сценариев с ключами доступа. Для существующей локальной MySQL с сохранёнными заказами запустите `local_demo.py --workstation` после запуска выделенной БД. [Настройка Windows и MySQL](docs/windows-local-2.2.md)
 
 ## Локальный запуск (чистая тестовая БД)
 
@@ -12,8 +24,7 @@ python manage.py migrate --noinput
 python manage.py test
 python manage.py runserver 127.0.0.1:8000
 ```
-
-Windows: активируйте .venv через .venv\Scripts\activate. Адрес http://127.0.0.1:8000/. Пустой старт намеренный: не выдумываем адреса, людей, даты или контакты. Служебный /healthz/ проверяет подключение к БД. Настройки development поддерживают локальную SQLite для быстрых функциональных тестов, либо PostgreSQL через DB_*; полноценная проверка блокировок и индексов обязательна на PostgreSQL. В production SQLite исключена.
+Этот запуск использует пустую локальную БД. Публичный показ с данными запускается командой `python showcase.py` на [localhost:8000](http://localhost:8000/). Проверка базы доступна по адресу `/healthz/`.
 
 ## Документация
 

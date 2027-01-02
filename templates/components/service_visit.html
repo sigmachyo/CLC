@@ -1,10 +1,13 @@
 {% if service %}
   <div class="service-visit">
-    <div><p>{% include "components/meeting_time.html" with meeting=service %} · Красноярск</p>
-    {% if service.public_location %}<strong>{{ service.public_location.name }}</strong>
-      {% if service.public_location.public_address %}{% include "components/address.html" with address=service.public_location.public_address %}{% endif %}
-    {% else %}<p>Место встречи уточняется.</p>{% endif %}</div>
-    <a href="{% url 'event_detail' service.event.slug %}?{{ service.link_query }}">О богослужении →</a>
+    <div class="service-info">
+      <div class="date" aria-hidden="true"><span>{{ service.effective_start_at|date:"j" }}</span><small>{{ service.effective_start_at|date:"E" }}</small></div>
+      <div class="service-meta"><p>{% include "components/meeting_time.html" with meeting=service %} · Красноярск</p>
+      {% if service.public_location %}<strong>{{ service.public_location.name }}</strong>
+        {% if service.public_location.public_address %}{% include "components/address.html" with address=service.public_location.public_address %}{% endif %}
+      {% else %}<p>Место встречи уточняется.</p>{% endif %}</div>
+    </div>
+    <a class="button secondary" href="{% url 'event_detail' service.event.slug %}?{{ service.link_query }}">О богослужении →</a>
   </div>
 {% else %}
   <div class="service-visit"><p>Дата ближайшего богослужения уточняется.</p>
