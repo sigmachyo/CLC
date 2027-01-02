@@ -8,8 +8,8 @@
 
   /* ── Brand Palette: Midnight Gold ── */
   --navy-deep: #0f1221;
-  --navy: #171a2d;
-  --navy-soft: #222742;
+  --navy: #1a1f36;
+  --navy-soft: #252b48;
   --navy-hover: #2c3358;
   --navy-tint: #eef0f6;
 
@@ -22,12 +22,12 @@
   --gold-ink: #825b10;
 
   /* ── Neutral Editorial Surfaces ── */
-  --bg: #f8f6f1;
+  --bg: #f5f0e8;
   --bg-warm: #f1ece2;
   --surface: #ffffff;
   --surface-tint: #fbfaf6;
-  --ink: #171a2d;
-  --ink-secondary: #34394d;
+  --ink: #1a1f36;
+  --ink-secondary: #3d4260;
   --muted: #525665;
   --line: #e2dfd7;
   --line-strong: #c7c3b8;
@@ -93,7 +93,7 @@
   --shadow-gold: 0 8px 24px -8px rgba(201, 168, 76, 0.42);
 
   /* ── Glass & Motion ── */
-  --glass-navy: rgba(23, 26, 45, 0.92);
+  --glass-navy: rgba(18, 24, 38, 0.88);
   --glass-light: rgba(255, 255, 255, 0.94);
   --glass-border: rgba(255, 255, 255, 0.12);
   --ease-spring: cubic-bezier(0.25, 1, 0.5, 1);

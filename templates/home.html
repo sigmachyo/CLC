@@ -10,7 +10,16 @@
 <p class="notice">Предпросмотр версии №{{ revision.version_number }}. Расписание и контакты актуальны на момент просмотра.</p>
 {% endif %}
 {% if phone %}<div class="preview-phone">{% endif %}
-<section class="hero home-hero{% if hero_announcement %} home-hero-announcement{% endif %}">
+{% if not preview %}
+<nav class="home-rail" aria-label="Разделы главной страницы">
+  <a href="#home-top"><span>Начало</span></a>
+  {% for block in sections %}
+  <a href="{% if block.kind == 'notices' %}#announcements{% else %}#home-{{ block.kind }}{% endif %}"><span>{{ block.heading }}</span></a>
+  {% endfor %}
+  <a href="#site-footer"><span>Контакты</span></a>
+</nav>
+{% endif %}
+<section id="home-top" tabindex="-1" class="hero home-hero{% if hero_announcement %} home-hero-announcement{% elif not live and not hero_event %} home-hero-intro{% endif %}">
   {% if live %}{% include "components/live.html" %}
   {% elif hero_announcement %}
   {% include "components/notice_hero.html" with a=hero_announcement %}
@@ -20,8 +29,10 @@
     <a class="button gold" href="{% url 'event_detail' hero_event.event.slug %}?{{ hero_event.link_query }}">О мероприятии</a></div>
   {% else %}
     <div class="hero-copy"><p class="eyebrow">Красноярск</p><h1>{{ intro.title }}</h1><p>{{ intro.body }}</p>
-      <div class="invitation glass-actions"><a class="button gold" href="{% url 'visit' %}">Впервые у нас?</a>
-      <a class="button watch" href="{% url 'live' %}">Смотреть онлайн</a></div>
+      <div class="invitation glass-actions">
+        <a class="button gold" href="{% url 'live' %}">Смотреть онлайн</a>
+        <a class="button watch" href="{% url 'visit' %}">Впервые у нас?</a>
+      </div>
     </div>
   {% endif %}
   {% if not hero_announcement %}
@@ -32,13 +43,15 @@
 {% if live %}<div id="broadcast-player">{% include "components/player.html" with sources=live.sources title=live.title %}</div>{% endif %}
 {% for block in sections %}
 {% if block.kind == "service" %}
-<section class="section" aria-labelledby="worship-title">
+<section class="section" id="home-service" tabindex="-1" aria-labelledby="worship-title">
   <div class="section-heading"><h2 id="worship-title">{{ block.heading }}</h2></div>
-  {% include "components/service_visit.html" %}
+  <div class="home-service-grid">
+    {% include "components/service_visit.html" %}
+    {% if service and not live %}{% include "components/countdown.html" %}{% endif %}
+  </div>
 </section>
 {% elif block.kind == "notices" %}
-{% if announcements or previous_offset != None %}
-<section class="section" id="announcements" aria-labelledby="announcements-title">
+<section class="section" id="announcements" tabindex="-1" aria-labelledby="announcements-title">
   <div class="section-heading"><h2 id="announcements-title">{{ block.heading }}</h2><a href="{% url 'events' %}">Календарь →</a></div>
   {% include 'components/posters.html' with posters=announcements %}
   {% if next_offset or previous_offset != None %}
@@ -48,17 +61,16 @@
     </nav>
   {% endif %}
 </section>
-{% endif %}
-{% elif block.kind == "events" and events or block.kind == "events" and not announcements %}
-<section class="section" aria-labelledby="events-title">
+{% elif block.kind == "events" %}
+<section class="section" id="home-events" tabindex="-1" aria-labelledby="events-title">
   <div class="section-heading"><h2 id="events-title">{{ block.heading }}</h2><a href="{% url 'events' %}">Все мероприятия →</a></div>
   {% for meeting in events %}{% include 'components/meeting.html' %}{% endfor %}
   {% if not events and not announcements %}<div class="empty"><p>Новые мероприятия появятся в афише после публикации.</p></div>{% endif %}
 </section>
 {% elif block.kind == "welcome" %}
-<section class="welcome section welcome-visit"><img src="{% static 'kclc/brand/community.jpg' %}" alt="" loading="lazy" decoding="async"><div><h2>{{ block.heading }}</h2><p>{{ block.text }}</p></div><a class="button" href="{% url 'visit' %}">Как добраться</a></section>
+<section class="welcome section welcome-visit" id="home-welcome" tabindex="-1"><img src="{% static 'kclc/brand/community.jpg' %}" alt="" loading="lazy" decoding="async"><div><h2>{{ block.heading }}</h2><p>{{ block.text }}</p></div><a class="button" href="{% url 'visit' %}">Как добраться</a></section>
 {% elif block.kind == "life" %}
-<section class="discover section">
+<section class="discover section" id="home-life" tabindex="-1" aria-labelledby="life-title">
 <div class="section-heading"><h2 id="life-title">{{ block.heading }}</h2><a href="{% url 'alpha' %}">Альфа-курс →</a></div>
 <div class="stories">
 <a href="{% url 'about' %}"><img loading="lazy" decoding="async" src="{% static 'kclc/brand/18.jpg' %}" alt=""><span>О церкви<small>Познакомиться с нами</small></span></a>

@@ -191,6 +191,15 @@ body.surface-staff {
 }
 
 @media (min-width: 960px) {
+  .surface-public .site-header {
+    transition: transform 360ms var(--ease-spring);
+  }
+  .surface-public .site-header.is-scrolled-away:not(:focus-within, :has(#site-menu:target)) {
+    transform: translateY(calc(-100% - 1rem));
+  }
+  .site-nav a[aria-current] {
+    box-shadow: inset 0 -2px var(--gold-rich);
+  }
   #menu-trigger::after {
     content: "";
     margin: -3px 0 0 8px;
@@ -429,7 +438,7 @@ body:has(#site-menu:target) {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-header { background: var(--navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .site-header::before { background: var(--navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .site-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 

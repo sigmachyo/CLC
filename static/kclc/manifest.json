@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#171a2d",
-  "theme_color": "#171a2d",
+  "background_color": "#1a1f36",
+  "theme_color": "#1a1f36",
   "categories": ["lifestyle", "social"],
   "icons": [
     {

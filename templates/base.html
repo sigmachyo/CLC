@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}kclc — Церковь Христианской Жизни{% endblock %}</title>
-  <meta name="theme-color" content="#171a2d">
+  <meta name="theme-color" content="#1a1f36">
   <link rel="icon" href="{% static 'kclc/icons/favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'kclc/icons/favicon-32x32.png' %}">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'kclc/icons/favicon-16x16.png' %}">
@@ -31,7 +31,7 @@
 {% include "components/navigation.html" %}
 {% if conference_demo %}<aside class="sandbox-ribbon"><div class="shell"><p>Тестовый стенд · Оплата и почта работают в симуляторе</p></div></aside>{% endif %}
 <main id="main" class="shell" tabindex="-1">{% block content %}{% endblock %}</main>
-<footer class="site-footer">
+<footer id="site-footer" class="site-footer" tabindex="-1">
   <div class="shell">
     <div class="footer-inner">
       <div class="footer-brand">

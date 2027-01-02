@@ -22,8 +22,15 @@ def home(request):
 def home_context(revision=None,offset=0,layout=None):
     from .editorial import home_defaults, ordered_home_blocks, snapshot
     layout=layout or (snapshot(revision) if revision else home_defaults())
-    return dict(homepage_data(offset=offset),intro=layout, landing=True,
-        sections=[block for block in ordered_home_blocks(layout["blocks"]) if not block["hidden"]])
+    data = homepage_data(offset=offset)
+    shown = {
+        "notices": bool(data["announcements"]) or data["previous_offset"] is not None,
+        "events": bool(data["events"]) or not data["announcements"],
+    }
+    return dict(data, intro=layout, landing=True, sections=[
+        block for block in ordered_home_blocks(layout["blocks"])
+        if not block["hidden"] and shown.get(block["kind"], True)
+    ])
 
 @require_safe
 def simple_page(request,code):
